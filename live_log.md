@@ -1,21 +1,9 @@
 # Live Log — Forex Sniper
 
-Session du 2026-11-30 — MAJ 07:36:46 ET — Bot: running
+Session du 2026-11-30 — MAJ 07:37:50 ET — Bot: running
 
 **Trade actif :** EUR_USD sell @ 1.09048 — Phase 0 — Peak 4.4p
 
-- `06:30:48` 🟢 Session start v2 — 📉 HALF-SIZE DAY (50%): news detected GDP at 08:30 (07:00-16:55). All trades today at 50% size.
-🟢 Forex Sniper 7-12 Multi-Setup v2 started – max 3 trades/day, buffer 15min. State machine: Phase 0 fixed stop -> Phase 1 BE+2 at 0.5R -> Phase 2 TP1 -> Phase 3 ATR trailing. (0 already taken)
-📅 News pause: 7 min pre + 10 min post.
-
-📰 <b>Upcoming high-impact news:</b>
-• GDP at 08:30 (Mon 30 Nov)
-
-- `06:30:52` 💾 Periodic backup - trades + rejected
-- `06:30:52` 💓 Heartbeat 06:30:49 - Phase no trade — Trades 0/3
-- `06:31:02` 💓 Heartbeat 06:31:02 - Phase no trade — Trades 0/3
-- `06:31:12` 💓 Heartbeat 06:31:12 - Phase no trade — Trades 0/3
-- `06:31:22` 💓 Heartbeat 06:31:22 - Phase no trade — Trades 0/3
 - `06:31:32` 💓 Heartbeat 06:31:32 - Phase no trade — Trades 0/3
 - `06:31:42` 💓 Heartbeat 06:31:42 - Phase no trade — Trades 0/3
 - `06:31:52` 💓 Heartbeat 06:31:52 - Phase no trade — Trades 0/3
@@ -409,3 +397,10 @@ Session du 2026-11-30 — MAJ 07:36:46 ET — Bot: running
 - `07:36:25` 💓 Heartbeat 07:36:25 - Phase 0 — Trades 1/3
 - `07:36:36` 💓 Heartbeat 07:36:35 - Phase 0 — Trades 1/3
 - `07:36:46` 💓 Heartbeat 07:36:46 - Phase 0 — Trades 1/3
+- `07:36:58` 💾 Periodic backup - trades + rejected
+- `07:36:58` 💓 Heartbeat 07:36:57 - Phase 0 — Trades 1/3
+- `07:37:08` 💓 Heartbeat 07:37:08 - Phase 0 — Trades 1/3
+- `07:37:19` 💓 Heartbeat 07:37:18 - Phase 0 — Trades 1/3
+- `07:37:29` 💓 Heartbeat 07:37:29 - Phase 0 — Trades 1/3
+- `07:37:39` 💓 Heartbeat 07:37:39 - Phase 0 — Trades 1/3
+- `07:37:50` 💓 Heartbeat 07:37:49 - Phase 0 — Trades 1/3
