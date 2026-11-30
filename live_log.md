@@ -1,13 +1,7 @@
 # Live Log — Forex Sniper
 
-Session du 2026-11-30 — MAJ 08:22:14 ET — Bot: running
+Session du 2026-11-30 — MAJ 08:23:07 ET — Bot: running
 
-- `07:14:33` 💓 Heartbeat 07:14:33 - Phase 0 — Trades 1/3
-- `07:14:43` 💓 Heartbeat 07:14:43 - Phase 0 — Trades 1/3
-- `07:14:54` 💓 Heartbeat 07:14:54 - Phase 0 — Trades 1/3
-- `07:15:05` 💓 Heartbeat 07:15:04 - Phase 0 — Trades 1/3
-- `07:15:15` 💓 Heartbeat 07:15:15 - Phase 0 — Trades 1/3
-- `07:15:25` 💓 Heartbeat 07:15:25 - Phase 0 — Trades 1/3
 - `07:15:35` 💓 Heartbeat 07:15:35 - Phase 0 — Trades 1/3
 - `07:15:46` 💓 Heartbeat 07:15:45 - Phase 0 — Trades 1/3
 - `07:15:57` 💓 Heartbeat 07:15:57 - Phase 0 — Trades 1/3
@@ -402,3 +396,9 @@ Session du 2026-11-30 — MAJ 08:22:14 ET — Bot: running
 - `08:21:54` 💓 Heartbeat 08:21:54 - Phase no trade — Trades 1/3
 - `08:22:04` 💓 Heartbeat 08:22:04 - Phase no trade — Trades 1/3
 - `08:22:14` 💓 Heartbeat 08:22:14 - Phase no trade — Trades 1/3
+- `08:22:25` 💓 Heartbeat 08:22:25 - Phase no trade — Trades 1/3
+- `08:22:35` 💾 Periodic backup - trades + rejected
+- `08:22:35` 💓 Heartbeat 08:22:35 - Phase no trade — Trades 1/3
+- `08:22:45` 💓 Heartbeat 08:22:45 - Phase no trade — Trades 1/3
+- `08:22:55` 💓 Heartbeat 08:22:55 - Phase no trade — Trades 1/3
+- `08:23:07` 📅 High-impact news: GDP at 08:30 - Trading paused on GBP_USD from 08:23 to 08:40. (Active: EUR_USD)
