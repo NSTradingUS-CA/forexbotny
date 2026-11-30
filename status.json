@@ -1,19 +1,23 @@
 {
-  "time": "2026-11-27 19:40:13",
-  "bot_status": "stopped",
+  "time": "2026-11-30 06:30:49",
+  "bot_status": "running",
   "session": {
-    "trades_today": 1,
+    "trades_today": 0,
     "max_trades": 3,
     "start": "07:00",
     "end": "11:00"
   },
   "active_trade": null,
-  "next_news_event": null,
+  "next_news_event": {
+    "title": "GDP",
+    "time": "08:30",
+    "impact": "High"
+  },
   "strategy": "H1 Multi-Setup \u2014 State machine v2 (stop fixe -> BE+2 -> TP1 -> trailing ATR)",
   "max_risk_per_trade_percent": 0.65,
   "daily_loss_limit_percent": 2.0,
   "blocked_pairs": [],
   "active_pairs": [],
-  "news_day_half_size": false,
-  "news_day_half_size_info": ""
+  "news_day_half_size": true,
+  "news_day_half_size_info": "GDP at 08:30"
 }
