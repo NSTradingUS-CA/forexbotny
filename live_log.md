@@ -1,13 +1,7 @@
 # Live Log — Forex Sniper
 
-Session du 2026-11-30 — MAJ 08:24:08 ET — Bot: running
+Session du 2026-11-30 — MAJ 08:25:10 ET — Bot: running
 
-- `07:16:39` 💓 Heartbeat 07:16:38 - Phase 0 — Trades 1/3
-- `07:16:49` 💓 Heartbeat 07:16:49 - Phase 0 — Trades 1/3
-- `07:17:01` 💓 Heartbeat 07:17:00 - Phase 0 — Trades 1/3
-- `07:17:11` 💓 Heartbeat 07:17:11 - Phase 0 — Trades 1/3
-- `07:17:22` 💓 Heartbeat 07:17:21 - Phase 0 — Trades 1/3
-- `07:17:32` 💓 Heartbeat 07:17:32 - Phase 0 — Trades 1/3
 - `07:17:43` 💓 Heartbeat 07:17:42 - Phase 0 — Trades 1/3
 - `07:17:53` 💓 Heartbeat 07:17:53 - Phase 0 — Trades 1/3
 - `07:18:04` 💓 Heartbeat 07:18:04 - Phase 0 — Trades 1/3
@@ -402,3 +396,9 @@ Session du 2026-11-30 — MAJ 08:24:08 ET — Bot: running
 - `08:23:48` 💓 Heartbeat 08:23:48 - Phase no trade — Trades 1/3
 - `08:23:58` 💓 Heartbeat 08:23:58 - Phase no trade — Trades 1/3
 - `08:24:08` 💓 Heartbeat 08:24:08 - Phase no trade — Trades 1/3
+- `08:24:20` 💓 Heartbeat 08:24:19 - Phase no trade — Trades 1/3
+- `08:24:30` 💓 Heartbeat 08:24:30 - Phase no trade — Trades 1/3
+- `08:24:40` 💓 Heartbeat 08:24:40 - Phase no trade — Trades 1/3
+- `08:24:50` 💓 Heartbeat 08:24:50 - Phase no trade — Trades 1/3
+- `08:25:00` 💓 Heartbeat 08:25:00 - Phase no trade — Trades 1/3
+- `08:25:10` 💓 Heartbeat 08:25:10 - Phase no trade — Trades 1/3
