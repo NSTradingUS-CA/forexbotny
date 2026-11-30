@@ -1,6 +1,6 @@
 # Live Log — Forex Sniper
 
-Session du 2026-11-30 — MAJ 06:36:59 ET — Bot: running
+Session du 2026-11-30 — MAJ 06:38:00 ET — Bot: running
 
 - `06:30:48` 🟢 Session start v2 — 📉 HALF-SIZE DAY (50%): news detected GDP at 08:30 (07:00-16:55). All trades today at 50% size.
 🟢 Forex Sniper 7-12 Multi-Setup v2 started – max 3 trades/day, buffer 15min. State machine: Phase 0 fixed stop -> Phase 1 BE+2 at 0.5R -> Phase 2 TP1 -> Phase 3 ATR trailing. (0 already taken)
@@ -48,3 +48,9 @@ Session du 2026-11-30 — MAJ 06:36:59 ET — Bot: running
 - `06:36:38` 💓 Heartbeat 06:36:38 - Phase no trade — Trades 0/3
 - `06:36:48` 💓 Heartbeat 06:36:48 - Phase no trade — Trades 0/3
 - `06:36:59` 💓 Heartbeat 06:36:58 - Phase no trade — Trades 0/3
+- `06:37:09` 💓 Heartbeat 06:37:09 - Phase no trade — Trades 0/3
+- `06:37:19` 💓 Heartbeat 06:37:19 - Phase no trade — Trades 0/3
+- `06:37:30` 💓 Heartbeat 06:37:29 - Phase no trade — Trades 0/3
+- `06:37:40` 💓 Heartbeat 06:37:40 - Phase no trade — Trades 0/3
+- `06:37:50` 💓 Heartbeat 06:37:50 - Phase no trade — Trades 0/3
+- `06:38:00` 💓 Heartbeat 06:38:00 - Phase no trade — Trades 0/3
