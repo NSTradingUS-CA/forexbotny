@@ -1,6 +1,6 @@
 # Live Log — Forex Sniper
 
-Session du 2026-11-30 — MAJ 07:23:07 ET — Bot: running
+Session du 2026-11-30 — MAJ 07:24:10 ET — Bot: running
 
 **Trade actif :** EUR_USD sell @ 1.09048 — Phase 0 — Peak 0.3p
 
@@ -329,3 +329,9 @@ Session du 2026-11-30 — MAJ 07:23:07 ET — Bot: running
 - `07:22:47` 💓 Heartbeat 07:22:46 - Phase 0 — Trades 1/3
 - `07:22:57` 💓 Heartbeat 07:22:57 - Phase 0 — Trades 1/3
 - `07:23:07` 💓 Heartbeat 07:23:07 - Phase 0 — Trades 1/3
+- `07:23:18` 💓 Heartbeat 07:23:18 - Phase 0 — Trades 1/3
+- `07:23:29` 💓 Heartbeat 07:23:28 - Phase 0 — Trades 1/3
+- `07:23:39` 💓 Heartbeat 07:23:39 - Phase 0 — Trades 1/3
+- `07:23:49` 💓 Heartbeat 07:23:49 - Phase 0 — Trades 1/3
+- `07:23:59` 💓 Heartbeat 07:23:59 - Phase 0 — Trades 1/3
+- `07:24:10` 💓 Heartbeat 07:24:09 - Phase 0 — Trades 1/3
