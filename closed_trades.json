@@ -1,31 +1,5 @@
 {
-  "trades": [
-    {
-      "pair": "EUR_USD",
-      "type": "Sell",
-      "setup": "ORB",
-      "pnl": 466.82,
-      "pnl_usd": 327.7,
-      "time": "16:55:12",
-      "r_multiple": 0.7,
-      "units": 202671,
-      "entry": 1.09498,
-      "exit": 1.09335,
-      "score": 60.1
-    },
-    {
-      "pair": "EUR_USD",
-      "type": "Sell",
-      "setup": "recovered",
-      "pnl": 466.82,
-      "pnl_usd": 327.83,
-      "time": "16:55:06",
-      "r_multiple": 8.15,
-      "units": 202671,
-      "entry": 1.09498,
-      "exit": 1.09335,
-      "score": null
-    }
-  ],
-  "last_cleanup": "2026-11-27"
+  "trades": [],
+  "signals": [],
+  "last_cleanup": "2026-11-30"
 }
