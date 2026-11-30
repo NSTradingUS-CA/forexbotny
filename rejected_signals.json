@@ -1,4 +1,20 @@
 {
-  "signals": [],
+  "signals": [
+    {
+      "time": "08:34:14",
+      "pair": "EUR_USD",
+      "buy_reason": "H1 not up, RSI 28.9 outside 30-70",
+      "sell_reason": "RSI 28.9 outside 30-70",
+      "spread": 0.0001500000000000945,
+      "adx": 45.29956489132199,
+      "plus_di": 9.041536484238408,
+      "minus_di": 22.472445305894652,
+      "ema50": 1.0938553525969543,
+      "ema200": 1.0964493528256056,
+      "rsi": 28.86695126183062,
+      "atr": 0.0012042857142857053,
+      "diagnostic": "[Best hypothetical: Pin Bar SELL score=65.1]"
+    }
+  ],
   "last_cleanup": "2026-11-30"
 }
