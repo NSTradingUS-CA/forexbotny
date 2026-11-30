@@ -1,14 +1,7 @@
 # Live Log — Forex Sniper
 
-Session du 2026-11-30 — MAJ 08:33:23 ET — Bot: running
+Session du 2026-11-30 — MAJ 08:34:26 ET — Bot: running
 
-- `07:26:15` 💓 Heartbeat 07:26:15 - Phase 0 — Trades 1/3
-- `07:26:26` 💓 Heartbeat 07:26:26 - Phase 0 — Trades 1/3
-- `07:26:36` 💓 Heartbeat 07:26:36 - Phase 0 — Trades 1/3
-- `07:26:48` 💾 Periodic backup - trades + rejected
-- `07:26:48` 💓 Heartbeat 07:26:46 - Phase 0 — Trades 1/3
-- `07:26:58` 💓 Heartbeat 07:26:58 - Phase 0 — Trades 1/3
-- `07:27:08` 💓 Heartbeat 07:27:08 - Phase 0 — Trades 1/3
 - `07:27:18` 💓 Heartbeat 07:27:18 - Phase 0 — Trades 1/3
 - `07:27:30` 💓 Heartbeat 07:27:29 - Phase 0 — Trades 1/3
 - `07:27:40` 💓 Heartbeat 07:27:40 - Phase 0 — Trades 1/3
@@ -402,3 +395,10 @@ Session du 2026-11-30 — MAJ 08:33:23 ET — Bot: running
 - `08:33:03` 💓 Heartbeat 08:33:03 - Phase no trade — Trades 1/3
 - `08:33:13` 💓 Heartbeat 08:33:13 - Phase no trade — Trades 1/3
 - `08:33:23` 💓 Heartbeat 08:33:23 - Phase no trade — Trades 1/3
+- `08:33:34` 💓 Heartbeat 08:33:34 - Phase no trade — Trades 1/3
+- `08:33:44` 💓 Heartbeat 08:33:44 - Phase no trade — Trades 1/3
+- `08:33:54` 💓 Heartbeat 08:33:54 - Phase no trade — Trades 1/3
+- `08:34:04` 💓 Heartbeat 08:34:04 - Phase no trade — Trades 1/3
+- `08:34:15` 📦 ORB EXACT EUR_USD : 7h-8h Toronto high=1.09105 low=1.08990 (M15 x4, kept until midnight)
+- `08:34:16` 💓 Heartbeat 08:34:14 - Phase no trade — Trades 1/3
+- `08:34:26` 💓 Heartbeat 08:34:26 - Phase no trade — Trades 1/3
