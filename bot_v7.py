@@ -2115,7 +2115,7 @@ def _handle_sigterm(signum, frame):
 # Pas de cron hardcode, pas de GITHUB_EVENT_SCHEDULE hardcode
 # ------------------------------------------------------------------
 def main():
-    global trades_today, last_trade_date, last_close_time, daily_start_balance, BOT_STATUS, late_shutdown_required, trade_opened_during_window_today, _last_news_block_message_sent, _last_reminder_minute, _critical_alert_sent, _regime_adverse_streak
+    global active_trade, trades_today, last_trade_date, last_close_time, daily_start_balance, BOT_STATUS, late_shutdown_required, trade_opened_during_window_today, _last_news_block_message_sent, _last_reminder_minute, _critical_alert_sent, _regime_adverse_streak
     signal.signal(signal.SIGTERM, _handle_sigterm)
     signal.signal(signal.SIGINT, _handle_sigterm)
     load_closed_trades_from_file()
