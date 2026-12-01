@@ -152,7 +152,7 @@ if "authenticated" not in st.session_state:
 
 if not st.session_state.authenticated:
     st.markdown(
-        "<h1 style='text-align: center; color: #00C853;'>\u0001F510 Forex Sniper 7-12 \u2022 Cockpit Access</h1>",
+        "<h1 style='text-align: center; color: #00C853;'>\Forex Sniper 7-12 \u2022 Cockpit Access</h1>",
         unsafe_allow_html=True
     )
     pwd = st.text_input(
