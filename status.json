@@ -1,5 +1,5 @@
 {
-  "time": "2026-11-30 12:04:28",
+  "time": "2026-12-01 07:00:58",
   "bot_status": "running",
   "session": {
     "trades_today": 1,
@@ -7,20 +7,49 @@
     "start": "07:00",
     "end": "11:00"
   },
-  "active_trade": null,
-  "next_news_event": {
-    "title": "GDP",
-    "time": "19:30",
-    "impact": "High"
+  "active_trade": {
+    "pair": "EUR_USD",
+    "type": "Buy",
+    "entry": 1.09201,
+    "sl": 1.0904742857142857,
+    "tp1": 1.0931617857142855,
+    "tp2": 1.0950814285714283,
+    "tp2_initial": 1.0950814285714283,
+    "tp2_initial_locked": false,
+    "trailing_stop": "ATR after TP1 only (v2)",
+    "phase": 0,
+    "current_price": 1.09199,
+    "unrealized_pnl_usd": -6.76,
+    "unrealized_pnl_cad": -9.64,
+    "usd_cad_rate": 1.4257,
+    "distance_to_sl_pips": 15.2,
+    "distance_to_tp2_pips": 30.9,
+    "atr": 0.0007678571428571455,
+    "be_triggered": false,
+    "tp1_hit": false,
+    "tp2_widened": false,
+    "peak_profit_pips": 0.0,
+    "time_lock_done": false,
+    "regime_adverse_handled": false,
+    "setup_type": "Pin Bar",
+    "risk_percent": 0.55,
+    "initial_risk": 0.0015357142857141959,
+    "opened_at": "2026-12-01T07:00:56.286511-05:00",
+    "units": 338095,
+    "score": 61.7,
+    "news_partial_done": false,
+    "news_partial_close": false,
+    "early_secure_done": false,
+    "early_widen_done": false,
+    "tp1_order_id": "630",
+    "initial_units": 338095,
+    "base_risk_percent": 0.55,
+    "news_factor": 1.0
   },
+  "next_news_event": null,
   "strategy": "H1 Multi-Setup \u2014 State machine v2 (stop fixe -> BE+2 -> TP1 -> trailing ATR)",
   "max_risk_per_trade_percent": 0.65,
   "daily_loss_limit_percent": 2.0,
   "blocked_pairs": [],
-  "active_pairs": [
-    "EUR_USD",
-    "GBP_USD"
-  ],
-  "news_day_half_size": true,
-  "news_day_half_size_info": "GDP at 08:30"
+  "active_pairs": []
 }
