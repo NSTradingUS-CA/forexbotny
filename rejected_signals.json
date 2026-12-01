@@ -1,186 +1,6 @@
 {
   "signals": [
     {
-      "time": "08:32:40",
-      "pair": "GBP_USD",
-      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00019 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
-    },
-    {
-      "time": "08:33:01",
-      "pair": "EUR_USD",
-      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00016 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
-    },
-    {
-      "time": "08:33:01",
-      "pair": "GBP_USD",
-      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00020 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
-    },
-    {
-      "time": "08:33:22",
-      "pair": "EUR_USD",
-      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00017 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
-    },
-    {
-      "time": "08:33:22",
-      "pair": "GBP_USD",
-      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00018 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
-    },
-    {
-      "time": "08:33:43",
-      "pair": "EUR_USD",
-      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00016 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
-    },
-    {
-      "time": "08:33:43",
-      "pair": "GBP_USD",
-      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00019 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
-    },
-    {
-      "time": "08:34:04",
-      "pair": "EUR_USD",
-      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00015 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
-    },
-    {
-      "time": "08:34:04",
-      "pair": "GBP_USD",
-      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00019 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
-    },
-    {
-      "time": "08:34:26",
-      "pair": "EUR_USD",
-      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00015 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
-    },
-    {
-      "time": "08:34:29",
-      "pair": "GBP_USD",
-      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00020 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
-    },
-    {
-      "time": "08:34:49",
-      "pair": "EUR_USD",
-      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00015 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
-    },
-    {
-      "time": "08:34:50",
-      "pair": "GBP_USD",
-      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00020 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
-    },
-    {
-      "time": "08:35:10",
-      "pair": "EUR_USD",
-      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00015 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
-    },
-    {
-      "time": "08:35:11",
-      "pair": "GBP_USD",
-      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00020 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
-    },
-    {
-      "time": "08:35:31",
-      "pair": "EUR_USD",
-      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00016 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
-    },
-    {
-      "time": "08:35:32",
-      "pair": "GBP_USD",
-      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00015 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
-    },
-    {
-      "time": "08:35:52",
-      "pair": "EUR_USD",
-      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00014 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
-    },
-    {
-      "time": "08:35:52",
-      "pair": "GBP_USD",
-      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00019 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
-    },
-    {
-      "time": "08:36:13",
-      "pair": "EUR_USD",
-      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00017 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
-    },
-    {
-      "time": "08:36:13",
-      "pair": "GBP_USD",
-      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00017 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
-    },
-    {
-      "time": "08:36:34",
-      "pair": "EUR_USD",
-      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00015 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
-    },
-    {
-      "time": "08:36:34",
-      "pair": "GBP_USD",
-      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00019 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
-    },
-    {
-      "time": "08:36:55",
-      "pair": "EUR_USD",
-      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00016 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
-    },
-    {
-      "time": "08:36:56",
-      "pair": "GBP_USD",
-      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00020 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
-    },
-    {
-      "time": "08:37:16",
-      "pair": "EUR_USD",
-      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00016 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
-    },
-    {
-      "time": "08:37:17",
-      "pair": "GBP_USD",
-      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00017 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
-    },
-    {
-      "time": "08:37:37",
-      "pair": "EUR_USD",
-      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00017 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
-    },
-    {
-      "time": "08:37:38",
-      "pair": "GBP_USD",
-      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00017 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
-    },
-    {
-      "time": "08:37:59",
-      "pair": "EUR_USD",
-      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00016 H1_up=False H1_down=False",
-      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
-    },
-    {
       "time": "08:37:59",
       "pair": "GBP_USD",
       "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00020 H1_up=False H1_down=False",
@@ -598,6 +418,186 @@
       "time": "08:50:23",
       "pair": "EUR_USD",
       "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00016 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
+    },
+    {
+      "time": "08:50:25",
+      "pair": "GBP_USD",
+      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00016 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
+    },
+    {
+      "time": "08:50:46",
+      "pair": "EUR_USD",
+      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00015 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
+    },
+    {
+      "time": "08:50:46",
+      "pair": "GBP_USD",
+      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00018 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
+    },
+    {
+      "time": "08:51:06",
+      "pair": "EUR_USD",
+      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00015 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
+    },
+    {
+      "time": "08:51:07",
+      "pair": "GBP_USD",
+      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00015 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
+    },
+    {
+      "time": "08:51:28",
+      "pair": "EUR_USD",
+      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00015 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
+    },
+    {
+      "time": "08:51:28",
+      "pair": "GBP_USD",
+      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00016 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
+    },
+    {
+      "time": "08:51:49",
+      "pair": "EUR_USD",
+      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00015 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
+    },
+    {
+      "time": "08:51:49",
+      "pair": "GBP_USD",
+      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00019 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
+    },
+    {
+      "time": "08:52:10",
+      "pair": "EUR_USD",
+      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00015 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
+    },
+    {
+      "time": "08:52:11",
+      "pair": "GBP_USD",
+      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00016 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
+    },
+    {
+      "time": "08:52:31",
+      "pair": "EUR_USD",
+      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00016 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
+    },
+    {
+      "time": "08:52:32",
+      "pair": "GBP_USD",
+      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00017 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
+    },
+    {
+      "time": "08:52:52",
+      "pair": "EUR_USD",
+      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00016 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
+    },
+    {
+      "time": "08:52:53",
+      "pair": "GBP_USD",
+      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00017 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
+    },
+    {
+      "time": "08:53:13",
+      "pair": "EUR_USD",
+      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00017 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
+    },
+    {
+      "time": "08:53:14",
+      "pair": "GBP_USD",
+      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00020 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
+    },
+    {
+      "time": "08:53:34",
+      "pair": "EUR_USD",
+      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00014 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
+    },
+    {
+      "time": "08:53:35",
+      "pair": "GBP_USD",
+      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00020 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
+    },
+    {
+      "time": "08:53:55",
+      "pair": "EUR_USD",
+      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00014 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
+    },
+    {
+      "time": "08:53:56",
+      "pair": "GBP_USD",
+      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00019 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
+    },
+    {
+      "time": "08:54:16",
+      "pair": "EUR_USD",
+      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00016 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
+    },
+    {
+      "time": "08:54:17",
+      "pair": "GBP_USD",
+      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00019 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
+    },
+    {
+      "time": "08:54:38",
+      "pair": "EUR_USD",
+      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00017 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
+    },
+    {
+      "time": "08:54:39",
+      "pair": "GBP_USD",
+      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00018 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
+    },
+    {
+      "time": "08:54:59",
+      "pair": "EUR_USD",
+      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00016 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
+    },
+    {
+      "time": "08:54:59",
+      "pair": "GBP_USD",
+      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00016 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
+    },
+    {
+      "time": "08:55:20",
+      "pair": "EUR_USD",
+      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00016 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
+    },
+    {
+      "time": "08:55:20",
+      "pair": "GBP_USD",
+      "buy_reason": "No signal. ADX 31.8 RSI 51.9 spread 0.00017 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.8 RSI 51.9"
+    },
+    {
+      "time": "08:55:42",
+      "pair": "EUR_USD",
+      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00014 H1_up=False H1_down=False",
       "sell_reason": "No signal. ADX 31.9 RSI 53.4"
     }
   ],
