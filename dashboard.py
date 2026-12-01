@@ -68,7 +68,7 @@ st.markdown(
         margin: 0.5rem 0;
         border-radius: 5px;
     }
-    .half-size-banner {
+    .news-downsize-banner {
         background-color: #6f42c1;
         color: white;
         text-align: center;
@@ -384,6 +384,73 @@ def status_badge(condition, true_text="\u2705", false_text="\u274C"):
         return true_text
     return false_text
 
+
+# ---------- Nouvelle logique News : downsizing par devise / par paire ----------
+# Regle bot (ne jamais re-inventer ici) :
+# - Seules EUR, GBP, USD comptent. JPY, AUD, CAD, CHF, NZD, CNY sont ignores.
+# - EUR -> EUR_USD seulement. GBP -> GBP_USD seulement. USD -> les 2 paires.
+# - Impact High = 25% size. Impact Medium = 50% size. Impact Low = 75% size. Pas de news = 100%.
+# - Downsizing seulement si trade ouvert entre 07:00 et news_time - 7 min.
+# - Pas de nouvelle position de news_time - 7 min a news_time + 10 min.
+# - Un trade ouvert n'est JAMAIS resize. Une news d'une devise non liee ne ferme JAMAIS un trade ouvert.
+# - Le bot ecrit dans status.json : next_news_event {title, time, impact, currency, pairs}
+#   et pour chaque trade : news_factor (1.0 / 0.75 / 0.50 / 0.25) + base_risk_percent.
+# - L'ancien champ news_day_half_size / HALF-SIZE DAY est SUPPRIME : ne plus le lire.
+def news_size_factor_from_impact(impact):
+    impact_text = str(impact or "").strip().lower()
+    if impact_text == "high":
+        return 0.25
+    if impact_text == "medium":
+        return 0.50
+    if impact_text == "low":
+        return 0.75
+    return 1.0
+
+
+def news_downsize_cutoff_str(news_time_str):
+    if not news_time_str:
+        return "--"
+    try:
+        parts = str(news_time_str).split(":")
+        hour = int(parts[0])
+        minute = int(parts[1])
+    except (ValueError, IndexError, TypeError):
+        return "--"
+    total_minutes = hour * 60 + minute - 7
+    if total_minutes < 0:
+        total_minutes = 0
+    cutoff_hour = total_minutes // 60
+    cutoff_minute = total_minutes % 60
+    return f"{cutoff_hour:02d}:{cutoff_minute:02d}"
+
+
+def news_downsize_label(news_factor):
+    try:
+        factor = float(news_factor)
+    except (ValueError, TypeError):
+        return ""
+    if factor >= 1.0:
+        return ""
+    pct = int(round(factor * 100))
+    return f"{pct}% downsized"
+
+
+def news_full_size_units(units, news_factor):
+    try:
+        factor = float(news_factor)
+    except (ValueError, TypeError):
+        return None
+    if factor <= 0:
+        return None
+    if factor >= 1.0:
+        return None
+    try:
+        units_value = abs(int(units))
+    except (ValueError, TypeError):
+        return None
+    full_size = int(round(units_value / factor))
+    return full_size
+
 # ---------- Logo + nom du bot ----------
 LOGO_URL = "https://raw.githubusercontent.com/NSTradingUS-CA/forexbotny/main/assets/logo.png"
 st.markdown(
@@ -436,33 +503,73 @@ def render_dashboard():
         bot_is_running = False
     else:
         bot_is_running = check_bot_running()
-    if data.get("news_day_half_size"):
-        half_info = data.get("news_day_half_size_info", "news detected 07:00-16:55")
-        half_html = f'<div class="half-size-banner">\U0001F4C9 HALF-SIZE DAY (50%) - {half_info} - all trades today at 50% size</div>'
-        st.markdown(
-            half_html,
-            unsafe_allow_html=True
-        )
+    # ---------- Banniere DOWNSIZE (nouvelle logique) ----------
+    # On lit UNIQUEMENT next_news_event du bot. On ne lit PLUS news_day_half_size.
+    # La banniere ne s'affiche que s'il y a une news EUR / GBP / USD avec des paires concernees.
+    # Elle indique : devise, heure, impact, paires concernees, taille appliquee, et cutoff = news_time - 7 min.
+    # Elle ne veut PAS dire "toute la journee a 50%" : le downsizing ne s'applique qu'aux trades ouverts
+    # entre 07:00 et news_time - 7 min, sur la ou les paires concernees uniquement.
+    next_news = data.get("next_news_event")
+    if isinstance(next_news, dict):
+        news_title = next_news.get("title", "")
+        news_time = next_news.get("time", "")
+        news_impact = next_news.get("impact", "")
+        news_currency = next_news.get("currency", "")
+        news_pairs = next_news.get("pairs", [])
+        if news_title:
+            if news_currency:
+                if news_currency in ("EUR", "GBP", "USD"):
+                    if news_pairs:
+                        news_factor = news_size_factor_from_impact(news_impact)
+                        if news_factor < 1.0:
+                            news_pct = int(round(news_factor * 100))
+                            cutoff_str = news_downsize_cutoff_str(news_time)
+                            pairs_str = ", ".join(news_pairs)
+                            downsize_text = f"\U0001F4C9 DOWNSIZE {news_pct}% size ({news_impact} impact) - {news_currency} news: {news_title} at {news_time} - {pairs_str} trades opened before {cutoff_str} today"
+                            downsize_html = f'<div class="news-downsize-banner">{downsize_text}</div>'
+                            st.markdown(
+                                downsize_html,
+                                unsafe_allow_html=True
+                            )
+    # ---------- Banniere PAUSE news (fenetre sans nouvelle position) ----------
+    # Fenetre bot : de news_time - 7 min a news_time + 10 min, sur les paires concernees uniquement.
+    # Un trade deja ouvert n'est PAS ferme par la pause. Une news d'une devise non liee ne bloque pas une paire.
     if pause_until > now_mtl.timestamp():
         resume_time = datetime.fromtimestamp(
             pause_until,
             MONTREAL_TZ
         ).strftime('%H:%M')
         news_event = data.get("next_news_event", {})
+        if not isinstance(news_event, dict):
+            news_event = {}
         event_title = news_event.get("title", "")
         event_time = news_event.get("time", "")
+        event_currency = news_event.get("currency", "")
+        event_impact = news_event.get("impact", "")
         blocked_pairs = data.get("blocked_pairs", [])
         active_pairs = data.get("active_pairs", [])
         if blocked_pairs:
             if active_pairs:
                 blocked_str = ", ".join(blocked_pairs)
                 active_str = ", ".join(active_pairs)
-                banner_text = f"\U0001F4C5 {event_title} at {event_time} - Trading paused on {blocked_str} until {resume_time} (Active pairs: {active_str})"
+                if event_title:
+                    if event_currency:
+                        banner_text = f"\U0001F4C5 {event_title} ({event_currency} - {event_impact}) at {event_time} - No new position on {blocked_str} until {resume_time} (Active pairs: {active_str}) - Open trades are NOT closed"
+                    else:
+                        banner_text = f"\U0001F4C5 {event_title} at {event_time} - No new position on {blocked_str} until {resume_time} (Active pairs: {active_str}) - Open trades are NOT closed"
+                else:
+                    banner_text = f"\U0001F4C5 High-impact news detected - No new position on {blocked_str} until {resume_time} - Open trades are NOT closed"
             else:
                 blocked_str = ", ".join(blocked_pairs)
-                banner_text = f"\U0001F4C5 {event_title} at {event_time} - Trading paused on {blocked_str} until {resume_time}"
+                if event_title:
+                    if event_currency:
+                        banner_text = f"\U0001F4C5 {event_title} ({event_currency} - {event_impact}) at {event_time} - No new position on {blocked_str} until {resume_time} - Open trades are NOT closed"
+                    else:
+                        banner_text = f"\U0001F4C5 {event_title} at {event_time} - No new position on {blocked_str} until {resume_time} - Open trades are NOT closed"
+                else:
+                    banner_text = f"\U0001F4C5 High-impact news detected - No new position on {blocked_str} until {resume_time} - Open trades are NOT closed"
         else:
-            banner_text = f"\U0001F4C5 High-impact news detected - Trading paused until {resume_time}"
+            banner_text = f"\U0001F4C5 High-impact news detected - No new position until {resume_time} - Open trades are NOT closed"
         banner_html = f'<div class="news-pause-banner">{banner_text}</div>'
         st.markdown(
             banner_html,
@@ -653,8 +760,26 @@ def render_dashboard():
             st.caption(f"Trailing Stop: {trail_info}")
         units_val = active.get('units', 0)
         st.caption(f"Volume: {abs(units_val)} units")
-        if active.get('half_size'):
-            st.caption("\U0001F4C9 Half-size trade (50%) - news day 07:00-16:55")
+        # ---------- Affichage downsizing du trade ouvert (nouvelle logique) ----------
+        # On lit news_factor ecrit par le bot (1.0 = plein, 0.75 / 0.50 / 0.25 = downsized).
+        # On n'affiche RIEN de type "Half-size trade (50%) - news day 07:00-16:55" : cette regle n'existe plus.
+        # Si downsized : on affiche le % downsized + la Full size position, comme dans le message Telegram du bot.
+        # Si plein : on n'affiche aucune mention downsized.
+        # Le trade ouvert n'est jamais resize apres son ouverture.
+        active_news_factor = active.get('news_factor', 1.0)
+        active_downsize_label = news_downsize_label(active_news_factor)
+        if active_downsize_label:
+            st.caption(f"\U0001F4C9 {active_downsize_label} - news downsizing applied at open")
+            active_full_size = news_full_size_units(units_val, active_news_factor)
+            if active_full_size is not None:
+                st.caption(f"Full size position = {active_full_size} units")
+            active_base_risk = active.get('base_risk_percent')
+            if active_base_risk is not None:
+                try:
+                    base_risk_value = float(active_base_risk)
+                    st.caption(f"Base Risk: {base_risk_value:.2f}%")
+                except (ValueError, TypeError):
+                    pass
         if active.get('news_partial_close'):
             st.caption("\U0001F4F0 News partial close already taken on this trade - TP1 NOT hit by that partial")
         setup = display_setup(active)
@@ -716,6 +841,11 @@ def render_dashboard():
                 news_tag = ""
                 if t.get('news_partial_close'):
                     news_tag = " | \U0001F4F0 News partial"
+                # Tag downsized dans l'historique : on lit news_factor, pas half_size.
+                closed_news_factor = t.get('news_factor', 1.0)
+                closed_downsize_label = news_downsize_label(closed_news_factor)
+                if closed_downsize_label:
+                    news_tag = news_tag + f" | \U0001F4C9 {closed_downsize_label}"
                 closed_line = f"<span class='{color}'>{pair_t} - Dir: {type_t} | Type: {setup_t} | R: {r_t} | Score: {score_t} | Vol: {units_t} units | PnL: {pnl:.2f} CAD ({time_t}){news_tag}</span>"
                 st.markdown(
                     closed_line,
