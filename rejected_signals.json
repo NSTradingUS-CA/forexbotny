@@ -1,5 +1,11 @@
 {
-  "trades": [],
-  "signals": [],
+  "signals": [
+    {
+      "time": "08:23:49",
+      "pair": "EUR_USD",
+      "buy_reason": "No signal. ADX 31.9 RSI 53.4 spread 0.00017 H1_up=False H1_down=False",
+      "sell_reason": "No signal. ADX 31.9 RSI 53.4"
+    }
+  ],
   "last_cleanup": "2026-12-01"
 }
