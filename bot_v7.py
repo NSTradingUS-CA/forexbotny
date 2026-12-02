@@ -1,4 +1,4 @@
-# FOREX SNIPER - V7 RECALIBRE - FINAL V3 FUSION + RECALIBRATION
+# FOREX SNIPER - V4 RECALIBRE - FINAL V3 FUSION + RECALIBRATION
 # Unfolded, one instruction per line. No hardcoded cron. All user-facing text English.
 # Based on FINAL V3 FUSION (Claude base + fixes) provided by user.
 # V4 changes validated:
@@ -6,7 +6,7 @@
 # - Entry recalibrated for 9 setups, ORB entry kept as-is.
 # - Score thresholds per setup, no global 70.
 # - Scan order by priority, first setup above its own threshold wins.
-# - Early Secure 0.5R -> 0.75R.
+# - Early Secure 0.70R -> BE+2. TP1 0.75R. Sequence: Phase 1 (0.70R) -> Phase 2 (TP1 0.75R) -> Phase 3.
 # - SL caps per setup, 35 pips global removed.
 # - News: downsizing at entry ONLY. News Partial / News Full Close REMOVED.
 # - Downsizing HIGH 25%, MEDIUM 50%, LOW 75%, no news 100%.
@@ -177,7 +177,7 @@ USE_VOLUME_FILTER = False
 TP1_R_MULT = 0.75
 TP_PARTIAL_RATIO = 0.33
 TRAILING_SL_MULT = 1.0
-EARLY_SECURE_R = 0.75
+EARLY_SECURE_R = 0.70
 EARLY_SECURE_BE_OFFSET_PIPS = 2.0
 EARLY_WIDEN_R = 1.0
 EARLY_WIDEN_ATR_MULT = 2.0
@@ -634,12 +634,12 @@ def get_startup_news_status():
         result.append({'title': event['title'], 'time': event['time'], 'time_str': event['time'].strftime('%H:%M'), 'date_str': event['time'].strftime('%a %d %b'), 'currency': event['currency'], 'impact': event['impact'], 'factor': event['factor'], 'pct': int(round(event['factor'] * 100)), 'pairs': list(event['pairs']), 'pairs_str': ' and '.join(event['pairs']), 'no_trade_start': no_trade_start, 'no_trade_end': no_trade_end, 'cutoff_str': no_trade_start.strftime('%H:%M')})
     return result
 def build_startup_news_section(news_status):
-    lines = [f'{NEWS_STARTUP_TITLE}:', '']
+    lines = []
+    lines.append('📰 <b>Today Upcoming Forex news:</b>')
     for item in news_status:
         lines.append(f"• {item['title']} at {item['time_str']} ({item['date_str']})")
-    lines.append('')
-    for item in news_status:
-        lines.append(f"{item['pct']}% size ({item['impact']} impact) rule will apply if trade opened on {item['pairs_str']} before {item['cutoff_str']} today.")
+        lines.append('')
+        lines.append(f"<i>{item['pct']}% size ({item['impact']} impact) rule will apply if trade opened on {item['pairs_str']} before {item['cutoff_str']} today.</i>")
     return '\n'.join(lines)
 def get_status_next_news_event(now):
     event = _current_news_event
@@ -1615,7 +1615,7 @@ def manage_active_trade():
     if profit_pips > active_trade.get('peak_profit_pips', 0):
         active_trade['peak_profit_pips'] = profit_pips
         active_trade['last_peak_time'] = now.isoformat()
-    # --- V4 Early Secure: 0.75R -> BE+2, not 0.5R ---
+    # --- V4 Early Secure: 0.70R -> BE+2, not 0.5R ---
     if not active_trade.get('early_secure_done') and r_mult >= EARLY_SECURE_R:
         be_price = entry + EARLY_SECURE_BE_OFFSET_PIPS * 0.0001 if direction == 'buy' else entry - EARLY_SECURE_BE_OFFSET_PIPS * 0.0001
         try:
@@ -1628,8 +1628,8 @@ def manage_active_trade():
             active_trade['be_triggered'] = True
             active_trade['early_secure_done'] = True
             active_trade['phase'] = max(active_trade.get('phase', 0), 1)
-            live_log(f"Early Secure 0.75R -> BE+2 {pair} @ {be_price:.5f}", force=True)
-            send_telegram_message(f"\U0001F512 <b>Early Secure 0.75R</b> - {pair} SL moved to BE+2 @ {be_price:.5f}")
+            live_log(f"Early Secure 0.70R -> BE+2 {pair} @ {be_price:.5f}", force=True)
+            send_telegram_message(f"\U0001F512 <b>Early Secure 0.70R</b> - {pair} SL moved to BE+2 @ {be_price:.5f}")
         except Exception as e:
             print(f'Early Secure failed: {e}')
     # --- TP1 hit detection via order state ---
@@ -1734,11 +1734,11 @@ def main():
     trades_today = count_all_trades_today()
     print(f'Trades today at startup: {trades_today}')
     news_status = get_startup_news_status()
-    startup_msg = f"\U0001F680 <b>Forex Sniper V4 Recalibre - Bot Started</b>\nSession: {TRADING_HOURS_START:02d}:00 - {TRADING_HOURS_END:02d}:00 ET\nMax trades: {MAX_TRADES_PER_DAY} | Daily loss limit: {DAILY_LOSS_LIMIT_PERCENT}%\nPriority: {', '.join(SETUP_PRIORITY)}\nScore thresholds per setup (no global 70)\nEarly Secure: 0.75R -> BE+2\nNews: downsizing at entry ONLY - no News Partial / Full Close"
+    startup_msg = f"🟢 <b>Forex Sniper 7-12 started</b> | Multi-Setup, priority ranking setups, score thresholds per setup, max {MAX_TRADES_PER_DAY} trades/day, buffer {MIN_MINUTES_BETWEEN_TRADES} min, {DAILY_LOSS_LIMIT_PERCENT:.0f}% daily loss limit, news downsizing at entry only — State machine: Phase 0 (fixed SL) -> Phase 1 (Early Secure at {EARLY_SECURE_R:.2f}R and BE+{EARLY_SECURE_BE_OFFSET_PIPS:.0f} pips) -> Phase 2 (TP1) -> Phase 3 (ATR Trailing). ({trades_today} trade already taken)\n📅 News pause: {NEWS_BLOCK_PRE_MINUTES} min pre + {NEWS_BLOCK_POST_MINUTES} min post.\n\n"
     if news_status:
-        startup_msg += '\n\n' + build_startup_news_section(news_status)
+        startup_msg += build_startup_news_section(news_status)
     else:
-        startup_msg += '\n\nNo relevant EUR / GBP / USD news today.'
+        startup_msg += '📰 <b>Today Upcoming Forex news:</b>\nNo relevant EUR / GBP / USD news today.'
     send_telegram_message(startup_msg)
     live_log('Bot V4 started', force=True)
     while True:
