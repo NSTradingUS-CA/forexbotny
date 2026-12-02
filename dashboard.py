@@ -875,24 +875,46 @@ def render_dashboard():
         else:
             st.write("No closed trades.")
     # === ONGLET REJECTED ===
+    # DISTINCTION Telegram: quality = logs + dashboard ONLY (never Telegram).
+    # Execution = Telegram + logs + dashboard. Dashboard shows both, with Type badge.
+    # Supports NEW format (pair/setup/direction/reason/type) + OLD format (buy_reason/sell_reason).
     with tab2:
         if rejected:
             for r in rejected[::-1]:
-                time_pair = f"{r.get('time','')} {r.get('pair','')}"
-                buy_reason = r.get('buy_reason', '')
-                sell_reason = r.get('sell_reason', '')
-                ct_diag = r.get('ct_diagnostic', '')
-                rejected_line = f"**{time_pair}** - \U0001F535 **BUY:** {buy_reason}    |    \U0001F534 **SELL:** {sell_reason}"
-                st.markdown(
-                    rejected_line,
-                    unsafe_allow_html=True
-                )
-                if ct_diag:
-                    ct_html = f"<div class='ct-diagnostic'>\U0001F504 CT scan: {ct_diag}</div>"
+                r_type = str(r.get('type', '')).lower()
+                # --- NEW format: one entry per rejection ---
+                if r.get('reason'):
+                    if r_type == 'execution':
+                        badge = "\U0001F534 EXECUTION"
+                        badge_desc = "OANDA refused validated order - Telegram sent"
+                    else:
+                        badge = "\U0001F7E1 QUALITY"
+                        badge_desc = "Quality rejection - logs + dashboard only, no Telegram"
+                    setup_txt = str(r.get('setup', '') or '').strip()
+                    dir_txt = str(r.get('direction', '') or '').strip().upper()
+                    setup_part = f" - {setup_txt} {dir_txt}" if (setup_txt or dir_txt) else ""
+                    rejected_line = f"**{r.get('time','')} {r.get('pair','')}{setup_part}** - {badge} - {r.get('reason','')}<br><small>{badge_desc}</small>"
                     st.markdown(
-                        ct_html,
+                        rejected_line,
                         unsafe_allow_html=True
                     )
+                else:
+                    # --- OLD format: buy_reason / sell_reason ---
+                    time_pair = f"{r.get('time','')} {r.get('pair','')}"
+                    buy_reason = r.get('buy_reason', '')
+                    sell_reason = r.get('sell_reason', '')
+                    ct_diag = r.get('ct_diagnostic', '')
+                    rejected_line = f"**{time_pair}** - \U0001F535 **BUY:** {buy_reason}    |    \U0001F534 **SELL:** {sell_reason}<br><small>\U0001F7E1 QUALITY - logs + dashboard only, no Telegram</small>"
+                    st.markdown(
+                        rejected_line,
+                        unsafe_allow_html=True
+                    )
+                    if ct_diag:
+                        ct_html = f"<div class='ct-diagnostic'>\U0001F504 CT scan: {ct_diag}</div>"
+                        st.markdown(
+                            ct_html,
+                            unsafe_allow_html=True
+                        )
                 st.markdown("---")
         else:
             st.write("No rejected setups.")
