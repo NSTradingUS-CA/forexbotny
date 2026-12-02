@@ -1,17 +1,57 @@
 {
-  "time": "2026-12-01 11:09:08",
+  "time": "2026-12-02 07:00:55",
   "bot_status": "running",
+  "version": "V4-recalibre",
+  "setup_score_thresholds": {
+    "ORB": 60,
+    "Support": 58,
+    "Resistance": 58,
+    "Pin Bar": 55,
+    "Engulfing": 60,
+    "Inside Bar": 60,
+    "Breakout": 62,
+    "Trend Breakout": 62,
+    "Counter Trend Breakout": 68,
+    "Pullback": 60,
+    "Momentum": 65
+  },
+  "setup_priority": [
+    "ORB",
+    "Support",
+    "Resistance",
+    "Pin Bar",
+    "Engulfing",
+    "Inside Bar",
+    "Breakout",
+    "Trend Breakout",
+    "Counter Trend Breakout",
+    "Pullback",
+    "Momentum"
+  ],
+  "news_policy": "downsizing at entry only - no News Partial / Full Close",
   "session": {
-    "trades_today": 2,
+    "trades_today": 0,
     "max_trades": 3,
     "start": "07:00",
     "end": "11:00"
   },
   "active_trade": null,
-  "next_news_event": null,
-  "strategy": "H1 Multi-Setup \u2014 State machine v2 (stop fixe -> BE+2 -> TP1 -> trailing ATR)",
-  "max_risk_per_trade_percent": 0.65,
+  "next_news_event": {
+    "title": "ADP Employment",
+    "time": "08:15",
+    "impact": "Medium",
+    "currency": "USD",
+    "pairs": [
+      "EUR_USD",
+      "GBP_USD"
+    ]
+  },
+  "strategy": "H1 Multi-Setup V4 - priority scan, per-setup thresholds, BE 0.75R, trailing ATR after TP1 only",
+  "max_risk_per_trade_percent": 0.6,
   "daily_loss_limit_percent": 2.0,
   "blocked_pairs": [],
-  "active_pairs": []
+  "active_pairs": [
+    "EUR_USD",
+    "GBP_USD"
+  ]
 }
