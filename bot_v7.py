@@ -1,3 +1,22 @@
+# FOREX SNIPER - V7 RECALIBRE - FINAL V3 FUSION + RECALIBRATION
+# Unfolded, one instruction per line. No hardcoded cron. All user-facing text English.
+# Based on FINAL V3 FUSION (Claude base + fixes) provided by user.
+# V4 changes validated:
+# - No setup removed. 0 setup vire totalement.
+# - Entry recalibrated for 9 setups, ORB entry kept as-is.
+# - Score thresholds per setup, no global 70.
+# - Scan order by priority, first setup above its own threshold wins.
+# - Early Secure 0.5R -> 0.75R.
+# - SL caps per setup, 35 pips global removed.
+# - News: downsizing at entry ONLY. News Partial / News Full Close REMOVED.
+# - Downsizing HIGH 25%, MEDIUM 50%, LOW 75%, no news 100%.
+# - No-position window news -7 min to +10 min, entry only.
+# - Open trade NOT modified by news.
+# - Counter Trend Breakout max 1 per day.
+# - Pullback risk 0.65% -> 0.50%, no longer competes with Pin Bar.
+# - Momentum moved to last in scan order.
+# - Demo OANDA 2-4 weeks before live.
+
 import v20
 import pandas as pd
 import pytz
@@ -14,7 +33,7 @@ FINNHUB_API_KEY = os.getenv('FINNHUB_API_KEY')
 GH_PAT = os.getenv('GH_PAT')
 ALPHA_VANTAGE_API_KEY = os.getenv('ALPHA_VANTAGE_API_KEY')
 PAIRS = ['EUR_USD', 'GBP_USD']
-RISK_PULLBACK = 0.65
+RISK_PULLBACK = 0.50
 RISK_BREAKOUT = 0.35
 RISK_PINBAR = 0.55
 RISK_INSIDE_BAR = 0.45
@@ -30,6 +49,7 @@ TRADING_HOURS_END = 11
 BOT_SHUTDOWN_HOUR = 17
 TIMEZONE = 'America/Toronto'
 MAX_TRADES_PER_DAY = 3
+MAX_COUNTER_TREND_PER_DAY = 1
 MIN_MINUTES_BETWEEN_TRADES = 15
 ATR_PERIOD = 14
 ADX_PERIOD = 10
@@ -40,7 +60,13 @@ REGIME_CANDLES = 300
 BREAKOUT_LOOKBACK = 12
 BREAKOUT_BUFFER_ATR = 0.1
 MIN_SL_PIPS = 8
-MAX_SL_PIPS = 35
+MAX_SL_PIPS = 45
+MIN_SL_PIPS_PINBAR = 8
+MAX_SL_PIPS_PINBAR = 30
+MAX_SL_PIPS_BREAKOUT = 38
+MAX_SL_PIPS_ENGULFING = 45
+MAX_SL_PIPS_ORB = 45
+MAX_SL_PIPS_DEFAULT = 35
 NEWS_BLOCK_PRE_MINUTES = 7
 NEWS_BLOCK_POST_MINUTES = 10
 NEWS_RELEVANT_CURRENCIES = ['EUR', 'GBP', 'USD']
@@ -51,6 +77,38 @@ NEWS_SESSION_END_HOUR = 16
 NEWS_SESSION_END_MINUTE = 55
 NEWS_STARTUP_TITLE = 'Today Upcoming Forex news'
 _NEWS_EUR_OTHER_COUNTRIES = ['spanish', 'italian', 'belgian', 'dutch', 'portuguese', 'austrian', 'irish', 'greek', 'finnish']
+# --- Score thresholds per setup (V4, no global 70) ---
+SETUP_SCORE_THRESHOLDS = {'ORB': 60, 'Support': 58, 'Resistance': 58, 'Pin Bar': 55, 'Engulfing': 60, 'Inside Bar': 60, 'Breakout': 62, 'Trend Breakout': 62, 'Counter Trend Breakout': 68, 'Pullback': 60, 'Momentum': 65}
+# --- Scan priority order V4: first above its own threshold wins ---
+SETUP_PRIORITY = ['ORB', 'Support', 'Resistance', 'Pin Bar', 'Engulfing', 'Inside Bar', 'Breakout', 'Trend Breakout', 'Counter Trend Breakout', 'Pullback', 'Momentum']
+SETUP_PRIORITY_INDEX = {}
+for _idx, _name in enumerate(SETUP_PRIORITY):
+    SETUP_PRIORITY_INDEX[_name] = _idx
+# --- Recalibration constants V4 ---
+ORB_MIN_PIPS = 10
+ORB_MAX_PIPS = 38
+PINBAR_MIN_WICK_RATIO = 2.5
+PINBAR_MAX_BODY_RATIO = 0.35
+PINBAR_MIN_RANGE_ATR = 0.6
+ENGULFING_MIN_BODY_RATIO = 0.5
+ENGULFING_MIN_RANGE_ATR = 0.8
+INSIDE_MOTHER_MIN_RANGE_ATR = 0.8
+INSIDE_MAX_BODY_RATIO = 0.5
+INSIDE_MAX_RANGE_RATIO = 0.7
+INSIDE_BREAKOUT_WINDOW = 3
+SR_LOOKBACK = 50
+SR_MIN_TOUCHES = 2
+SR_MIN_GAP_BARS = 3
+SR_TOLERANCE_PIPS = 2.0
+MOMENTUM_MIN_BODY_RATIO = 0.45
+MOMENTUM_ADX_MIN = 22
+TREND_BREAKOUT_LOOKBACK = 20
+TREND_BREAKOUT_ADX_MIN = 28
+TREND_BREAKOUT_MIN_BODY_RATIO = 0.45
+COUNTER_TREND_LOOKBACK = 20
+COUNTER_TREND_ADX_MIN = 20
+COUNTER_TREND_MIN_BODY_RATIO = 0.45
+PULLBACK_MAX_DIST_EMA_ATR = 0.3
 NEWS_DOWNSIZE_CONFIG = {
     'EUR': {
         'HIGH': [
@@ -119,7 +177,7 @@ USE_VOLUME_FILTER = False
 TP1_R_MULT = 0.75
 TP_PARTIAL_RATIO = 0.33
 TRAILING_SL_MULT = 1.0
-EARLY_SECURE_R = 0.5
+EARLY_SECURE_R = 0.75
 EARLY_SECURE_BE_OFFSET_PIPS = 2.0
 EARLY_WIDEN_R = 1.0
 EARLY_WIDEN_ATR_MULT = 2.0
@@ -130,8 +188,6 @@ TP2_WIDEN_TRIGGER = 0.9
 TP2_WIDEN_FACTOR = 1.5
 TP2_WIDEN_SETUPS = {'Momentum', 'Breakout', 'ORB', 'Trend Breakout'}
 TP2_INITIAL_LOCK_OFFSET_PIPS = 5.0
-NEWS_CLOSE_PCT_EXTENSION = 0.33
-NEWS_CLOSE_PCT_OTHER = 0.5
 TIME_LOCK_WINDOW_START_H = 11
 TIME_LOCK_WINDOW_START_M = 5
 TIME_LOCK_WINDOW_END_H = 12
@@ -156,6 +212,7 @@ NEWS_CHECK_FUTURE_HOURS = 24
 BE_TOLERANCE_PIPS = 0.5
 PAIR_CONFIG = {'EUR_USD': {'MAX_SPREAD_PIPS': 2.5, 'ADX_THRESHOLD': 16, 'ATR_MULTIPLIER': 2.0}, 'GBP_USD': {'MAX_SPREAD_PIPS': 3.0, 'ADX_THRESHOLD': 13, 'ATR_MULTIPLIER': 2.0}}
 SETUP_RR = {'pullback': 1.5, 'engulfing': 1.8, 'pinbar': 2.0, 'insidebar': 2.0, 'sr': 2.0, 'momentum': 2.2, 'orb': 2.5, 'breakout': 2.5, 'trendbreakout': 3.0, 'countertrendbreakout': 2.0}
+SETUP_MAX_SL_PIPS = {'Pin Bar': 30, 'Breakout': 38, 'Engulfing': 45, 'ORB': 45, 'Inside Bar': 35, 'Support': 35, 'Resistance': 35, 'Momentum': 35, 'Trend Breakout': 35, 'Counter Trend Breakout': 35, 'Pullback': 35}
 GITHUB_PUSH_MIN_INTERVAL = 300
 CANDLE_CACHE_TTL_SECONDS = 120
 GITHUB_MAX_PUSH_ATTEMPTS = 3
@@ -333,18 +390,18 @@ def extract_sl_from_trade_json(trade_json):
                 return (float(tsv), 'trailing_stop_value')
             except:
                 pass
-        p = trailing.get('price')
-        if p is not None:
+        pr = trailing.get('price')
+        if pr is not None:
             try:
-                return (float(p), 'trailing_price')
+                return (float(pr), 'trailing_price')
             except:
                 pass
     sl = trade_json.get('stopLossOrder')
     if sl:
-        p = sl.get('price')
-        if p is not None:
+        pr = sl.get('price')
+        if pr is not None:
             try:
-                return (float(p), 'fixed_sl')
+                return (float(pr), 'fixed_sl')
             except:
                 pass
     return (None, None)
@@ -751,7 +808,7 @@ def get_usd_cad_rate():
 def save_status_json(force=False):
     global BOT_STATUS
     now = datetime.now(tz)
-    status = {'time': now.strftime('%Y-%m-%d %H:%M:%S'), 'bot_status': BOT_STATUS, 'session': {'trades_today': trades_today, 'max_trades': MAX_TRADES_PER_DAY, 'start': f'{TRADING_HOURS_START:02d}:00', 'end': f'{TRADING_HOURS_END:02d}:00'}, 'active_trade': None, 'next_news_event': None, 'strategy': 'H1 Multi-Setup - State machine v2 (fixed stop -> BE+2 -> TP1 -> trailing ATR)', 'max_risk_per_trade_percent': max(RISK_PULLBACK, RISK_BREAKOUT, RISK_PINBAR, RISK_INSIDE_BAR, RISK_SUPPORT_RESISTANCE, RISK_MOMENTUM_CONTINU, RISK_ENGULFING, RISK_ORB, RISK_TREND_BREAKOUT, RISK_COUNTER_TREND_BREAKOUT), 'daily_loss_limit_percent': DAILY_LOSS_LIMIT_PERCENT, 'blocked_pairs': _current_blocked_pairs, 'active_pairs': _current_active_pairs}
+    status = {'time': now.strftime('%Y-%m-%d %H:%M:%S'), 'bot_status': BOT_STATUS, 'version': 'V4-recalibre', 'setup_score_thresholds': SETUP_SCORE_THRESHOLDS, 'setup_priority': SETUP_PRIORITY, 'news_policy': 'downsizing at entry only - no News Partial / Full Close', 'session': {'trades_today': trades_today, 'max_trades': MAX_TRADES_PER_DAY, 'start': f'{TRADING_HOURS_START:02d}:00', 'end': f'{TRADING_HOURS_END:02d}:00'}, 'active_trade': None, 'next_news_event': None, 'strategy': 'H1 Multi-Setup V4 - priority scan, per-setup thresholds, BE 0.75R, trailing ATR after TP1 only', 'max_risk_per_trade_percent': max(RISK_PULLBACK, RISK_BREAKOUT, RISK_PINBAR, RISK_INSIDE_BAR, RISK_SUPPORT_RESISTANCE, RISK_MOMENTUM_CONTINU, RISK_ENGULFING, RISK_ORB, RISK_TREND_BREAKOUT, RISK_COUNTER_TREND_BREAKOUT), 'daily_loss_limit_percent': DAILY_LOSS_LIMIT_PERCENT, 'blocked_pairs': _current_blocked_pairs, 'active_pairs': _current_active_pairs}
     status['next_news_event'] = get_status_next_news_event(now)
     if active_trade:
         pair = active_trade['pair']
@@ -768,7 +825,7 @@ def save_status_json(force=False):
         units_abs = abs(int(active_trade['units']))
         unreal = (active_trade['entry_price'] - current_price) * units_abs if active_trade['direction'] == 'sell' else (current_price - active_trade['entry_price']) * units_abs
         usd_cad = get_usd_cad_rate()
-        status['active_trade'] = {'pair': pair, 'type': 'Buy' if active_trade['direction'] == 'buy' else 'Sell', 'entry': active_trade['entry_price'], 'sl': active_trade['sl'], 'tp1': active_trade.get('tp1'), 'tp2': active_trade.get('tp2'), 'tp2_initial': active_trade.get('tp2_initial'), 'tp2_initial_locked': active_trade.get('tp2_initial_locked', False), 'trailing_stop': 'ATR after TP1 only (v2)', 'phase': active_trade.get('phase', 0), 'current_price': current_price, 'unrealized_pnl_usd': round(unreal, 2), 'unrealized_pnl_cad': round(unreal * usd_cad, 2), 'usd_cad_rate': round(usd_cad, 4), 'distance_to_sl_pips': round(sl_distance / 0.0001, 1), 'distance_to_tp2_pips': round(tp_distance / 0.0001, 1) if tp_distance else 0, 'atr': active_trade.get('atr'), 'be_triggered': active_trade.get('be_triggered', False), 'tp1_hit': active_trade.get('tp1_hit', False), 'tp2_widened': active_trade.get('tp2_widened', False), 'peak_profit_pips': active_trade.get('peak_profit_pips', 0.0), 'time_lock_done': active_trade.get('time_lock_done', False), 'regime_adverse_handled': active_trade.get('regime_adverse_handled', False), 'setup_type': active_trade.get('setup_type'), 'risk_percent': active_trade.get('risk_percent'), 'initial_risk': active_trade.get('initial_risk'), 'opened_at': active_trade.get('opened_at'), 'units': active_trade.get('units'), 'score': active_trade.get('quality_score'), 'news_partial_done': active_trade.get('news_partial_done', False), 'news_partial_close': active_trade.get('news_partial_close', False), 'news_factor': active_trade.get('news_factor', 1.0), 'size_factor': active_trade.get('news_factor', 1.0), 'base_risk_percent': active_trade.get('base_risk_percent', active_trade.get('risk_percent')), 'adjusted_risk_percent': active_trade.get('adjusted_risk_percent'), 'news_impact': active_trade.get('news_impact'), 'news_currency': active_trade.get('news_currency'), 'early_secure_done': active_trade.get('early_secure_done', False), 'early_widen_done': active_trade.get('early_widen_done', False), 'tp1_order_id': active_trade.get('tp1_order_id'), 'initial_units': active_trade.get('initial_units')}
+        status['active_trade'] = {'pair': pair, 'type': 'Buy' if active_trade['direction'] == 'buy' else 'Sell', 'entry': active_trade['entry_price'], 'sl': active_trade['sl'], 'tp1': active_trade.get('tp1'), 'tp2': active_trade.get('tp2'), 'tp2_initial': active_trade.get('tp2_initial'), 'tp2_initial_locked': active_trade.get('tp2_initial_locked', False), 'trailing_stop': 'ATR after TP1 only (V4)', 'phase': active_trade.get('phase', 0), 'current_price': current_price, 'unrealized_pnl_usd': round(unreal, 2), 'unrealized_pnl_cad': round(unreal * usd_cad, 2), 'usd_cad_rate': round(usd_cad, 4), 'distance_to_sl_pips': round(sl_distance / 0.0001, 1), 'distance_to_tp2_pips': round(tp_distance / 0.0001, 1) if tp_distance else 0, 'atr': active_trade.get('atr'), 'be_triggered': active_trade.get('be_triggered', False), 'tp1_hit': active_trade.get('tp1_hit', False), 'tp2_widened': active_trade.get('tp2_widened', False), 'peak_profit_pips': active_trade.get('peak_profit_pips', 0.0), 'time_lock_done': active_trade.get('time_lock_done', False), 'regime_adverse_handled': active_trade.get('regime_adverse_handled', False), 'setup_type': active_trade.get('setup_type'), 'risk_percent': active_trade.get('risk_percent'), 'initial_risk': active_trade.get('initial_risk'), 'opened_at': active_trade.get('opened_at'), 'units': active_trade.get('units'), 'score': active_trade.get('quality_score'), 'news_factor': active_trade.get('news_factor', 1.0), 'size_factor': active_trade.get('news_factor', 1.0), 'base_risk_percent': active_trade.get('base_risk_percent', active_trade.get('risk_percent')), 'adjusted_risk_percent': active_trade.get('adjusted_risk_percent'), 'news_impact': active_trade.get('news_impact'), 'news_currency': active_trade.get('news_currency'), 'early_secure_done': active_trade.get('early_secure_done', False), 'early_widen_done': active_trade.get('early_widen_done', False), 'tp1_order_id': active_trade.get('tp1_order_id'), 'initial_units': active_trade.get('initial_units')}
     push_status_json(status, force=force)
 def count_all_trades_today():
     today_str = datetime.now(tz).strftime('%Y-%m-%d')
@@ -784,6 +841,14 @@ def count_all_trades_today():
                 count += 1
     except Exception as e:
         print(f'Count error: {e}')
+    return count
+def count_counter_trend_today():
+    count = 0
+    for t in closed_trades_today:
+        if str(t.get('setup', '')).lower() in ('counter trend breakout', 'countertrendbreakout'):
+            count += 1
+    if active_trade is not None and str(active_trade.get('setup_type', '')).lower() in ('counter trend breakout', 'countertrendbreakout'):
+        count += 1
     return count
 def find_tp1_order_id(instrument, direction):
     try:
@@ -826,7 +891,7 @@ def load_existing_open_position():
                 status_data = json.load(f)
             saved_trade = status_data.get('active_trade')
             if saved_trade:
-                saved_flags = {'be_triggered': saved_trade.get('be_triggered', False), 'tp1_hit': saved_trade.get('tp1_hit', False), 'tp2_widened': saved_trade.get('tp2_widened', False), 'tp2_initial': saved_trade.get('tp2_initial'), 'tp2_initial_locked': saved_trade.get('tp2_initial_locked', False), 'peak_profit_pips': saved_trade.get('peak_profit_pips', 0.0), 'time_lock_done': saved_trade.get('time_lock_done', False), 'regime_adverse_handled': saved_trade.get('regime_adverse_handled', False), 'setup_type': saved_trade.get('setup_type'), 'risk_percent': saved_trade.get('risk_percent'), 'initial_risk': saved_trade.get('initial_risk'), 'opened_at': saved_trade.get('opened_at'), 'atr': saved_trade.get('atr'), 'units': saved_trade.get('units'), 'quality_score': saved_trade.get('score'), 'last_peak_time': saved_trade.get('last_peak_time'), 'news_partial_done': saved_trade.get('news_partial_done', False), 'news_partial_close': saved_trade.get('news_partial_close', False), 'news_factor': saved_trade.get('news_factor', 1.0), 'base_risk_percent': saved_trade.get('base_risk_percent'), 'adjusted_risk_percent': saved_trade.get('adjusted_risk_percent'), 'news_impact': saved_trade.get('news_impact'), 'news_currency': saved_trade.get('news_currency'), 'early_secure_done': saved_trade.get('early_secure_done', False), 'early_widen_done': saved_trade.get('early_widen_done', False), 'phase': saved_trade.get('phase', 0), 'tp1_order_id': saved_trade.get('tp1_order_id'), 'initial_units': saved_trade.get('initial_units')}
+                saved_flags = {'be_triggered': saved_trade.get('be_triggered', False), 'tp1_hit': saved_trade.get('tp1_hit', False), 'tp2_widened': saved_trade.get('tp2_widened', False), 'tp2_initial': saved_trade.get('tp2_initial'), 'tp2_initial_locked': saved_trade.get('tp2_initial_locked', False), 'peak_profit_pips': saved_trade.get('peak_profit_pips', 0.0), 'time_lock_done': saved_trade.get('time_lock_done', False), 'regime_adverse_handled': saved_trade.get('regime_adverse_handled', False), 'setup_type': saved_trade.get('setup_type'), 'risk_percent': saved_trade.get('risk_percent'), 'initial_risk': saved_trade.get('initial_risk'), 'opened_at': saved_trade.get('opened_at'), 'atr': saved_trade.get('atr'), 'units': saved_trade.get('units'), 'quality_score': saved_trade.get('score'), 'news_factor': saved_trade.get('news_factor', 1.0), 'base_risk_percent': saved_trade.get('base_risk_percent'), 'adjusted_risk_percent': saved_trade.get('adjusted_risk_percent'), 'news_impact': saved_trade.get('news_impact'), 'news_currency': saved_trade.get('news_currency'), 'early_secure_done': saved_trade.get('early_secure_done', False), 'early_widen_done': saved_trade.get('early_widen_done', False), 'phase': saved_trade.get('phase', 0), 'tp1_order_id': saved_trade.get('tp1_order_id'), 'initial_units': saved_trade.get('initial_units')}
         except Exception as e:
             print(f'Could not read status.json: {e}')
     try:
@@ -866,7 +931,7 @@ def load_existing_open_position():
                 phase = 3
             elif saved_flags.get('be_triggered'):
                 phase = 1
-            active_trade = {'trade_id': trade_id, 'tp1_order_id': tp1_order_id, 'pair': instrument, 'units': int(trade.currentUnits), 'initial_units': saved_flags.get('initial_units') or abs(int(trade.currentUnits)), 'entry_price': entry_price, 'sl': sl_price, 'tp1': tp1_price, 'tp2': tp_price, 'tp2_initial': saved_flags.get('tp2_initial', tp_price), 'tp2_initial_locked': saved_flags.get('tp2_initial_locked', False), 'tp': tp_price, 'direction': direction, 'setup_type': saved_flags.get('setup_type', 'recovered'), 'risk_percent': saved_flags.get('risk_percent', RISK_PULLBACK), 'initial_risk': initial_risk, 'be_triggered': saved_flags.get('be_triggered', False), 'tp1_hit': saved_flags.get('tp1_hit', False), 'tp2_widened': saved_flags.get('tp2_widened', False), 'peak_profit_pips': saved_flags.get('peak_profit_pips', 0.0), 'last_peak_time': saved_flags.get('last_peak_time', datetime.now(tz).isoformat()), 'time_lock_done': saved_flags.get('time_lock_done', False), 'regime_adverse_handled': saved_flags.get('regime_adverse_handled', False), 'checkpoint_sent': False, 'opened_at': saved_flags.get('opened_at', str(trade.openTime) if getattr(trade, 'openTime', None) else None), 'atr': saved_flags.get('atr'), 'quality_score': saved_flags.get('quality_score'), 'news_partial_done': saved_flags.get('news_partial_done', False), 'news_partial_close': saved_flags.get('news_partial_close', False), 'news_factor': saved_flags.get('news_factor', 1.0), 'base_risk_percent': saved_flags.get('base_risk_percent'), 'adjusted_risk_percent': saved_flags.get('adjusted_risk_percent'), 'news_impact': saved_flags.get('news_impact'), 'news_currency': saved_flags.get('news_currency'), 'early_secure_done': saved_flags.get('early_secure_done', False), 'early_widen_done': saved_flags.get('early_widen_done', False), 'phase': phase, 'trailing_active': phase >= 3}
+            active_trade = {'trade_id': trade_id, 'tp1_order_id': tp1_order_id, 'pair': instrument, 'units': int(trade.currentUnits), 'initial_units': saved_flags.get('initial_units') or abs(int(trade.currentUnits)), 'entry_price': entry_price, 'sl': sl_price, 'tp1': tp1_price, 'tp2': tp_price, 'tp2_initial': saved_flags.get('tp2_initial', tp_price), 'tp2_initial_locked': saved_flags.get('tp2_initial_locked', False), 'tp': tp_price, 'direction': direction, 'setup_type': saved_flags.get('setup_type', 'recovered'), 'risk_percent': saved_flags.get('risk_percent', RISK_PULLBACK), 'initial_risk': initial_risk, 'be_triggered': saved_flags.get('be_triggered', False), 'tp1_hit': saved_flags.get('tp1_hit', False), 'tp2_widened': saved_flags.get('tp2_widened', False), 'peak_profit_pips': saved_flags.get('peak_profit_pips', 0.0), 'last_peak_time': saved_flags.get('last_peak_time', datetime.now(tz).isoformat()), 'time_lock_done': saved_flags.get('time_lock_done', False), 'regime_adverse_handled': saved_flags.get('regime_adverse_handled', False), 'checkpoint_sent': False, 'opened_at': saved_flags.get('opened_at', str(trade.openTime) if getattr(trade, 'openTime', None) else None), 'atr': saved_flags.get('atr'), 'quality_score': saved_flags.get('quality_score'), 'news_factor': saved_flags.get('news_factor', 1.0), 'base_risk_percent': saved_flags.get('base_risk_percent'), 'adjusted_risk_percent': saved_flags.get('adjusted_risk_percent'), 'news_impact': saved_flags.get('news_impact'), 'news_currency': saved_flags.get('news_currency'), 'early_secure_done': saved_flags.get('early_secure_done', False), 'early_widen_done': saved_flags.get('early_widen_done', False), 'phase': phase, 'trailing_active': phase >= 3}
             print(f"Existing open position loaded: {instrument} {direction} phase={phase}")
             return
     except Exception as e:
@@ -1014,1132 +1079,778 @@ def get_daily_loss_status(balance):
     total_loss = realized + unrealized
     loss_pct = max(0.0, -total_loss / balance * 100) if balance > 0 else 0.0
     return (loss_pct, loss_pct >= DAILY_LOSS_LIMIT_PERCENT)
-def setup_stop_and_target(df, direction, entry, pair_config, setup_type):
-    atr = float(df['atr'].iloc[-1])
-    swing = df.iloc[-4:-1]
-    rr = SETUP_RR.get(setup_type.lower().replace(' ', '').replace('/', ''), 2.0)
-    if direction == 'buy':
-        structure_sl = float(swing['l'].min())
-        raw_sl = min(structure_sl, entry - pair_config['ATR_MULTIPLIER'] * atr)
-        if setup_type == 'breakout':
-            raw_sl = min(structure_sl, entry - 1.15 * atr)
-        risk = entry - raw_sl
-        tp = entry + rr * risk
-    else:
-        structure_sl = float(swing['h'].max())
-        raw_sl = max(structure_sl, entry + pair_config['ATR_MULTIPLIER'] * atr)
-        if setup_type == 'breakout':
-            raw_sl = max(structure_sl, entry + 1.15 * atr)
-        risk = raw_sl - entry
-        tp = entry - rr * risk
-    sl_pips = risk / 0.0001
-    if sl_pips < MIN_SL_PIPS or sl_pips > MAX_SL_PIPS:
-        return None
-    return (raw_sl, tp, sl_pips, atr)
-def get_spread(instrument):
-    response = retry_api_call(ctx.pricing.get, ACCOUNT_ID, instruments=instrument)
-    price = response.body['prices'][0]
-    return float(price.asks[0].price) - float(price.bids[0].price)
-def has_open_position(instrument):
-    try:
-        response = retry_api_call(ctx.position.list, ACCOUNT_ID)
-        for pos in response.body['positions']:
-            if pos.instrument == instrument and (int(pos.long.units) != 0 or int(pos.short.units) != 0):
-                return True
-        return False
-    except Exception as e:
-        print(f'Position check failed: {e}')
-        return False
-def calculate_units(balance, sl_price_distance, instrument, risk_percent):
-    risk_amount = balance * (risk_percent / 100.0)
-    if sl_price_distance <= 0:
-        return 0
-    units = int(risk_amount / sl_price_distance * 0.98)
-    return max(1000, units)
-def get_account_balance(response):
-    try:
-        return float(response.body.account.balance)
-    except AttributeError:
-        return float(response.body['account'].balance)
 
-def cancel_tp1_order():
-    global active_trade
+def setup_stop_and_target(df, direction, entry, pair_config, setup_type='unknown'):
+    last = df.iloc[-1]
+    atr = float(last['atr']) if pd.notna(last['atr']) else 0.0
+    atr_mult = pair_config.get('ATR_MULTIPLIER', 2.0)
+    max_sl = SETUP_MAX_SL_PIPS.get(setup_type, MAX_SL_PIPS_DEFAULT)
+    if direction == 'buy':
+        if setup_type == 'Breakout':
+            sl = entry - atr * 1.15
+        else:
+            structure_sl = df['l'].iloc[-4:-1].min() if len(df) >= 4 else df['l'].iloc[-1]
+            sl = min(structure_sl, entry - atr * atr_mult)
+        if sl >= entry - 0.0008:
+            return None
+        sl_pips = (entry - sl) / 0.0001
+    else:
+        if setup_type == 'Breakout':
+            sl = entry + atr * 1.15
+        else:
+            structure_sl = df['h'].iloc[-4:-1].max() if len(df) >= 4 else df['h'].iloc[-1]
+            sl = max(structure_sl, entry + atr * atr_mult)
+        if sl <= entry + 0.0008:
+            return None
+        sl_pips = (sl - entry) / 0.0001
+    if sl_pips < MIN_SL_PIPS:
+        return None
+    if sl_pips > max_sl:
+        return None
+    rr_key = {'Pullback': 'pullback', 'Engulfing': 'engulfing', 'Pin Bar': 'pinbar', 'Inside Bar': 'insidebar', 'Support': 'sr', 'Resistance': 'sr', 'Momentum': 'momentum', 'ORB': 'orb', 'Breakout': 'breakout', 'Trend Breakout': 'trendbreakout', 'Counter Trend Breakout': 'countertrendbreakout'}.get(setup_type, 'pullback')
+    rr = SETUP_RR.get(rr_key, 2.0)
+    if direction == 'buy':
+        tp = entry + sl_pips * 0.0001 * rr
+    else:
+        tp = entry - sl_pips * 0.0001 * rr
+    return (sl, tp, sl_pips, rr)
+def compute_quality_score(df, setup_type):
+    c = df.iloc[-1]
+    prev = df.iloc[-2] if len(df) >= 2 else c
+    score = 0.0
+    adx = float(c['adx']) if pd.notna(c['adx']) else 0.0
+    adx_score = min(20, max(0, (adx - 16) / 30 * 20))
+    score += adx_score
+    di_spread = abs(float(c['plus_di']) - float(c['minus_di'])) if pd.notna(c['plus_di']) and pd.notna(c['minus_di']) else 0.0
+    di_score = min(15, di_spread / 30 * 15)
+    score += di_score
+    rsi = float(c['rsi']) if pd.notna(c['rsi']) else 50.0
+    if 40 <= rsi <= 60:
+        rsi_score = 15
+    elif 30 <= rsi <= 70:
+        rsi_score = 10
+    else:
+        rsi_score = 5
+    score += rsi_score
+    body_ratio = float(c['body_ratio']) if pd.notna(c['body_ratio']) else 0.0
+    body_score = min(20, body_ratio / 0.5 * 20)
+    score += body_score
+    if setup_type in ('Pullback', 'Pin Bar', 'Support', 'Resistance'):
+        if setup_type == 'Pullback':
+            rejection_score = 10
+        elif setup_type == 'Pin Bar':
+            rejection_score = 10
+        else:
+            rejection_score = 10
+        score += rejection_score
+    elif setup_type == 'Engulfing':
+        score += 8
+    elif setup_type == 'Breakout':
+        score += 6
+    else:
+        score += 5
+    if setup_type == 'Pullback':
+        ema_proximity_score = 10
+        score += ema_proximity_score
+    else:
+        score += 5
+    c_atr = float(c['atr']) if pd.notna(c['atr']) else 0.0
+    entry = float(c['c'])
+    direction = 'buy' if float(c['c']) > float(c['o']) else 'sell'
+    levels = setup_stop_and_target(df, direction, entry, PAIR_CONFIG.get('EUR_USD', {}), setup_type)
+    if levels is not None:
+        sl_pips = levels[2]
+        if sl_pips <= 15:
+            sl_score = 10
+        elif sl_pips <= 25:
+            sl_score = 7
+        else:
+            sl_score = 4
+        score += sl_score
+    else:
+        sl_score = 0
+    return float(score)
+def _sr_levels_2touches(df):
+    # Returns (support, resistance, support_touches, resistance_touches) on 50 bars, tolerance 2 pips / 0.15%
+    window = df.tail(SR_LOOKBACK)
+    if len(window) < 10:
+        return (None, None, 0, 0)
+    lows = window['l'].values
+    highs = window['h'].values
+    support = float(lows.min())
+    resistance = float(highs.max())
+    tol = max(SR_TOLERANCE_PIPS * 0.0001, support * 0.0015)
+    sup_touches = 0
+    res_touches = 0
+    last_sup_idx = -100
+    last_res_idx = -100
+    for i, lv in enumerate(lows):
+        if abs(lv - support) <= tol and (i - last_sup_idx) >= SR_MIN_GAP_BARS:
+            sup_touches += 1
+            last_sup_idx = i
+    for i, hv in enumerate(highs):
+        if abs(hv - resistance) <= tol and (i - last_res_idx) >= SR_MIN_GAP_BARS:
+            res_touches += 1
+            last_res_idx = i
+    return (support, resistance, sup_touches, res_touches)
+def _orb_range_for_today():
+    global orb_range
+    now = datetime.now(tz)
+    today_str = now.strftime('%Y-%m-%d')
+    if orb_range['recorded'] and orb_range['date'] == today_str:
+        return orb_range
+    try:
+        params = {'count': 100, 'granularity': 'M15', 'price': 'M'}
+        resp = retry_api_call(ctx.instrument.candles, 'EUR_USD', **params)
+        # ORB is computed per pair in check_signal via M15 fetch for that pair, this helper is kept for compatibility
+        orb_range['recorded'] = False
+        orb_range['date'] = today_str
+    except Exception as e:
+        print(f'ORB helper error: {e}')
+    return orb_range
+def get_orb_for_pair(pair):
+    try:
+        params = {'count': 100, 'granularity': 'M15', 'price': 'M'}
+        resp = retry_api_call(ctx.instrument.candles, pair, **params)
+        candles = resp.body['candles']
+        rows = []
+        for c in candles:
+            if c.complete:
+                rows.append({'time': pd.to_datetime(c.time), 'o': float(c.mid.o), 'h': float(c.mid.h), 'l': float(c.mid.l), 'c': float(c.mid.c)})
+        df15 = pd.DataFrame(rows)
+        if df15.empty:
+            return (None, None)
+        today = datetime.now(tz).date()
+        # M15 candles 07:00-08:00 Toronto = 4 candles. Use UTC conversion: Toronto is UTC-5 in winter, so 12:00-13:00 UTC.
+        # We select by local time after converting time column to Toronto tz.
+        df15['time_tz'] = df15['time'].dt.tz_convert(tz) if df15['time'].dt.tz is not None else pd.to_datetime(df15['time']).dt.tz_localize('UTC').dt.tz_convert(tz)
+        mask = (df15['time_tz'].dt.date == today) & (df15['time_tz'].dt.hour == 7)
+        orb_df = df15[mask]
+        if len(orb_df) < 3:
+            return (None, None)
+        orb_high = float(orb_df['h'].max())
+        orb_low = float(orb_df['l'].min())
+        return (orb_high, orb_low)
+    except Exception as e:
+        print(f'ORB fetch {pair} failed: {e}')
+        return (None, None)
+
+def check_signal(df, instrument):
+    global orb_range
+    if df is None or len(df) < 60:
+        return (False, None, None, None, None, None, None, None, 0, 'Insufficient data')
+    c = df.iloc[-1]
+    prev = df.iloc[-2]
+    prev2 = df.iloc[-3] if len(df) >= 3 else prev
+    prev3 = df.iloc[-4] if len(df) >= 4 else prev2
+    atr = float(c['atr']) if pd.notna(c['atr']) else 0.0
+    if atr <= 0:
+        return (False, None, None, None, None, None, None, None, 0, 'ATR invalid')
+    entry = float(c['c'])
+    h1_up = (float(c['ema50']) > float(c['ema200']) and entry > float(c['ema50']))
+    h1_down = (float(c['ema50']) < float(c['ema200']) and entry < float(c['ema50']))
+    if not h1_up and not h1_down:
+        return (False, None, None, None, None, None, None, None, 0, 'No H1 trend - range')
+    sentiment = news_sentiment_filter.get(instrument, get_finnhub_sentiment(instrument))
+    if instrument not in news_sentiment_filter:
+        news_sentiment_filter[instrument] = sentiment
+    macd_ok_buy = True
+    macd_ok_sell = True
+    if USE_MACD_FILTER:
+        if pd.notna(c['macd_line']) and pd.notna(c['macd_signal']):
+            macd_ok_buy = float(c['macd_line']) > float(c['macd_signal']) - MACD_TOLERANCE
+            macd_ok_sell = float(c['macd_line']) < float(c['macd_signal']) + MACD_TOLERANCE
+    signals = []
+    def add(setup_type, direction, reason):
+        signals.append({'setup_type': setup_type, 'direction': direction, 'reason': reason})
+    # --- ORB V4: range 10-38 pips, body >=0.40, range >=0.6 ATR ---
+    (orb_high, orb_low) = get_orb_for_pair(instrument)
+    if orb_high is not None and orb_low is not None:
+        orb_range_pips = (orb_high - orb_low) / 0.0001
+        if ORB_MIN_PIPS <= orb_range_pips <= ORB_MAX_PIPS:
+            body_r = float(c['body_ratio']) if pd.notna(c['body_ratio']) else 0.0
+            rng = float(c['range']) if pd.notna(c['range']) else 0.0
+            if h1_up and entry > orb_high and body_r >= 0.40 and rng >= 0.6 * atr:
+                add('ORB', 'buy', 'ORB breakout above range 07:00-08:00')
+            if h1_down and entry < orb_low and body_r >= 0.40 and rng >= 0.6 * atr:
+                add('ORB', 'sell', 'ORB breakdown below range 07:00-08:00')
+    # --- Support / Resistance V4: 50 bars, 2 touches, tolerance 2 pips ---
+    (sup, res, sup_touches, res_touches) = _sr_levels_2touches(df)
+    if sup is not None and res is not None:
+        body_r2 = float(c['body_ratio']) if pd.notna(c['body_ratio']) else 0.0
+        if h1_up and sup_touches >= SR_MIN_TOUCHES and float(c['l']) <= sup * 1.001 and float(c['c']) > sup and body_r2 >= 0.35:
+            add('Support', 'buy', 'Support 2-touches rejection')
+        if h1_down and res_touches >= SR_MIN_TOUCHES and float(c['h']) >= res * 0.999 and float(c['c']) < res and body_r2 >= 0.35:
+            add('Resistance', 'sell', 'Resistance 2-touches rejection')
+    # --- Pin Bar V4: wick >=2.5x, body <=35%, range >=0.6 ATR, close in third, rejection on S/R or EMA50 ---
+    wick_buy_num = float(c['o']) - float(c['l'])
+    wick_buy_den = float(c['h']) - float(c['c'])
+    wick_sell_num = float(c['h']) - float(c['o'])
+    wick_sell_den = float(c['c']) - float(c['l'])
+    body_ratio_c = float(c['body_ratio']) if pd.notna(c['body_ratio']) else 1.0
+    range_c = float(c['range']) if pd.notna(c['range']) else 0.0
+    close_pos = (float(c['c']) - float(c['l'])) / range_c if range_c > 0 else 0.5
+    if h1_up and wick_buy_den > 0 and (wick_buy_num / wick_buy_den) >= PINBAR_MIN_WICK_RATIO and body_ratio_c <= PINBAR_MAX_BODY_RATIO and range_c >= PINBAR_MIN_RANGE_ATR * atr and close_pos >= 0.66:
+        touches_level = False
+        if sup is not None and abs(float(c['l']) - sup) <= max(0.0002, sup * 0.0015):
+            touches_level = True
+        if float(c['l']) <= float(c['ema50']) <= float(c['h']):
+            touches_level = True
+        if touches_level:
+            add('Pin Bar', 'buy', 'Pin Bar rejection on S/R or EMA50')
+    if h1_down and wick_sell_den > 0 and (wick_sell_num / wick_sell_den) >= PINBAR_MIN_WICK_RATIO and body_ratio_c <= PINBAR_MAX_BODY_RATIO and range_c >= PINBAR_MIN_RANGE_ATR * atr and close_pos <= 0.33:
+        touches_level = False
+        if res is not None and abs(float(c['h']) - res) <= max(0.0002, res * 0.0015):
+            touches_level = True
+        if float(c['l']) <= float(c['ema50']) <= float(c['h']):
+            touches_level = True
+        if touches_level:
+            add('Pin Bar', 'sell', 'Pin Bar rejection on S/R or EMA50')
+    # --- Engulfing V4: engulf 1 or 2 prior candles, body >=50%, range >=0.8 ATR ---
+    if h1_up:
+        prev_min_l = min(float(prev['l']), float(prev2['l']))
+        prev_max_h = max(float(prev['h']), float(prev2['h']))
+        if float(c['o']) < prev_min_l and float(c['c']) > prev_max_h and float(c['c']) > float(c['o']) and body_ratio_c >= ENGULFING_MIN_BODY_RATIO and range_c >= ENGULFING_MIN_RANGE_ATR * atr:
+            add('Engulfing', 'buy', 'Engulfing 1-2 candles')
+    if h1_down:
+        prev_min_l = min(float(prev['l']), float(prev2['l']))
+        prev_max_h = max(float(prev['h']), float(prev2['h']))
+        if float(c['o']) > prev_max_h and float(c['c']) < prev_min_l and float(c['c']) < float(c['o']) and body_ratio_c >= ENGULFING_MIN_BODY_RATIO and range_c >= ENGULFING_MIN_RANGE_ATR * atr:
+            add('Engulfing', 'sell', 'Engulfing 1-2 candles')
+    # --- Inside Bar V4: mother >=0.8 ATR, inside <=50% body / <=70% range, breakout within 3 bars ---
+    inside_found = None
+    for _k in [1, 2, 3]:
+        _inside = df.iloc[-1 - _k] if len(df) >= _k + 2 else None
+        _mother = df.iloc[-2 - _k] if len(df) >= _k + 3 else None
+        if _inside is None or _mother is None:
+            continue
+        _mother_range = float(_mother['h']) - float(_mother['l'])
+        _inside_body = abs(float(_inside['c']) - float(_inside['o']))
+        _inside_range = float(_inside['h']) - float(_inside['l'])
+        if _mother_range >= INSIDE_MOTHER_MIN_RANGE_ATR * atr and _inside_body <= INSIDE_MAX_BODY_RATIO * _mother_range and _inside_range <= INSIDE_MAX_RANGE_RATIO * _mother_range and float(_inside['h']) < float(_mother['h']) and float(_inside['l']) > float(_mother['l']):
+            inside_found = _mother
+            break
+    if inside_found is not None:
+        if h1_up and float(c['c']) > float(inside_found['h']) and body_ratio_c >= 0.40:
+            add('Inside Bar', 'buy', 'Inside Bar breakout within 3 bars')
+        if h1_down and float(c['c']) < float(inside_found['l']) and body_ratio_c >= 0.40:
+            add('Inside Bar', 'sell', 'Inside Bar breakdown within 3 bars')
+    # --- Breakout V4: box 12 ending 1 before, franche OR retest within 2 bars ---
+    box = df['h'].tail(BREAKOUT_LOOKBACK + 1).iloc[:-1].max() if len(df) >= BREAKOUT_LOOKBACK + 1 else None
+    box_low = df['l'].tail(BREAKOUT_LOOKBACK + 1).iloc[:-1].min() if len(df) >= BREAKOUT_LOOKBACK + 1 else None
+    if box is not None and box_low is not None:
+        buf = BREAKOUT_BUFFER_ATR * atr
+        # BUY franche
+        if h1_up and float(c['c']) > float(box) + buf and body_ratio_c >= 0.40:
+            add('Breakout', 'buy', 'Breakout franche')
+        # BUY retest: prev broke, current retests and closes above
+        elif h1_up and float(prev['c']) > float(box) + buf and float(c['l']) <= float(box) + buf and float(c['c']) > float(box):
+            add('Breakout', 'buy', 'Breakout retest')
+        if h1_down and float(c['c']) < float(box_low) - buf and body_ratio_c >= 0.40:
+            add('Breakout', 'sell', 'Breakdown franche')
+        elif h1_down and float(prev['c']) < float(box_low) - buf and float(c['h']) >= float(box_low) - buf and float(c['c']) < float(box_low):
+            add('Breakout', 'sell', 'Breakdown retest')
+    # --- Trend Breakout V4: 20 bars, ADX >=28, body >=0.45 ---
+    if len(df) >= TREND_BREAKOUT_LOOKBACK + 1:
+        tb_high = df['h'].tail(TREND_BREAKOUT_LOOKBACK + 1).iloc[:-1].max()
+        tb_low = df['l'].tail(TREND_BREAKOUT_LOOKBACK + 1).iloc[:-1].min()
+        adx_v = float(c['adx']) if pd.notna(c['adx']) else 0.0
+        if h1_up and float(c['c']) > float(tb_high) + 0.10 * atr and adx_v >= TREND_BREAKOUT_ADX_MIN and body_ratio_c >= TREND_BREAKOUT_MIN_BODY_RATIO:
+            add('Trend Breakout', 'buy', 'Trend Breakout 20 bars')
+        if h1_down and float(c['c']) < float(tb_low) - 0.10 * atr and adx_v >= TREND_BREAKOUT_ADX_MIN and body_ratio_c >= TREND_BREAKOUT_MIN_BODY_RATIO:
+            add('Trend Breakout', 'sell', 'Trend Breakdown 20 bars')
+    # --- Counter Trend Breakout V4: 20 bars, ADX >=20, body >=0.45, S/R or RSI extreme ---
+    if len(df) >= COUNTER_TREND_LOOKBACK + 1:
+        ct_high = df['h'].tail(COUNTER_TREND_LOOKBACK + 1).iloc[:-1].max()
+        ct_low = df['l'].tail(COUNTER_TREND_LOOKBACK + 1).iloc[:-1].min()
+        adx_v2 = float(c['adx']) if pd.notna(c['adx']) else 0.0
+        rsi_v = float(c['rsi']) if pd.notna(c['rsi']) else 50.0
+        sr_or_extreme_buy = (rsi_v < 30) or (sup is not None and abs(float(c['l']) - sup) <= max(0.0002, sup * 0.0015))
+        sr_or_extreme_sell = (rsi_v > 70) or (res is not None and abs(float(c['h']) - res) <= max(0.0002, res * 0.0015))
+        if h1_down and float(c['c']) > float(ct_high) + 0.10 * atr and adx_v2 >= COUNTER_TREND_ADX_MIN and body_ratio_c >= COUNTER_TREND_MIN_BODY_RATIO and sr_or_extreme_buy:
+            add('Counter Trend Breakout', 'buy', 'Counter Trend on S/R or RSI extreme')
+        if h1_up and float(c['c']) < float(ct_low) - 0.10 * atr and adx_v2 >= COUNTER_TREND_ADX_MIN and body_ratio_c >= COUNTER_TREND_MIN_BODY_RATIO and sr_or_extreme_sell:
+            add('Counter Trend Breakout', 'sell', 'Counter Trend on S/R or RSI extreme')
+    # --- Pullback V4: retracement to EMA50 +/-0.3 ATR or S/R, then Pin Bar confirmation, risk 0.50% ---
+    dist_ema_atr = abs(float(c['c']) - float(c['ema50'])) / atr if atr > 0 else 999
+    if h1_up and dist_ema_atr <= PULLBACK_MAX_DIST_EMA_ATR:
+        if wick_buy_den > 0 and (wick_buy_num / wick_buy_den) >= PINBAR_MIN_WICK_RATIO and float(c['c']) > float(c['o']):
+            add('Pullback', 'buy', 'Pullback to EMA50 + Pin Bar')
+    if h1_down and dist_ema_atr <= PULLBACK_MAX_DIST_EMA_ATR:
+        if wick_sell_den > 0 and (wick_sell_num / wick_sell_den) >= PINBAR_MIN_WICK_RATIO and float(c['c']) < float(c['o']):
+            add('Pullback', 'sell', 'Pullback to EMA50 + Pin Bar')
+    # --- Momentum V4 (LAST): close > max 3 prior highs, ADX >=22, body >=0.45, close in extreme 30%, RSI window ---
+    if len(df) >= 4:
+        mom_high = df['h'].tail(4).iloc[:-1].max()
+        mom_low = df['l'].tail(4).iloc[:-1].min()
+        adx_m = float(c['adx']) if pd.notna(c['adx']) else 0.0
+        rsi_m = float(c['rsi']) if pd.notna(c['rsi']) else 50.0
+        if h1_up and float(c['c']) > float(mom_high) and adx_m >= MOMENTUM_ADX_MIN and body_ratio_c >= MOMENTUM_MIN_BODY_RATIO and close_pos >= 0.70 and 45 <= rsi_m <= 65:
+            add('Momentum', 'buy', 'Momentum V4 - close above 3 highs')
+        if h1_down and float(c['c']) < float(mom_low) and adx_m >= MOMENTUM_ADX_MIN and body_ratio_c >= MOMENTUM_MIN_BODY_RATIO and close_pos <= 0.30 and 35 <= rsi_m <= 55:
+            add('Momentum', 'sell', 'Momentum V4 - close below 3 lows')
+    if not signals:
+        return (False, None, None, None, None, None, None, None, 0, 'No setup pattern matched')
+    # --- Global filters: ADX / MACD / RSI (Counter Trend exempt from RSI 30-70 because it needs RSI extreme) ---
+    filtered = []
+    for s in signals:
+        adx_val = float(c['adx']) if pd.notna(c['adx']) else 0.0
+        adx_ok = adx_val >= PAIR_CONFIG[instrument]['ADX_THRESHOLD']
+        if s['direction'] == 'buy':
+            macd_ok = macd_ok_buy
+        else:
+            macd_ok = macd_ok_sell
+        rsi_val = float(c['rsi']) if pd.notna(c['rsi']) else 50.0
+        if s['setup_type'] == 'Counter Trend Breakout':
+            rsi_ok = True
+        else:
+            rsi_ok = 30 < rsi_val < 70
+        if adx_ok and macd_ok and rsi_ok:
+            filtered.append(s)
+    if not filtered:
+        return (False, None, None, None, None, None, None, None, 0, 'Filtered - ADX/MACD/RSI')
+    # --- V4 Priority scan: first setup above its own threshold wins, not highest score ---
+    scored = []
+    for s in filtered:
+        sc = compute_quality_score(df, s['setup_type'])
+        scored.append({'setup_type': s['setup_type'], 'direction': s['direction'], 'reason': s['reason'], 'score': sc})
+    scored_sorted = sorted(scored, key=lambda x: SETUP_PRIORITY_INDEX.get(x['setup_type'], 99))
+    best = None
+    for cand in scored_sorted:
+        thresh = SETUP_SCORE_THRESHOLDS.get(cand['setup_type'], 60)
+        if cand['score'] >= thresh:
+            best = cand
+            break
+    if best is None:
+        max_score = max(x['score'] for x in scored)
+        return (False, None, None, None, None, None, None, None, max_score, 'Below per-setup score threshold')
+    # --- Pullback cannot win if Pin Bar also valid on same candle (V4) ---
+    pin_valid = any(x['setup_type'] == 'Pin Bar' for x in filtered)
+    if best['setup_type'] == 'Pullback' and pin_valid:
+        for cand in scored_sorted:
+            if cand['setup_type'] == 'Pin Bar' and cand['score'] >= SETUP_SCORE_THRESHOLDS['Pin Bar']:
+                best = cand
+                break
+    # --- Counter Trend max 1 per day ---
+    if best['setup_type'] == 'Counter Trend Breakout' and count_counter_trend_today() >= MAX_COUNTER_TREND_PER_DAY:
+        return (False, None, None, None, None, None, None, None, best['score'], 'Counter Trend max 1 per day reached')
+    # --- SL / TP with per-setup SL cap ---
+    levels = setup_stop_and_target(df, best['direction'], entry, PAIR_CONFIG[instrument], best['setup_type'])
+    if levels is None:
+        return (False, None, None, None, None, None, None, None, best['score'], 'SL out of per-setup range')
+    (sl, tp, sl_pips, rr) = levels
+    risk_map = {'Pullback': RISK_PULLBACK, 'Breakout': RISK_BREAKOUT, 'Pin Bar': RISK_PINBAR, 'Inside Bar': RISK_INSIDE_BAR, 'Support': RISK_SUPPORT_RESISTANCE, 'Resistance': RISK_SUPPORT_RESISTANCE, 'Momentum': RISK_MOMENTUM_CONTINU, 'Engulfing': RISK_ENGULFING, 'ORB': RISK_ORB, 'Trend Breakout': RISK_TREND_BREAKOUT, 'Counter Trend Breakout': RISK_COUNTER_TREND_BREAKOUT}
+    base_risk = risk_map.get(best['setup_type'], 0.5)
+    return (True, entry, sl, tp, sl_pips, best['direction'], best['setup_type'], base_risk, best['score'], best['reason'])
+
+def check_closed_trade():
+    global active_trade, trades_today, last_close_time, late_shutdown_required
     if active_trade is None:
         return
-    tp1_order_id = active_trade.get('tp1_order_id')
-    if tp1_order_id:
+    try:
+        trades_resp = retry_api_call(ctx.trade.list, ACCOUNT_ID, instrument=active_trade['pair'], state='OPEN', count=100)
+        open_ids = []
+        for t in trades_resp.body.get('trades', []):
+            open_ids.append(str(t.id))
+    except Exception as e:
+        print(f'Error checking open trades: {e}')
+        return
+    if str(active_trade['trade_id']) not in open_ids:
+        print(f"Trade {active_trade['trade_id']} not in OANDA OPEN list - trade must have been closed externally. Syncing.")
+        send_telegram_message(f"Trade closed externally - {active_trade['pair']} {active_trade['direction']} @ {active_trade['entry_price']:.5f}")
+        active_trade = None
+        return
+    if active_trade.get('tp1_order_id'):
         try:
-            retry_api_call(ctx.order.cancel, ACCOUNT_ID, tp1_order_id)
-            print(f'TP1 Limit {tp1_order_id} canceled.')
-        except:
-            pass
-        active_trade['tp1_order_id'] = None
-def close_partial_position(units_to_close, expected_remaining=None):
-    cancel_tp1_order()
-    pair = active_trade['pair']
-    direction = active_trade['direction']
-    url = f'https://{OANDA_URL}/v3/accounts/{ACCOUNT_ID}/positions/{pair}/close'
-    units_abs = str(abs(int(units_to_close)))
-    field = 'longUnits' if direction == 'buy' else 'shortUnits'
-    r = _oanda_http_retry('PUT', url, json_body={field: units_abs})
-    if r is None or r.status_code != 200:
-        if r is not None:
-            print(f'{field} rejected {r.status_code}: {r.text[:150]}')
-        print(f'Fallback units for partial {pair}')
-        r = _oanda_http_retry('PUT', url, json_body={'units': units_abs})
-    if r is None or r.status_code != 200:
-        print(f'Partial close failed {pair}')
-        return False
-    if expected_remaining is not None:
-        try:
-            check = retry_api_call(ctx.trade.get, ACCOUNT_ID, active_trade['trade_id'])
-            server_units = int(check.body['trade'].currentUnits)
-            if abs(server_units) != expected_remaining:
-                print(f'PARTIAL CHECK FAILED server={server_units} expected=+-{expected_remaining}')
-                send_telegram_message(f'Partial close NOT applied {pair}: server={server_units} expected=+-{expected_remaining}')
-                return False
-            print(f'Verified server after partial: {server_units}')
+            order_resp = retry_api_call(ctx.order.get, ACCOUNT_ID, active_trade['tp1_order_id'])
+            order_state = getattr(order_resp.body.get('order', {}), 'state', None) if isinstance(order_resp.body.get('order', {}), dict) else getattr(order_resp.body.get('order', None), 'state', None)
+            if order_state == 'FILLED':
+                active_trade['tp1_hit'] = True
+                print('TP1 FILLED detected via order state')
         except Exception as e:
-            print(f'Partial verification impossible: {e}')
-    print(f'Partial close OK: {units_to_close} on {pair}')
-    return True
+            if '404' in str(e) or 'not found' in str(e).lower():
+                active_trade['tp1_hit'] = True
+                print('TP1 order not found - assumed FILLED')
+def place_trade(pair, price, sl, tp, direction, setup_type, risk_pct, reason, df, balance):
+    global active_trade, trades_today, last_close_time, late_shutdown_required, trade_opened_during_window_today
+    if active_trade is not None:
+        print('Active trade exists, skipping new trade')
+        return False
+    if setup_type == 'Counter Trend Breakout' and count_counter_trend_today() >= MAX_COUNTER_TREND_PER_DAY:
+        print('Counter Trend max 1 per day - skipped')
+        return False
+    now = datetime.now(tz)
+    if is_news_no_trade_window(pair, now):
+        print('News no-trade window - skipped')
+        return False
+    try:
+        resp_price = ctx.pricing.get(ACCOUNT_ID, instruments=pair)
+        pi = resp_price.body['prices'][0]
+        bid = float(pi.bids[0].price)
+        ask = float(pi.asks[0].price)
+        spread = ask - bid
+        current_spread_ok = is_spread_ok(pair, spread)
+        if not current_spread_ok:
+            print(f'High spread {spread:.5f} - skip trade')
+            rejected_signals.append({'pair': pair, 'setup': setup_type, 'direction': direction, 'reason': f'High spread {spread:.5f}', 'price': price, 'time': now.strftime('%Y-%m-%d %H:%M:%S')})
+            save_rejected_to_file()
+            return False
+        entry = ask if direction == 'buy' else bid
+        sl_distance = abs(entry - sl)
+        if sl_distance <= 0:
+            print('Invalid SL distance')
+            return False
+        # V4: downsizing at entry ONLY, no News Partial afterwards
+        news_info = get_news_position_size_info(pair, now)
+        factor = news_info.get('factor', 1.0)
+        base_risk_pct = risk_pct
+        adjusted_risk_pct = base_risk_pct * factor
+        account_risk = balance * (adjusted_risk_pct / 100.0)
+        pip_value_usd = 10.0
+        sl_pips = sl_distance / 0.0001
+        units = int(account_risk / (sl_pips * pip_value_usd) / 1.0) if sl_pips > 0 else 0
+        if units < 1000:
+            print(f'Units {units} too small - skip')
+            return False
+        units_signed = units if direction == 'buy' else -units
+        tp1_price = entry + sl_distance * TP1_R_MULT if direction == 'buy' else entry - sl_distance * TP1_R_MULT
+        tp2_price = tp
+        tp1_units = int(units * TP_PARTIAL_RATIO)
+        if tp1_units < 1000:
+            tp1_units = units // 3
+        order_body = {'order': {'type': 'MARKET', 'instrument': pair, 'units': str(units_signed), 'stopLossOnFill': {'price': f'{sl:.5f}', 'timeInForce': 'GTC'}, 'takeProfitOnFill': {'price': f'{tp2_price:.5f}', 'timeInForce': 'GTC'}, 'positionFill': 'DEFAULT'}}
+        resp = ctx.order.create(ACCOUNT_ID, data=order_body)
+        order_resp = resp.body.get('orderFillTransaction', None) or resp.body.get('orderCreateTransaction', None)
+        if order_resp is None:
+            print('Order failed - no fill')
+            return False
+        trade_id = getattr(order_resp, 'tradeOpened', None)
+        if trade_id is not None:
+            trade_id = getattr(trade_id, 'tradeID', None)
+        if trade_id is None:
+            # fallback: list open trades
+            tr = retry_api_call(ctx.trade.list, ACCOUNT_ID, instrument=pair, state='OPEN', count=5)
+            trade_id = tr.body['trades'][0].id if tr.body.get('trades') else None
+        # TP1 limit order
+        tp1_order_id = None
+        try:
+            tp1_units_signed = -tp1_units if direction == 'buy' else tp1_units
+            tp1_body = {'order': {'type': 'LIMIT', 'instrument': pair, 'units': str(tp1_units_signed), 'price': f'{tp1_price:.5f}', 'timeInForce': 'GTC', 'positionFill': 'REDUCE_ONLY'}}
+            tp1_resp = ctx.order.create(ACCOUNT_ID, data=tp1_body)
+            tp1_order_id = getattr(tp1_resp.body.get('orderCreateTransaction', None), 'id', None)
+            if tp1_order_id is None:
+                tp1_order_id = tp1_resp.body.get('orderCreateTransaction', {}).get('id') if isinstance(tp1_resp.body.get('orderCreateTransaction'), dict) else None
+        except Exception as e:
+            print(f'TP1 limit creation failed: {e}')
+        atr_val = float(df.iloc[-1]['atr']) if pd.notna(df.iloc[-1]['atr']) else 0.0
+        active_trade = {'trade_id': str(trade_id), 'tp1_order_id': tp1_order_id, 'pair': pair, 'units': units_signed, 'initial_units': abs(units_signed), 'entry_price': entry, 'sl': sl, 'tp1': tp1_price, 'tp2': tp2_price, 'tp2_initial': tp2_price, 'tp2_initial_locked': False, 'tp': tp2_price, 'direction': direction, 'setup_type': setup_type, 'risk_percent': adjusted_risk_pct, 'base_risk_percent': base_risk_pct, 'adjusted_risk_percent': adjusted_risk_pct, 'news_factor': factor, 'news_impact': news_info.get('impact'), 'news_currency': news_info.get('currency'), 'initial_risk': sl_distance, 'be_triggered': False, 'tp1_hit': False, 'tp2_widened': False, 'peak_profit_pips': 0.0, 'last_peak_time': now.isoformat(), 'time_lock_done': False, 'regime_adverse_handled': False, 'checkpoint_sent': False, 'opened_at': now.isoformat(), 'atr': atr_val, 'quality_score': None, 'early_secure_done': False, 'early_widen_done': False, 'phase': 0, 'trailing_active': False}
+        trades_today += 1
+        last_close_time = None
+        live_log(f"Trade opened: {pair} {direction} {setup_type} @ {entry:.5f} SL {sl:.5f} TP1 {tp1_price:.5f} TP2 {tp2_price:.5f} units {units} risk {adjusted_risk_pct:.3f}% (base {base_risk_pct:.2f}% x factor {factor:.2f}) - {reason}", force=True)
+        msg = f"\U0001F680 <b>New Trade - {pair}</b>\n{setup_type} - {direction.upper()} @ {entry:.5f}\nSL: {sl:.5f} | TP1: {tp1_price:.5f} | TP2: {tp2_price:.5f}\nRisk: {adjusted_risk_pct:.3f}% (base {base_risk_pct:.2f}% x {int(factor*100)}%)\n{reason}"
+        if news_info.get('note'):
+            msg += f"\n\U0001F4F0 {news_info['note']}"
+        send_telegram_message(msg)
+        save_status_json(force=True)
+        return True
+    except Exception as e:
+        print(f'place_trade error: {e}')
+        traceback.print_exc()
+        return False
+def close_partial_position(units_to_close, expected_remaining=None):
+    global active_trade
+    if active_trade is None:
+        return False
+    try:
+        direction = active_trade['direction']
+        signed = -units_to_close if direction == 'buy' else units_to_close
+        body = {'units': str(signed)}
+        resp = ctx.position.close(ACCOUNT_ID, active_trade['pair'], data=body)
+        print(f'Partial close {units_to_close} units OK')
+        return True
+    except Exception as e:
+        print(f'Partial close failed: {e}')
+        return False
 def close_full_position_market():
     global active_trade
     if active_trade is None:
         return False
-    cancel_tp1_order()
-    pair = active_trade['pair']
-    direction = active_trade['direction']
-    url = f'https://{OANDA_URL}/v3/accounts/{ACCOUNT_ID}/positions/{pair}/close'
-    field = 'longUnits' if direction == 'buy' else 'shortUnits'
-    r = _oanda_http_retry('PUT', url, json_body={field: 'ALL'})
-    if r is None or r.status_code != 200:
-        if r is not None:
-            print(f'{field}=ALL rejected {r.status_code}')
-            print(f'Fallback units=ALL {pair}')
-            r = _oanda_http_retry('PUT', url, json_body={'units': 'ALL'})
-    if r is not None and r.status_code == 200:
-        print(f'Full close OK {pair}')
-        return True
-    print(f'Full close failed {pair}')
-    return False
-def update_trade_sl_tp(trade_id, sl_price=None, tp_price=None):
-    body = {}
-    if sl_price is not None:
-        body['stopLoss'] = {'price': f'{sl_price:.5f}'}
-    if tp_price is not None:
-        body['takeProfit'] = {'price': f'{tp_price:.5f}'}
-    if not body:
-        return False
     try:
-        r = retry_api_call(ctx.trade.set_dependent_orders, ACCOUNT_ID, trade_id, **body)
-        if getattr(r, 'status', None) != 200:
-            print(f"set_dependent_orders status={getattr(r, 'status', None)}")
-            return False
-    except Exception as e:
-        print(f'set_dependent_orders failed: {e}')
-        return False
-    if sl_price is not None:
-        try:
-            check = retry_api_call(ctx.trade.get, ACCOUNT_ID, trade_id)
-            trade = check.body['trade']
-            server_sl = None
-            if getattr(trade, 'stopLossOrder', None) and trade.stopLossOrder:
-                server_sl = float(trade.stopLossOrder.price)
-            if server_sl is None or abs(server_sl - sl_price) > 5e-05:
-                print(f'SL CHECK FAILED server={server_sl} expected={sl_price:.5f}')
-                send_telegram_message(f'SL NOT transmitted {trade_id}: server={server_sl} expected={sl_price:.5f}')
-                return False
-            print(f'Verified SL={server_sl:.5f}')
-        except Exception as e:
-            print(f'SL verification impossible: {e}')
-    return True
-def move_sl_to_be():
-    global active_trade
-    if active_trade is None:
-        return False
-    entry = active_trade['entry_price']
-    direction = active_trade['direction']
-    offset = EARLY_SECURE_BE_OFFSET_PIPS * 0.0001
-    new_sl = entry + offset if direction == 'buy' else entry - offset
-    current_sl = active_trade.get('sl')
-    if direction == 'buy' and current_sl is not None and (new_sl <= current_sl):
-        return False
-    if direction == 'sell' and current_sl is not None and (new_sl >= current_sl):
-        return False
-    if update_trade_sl_tp(active_trade['trade_id'], sl_price=new_sl):
-        active_trade['sl'] = new_sl
-        active_trade['be_triggered'] = True
-        live_log(f'Early Secure (Phase 1): SL -> BE+{EARLY_SECURE_BE_OFFSET_PIPS:.0f}p = {new_sl:.5f}', force=True)
-        return True
-    return False
-def set_trailing_atr(atr_mult, allow_widen=False):
-    global active_trade
-    if active_trade is None or active_trade.get('phase', 0) < 3:
-        return False
-    atr = active_trade.get('atr') or 0
-    if not atr or atr <= 0:
-        return False
-    ts_pips = max(atr_mult * atr / 0.0001, TRAILING_MIN_PIPS)
-    try:
-        trade_json = fetch_trade_raw(active_trade['trade_id'])
-        current_ts = None
-        if trade_json:
-            ts_order = trade_json.get('trailingStopLossOrder')
-            if ts_order and ts_order.get('trailingStopValue'):
-                try:
-                    current_ts = abs(float(ts_order.get('trailingStopValue'))) / 0.0001
-                except:
-                    pass
-        if not allow_widen and current_ts is not None and (ts_pips >= current_ts):
-            return False
-        r = retry_api_call(ctx.trade.set_dependent_orders, ACCOUNT_ID, active_trade['trade_id'], **{'trailingStopLoss': {'distance': f'{ts_pips * 0.0001:.5f}'}})
-        if getattr(r, 'status', None) != 200:
-            print(f"TS ATR status={getattr(r, 'status', None)}")
-            return False
-        active_trade['trailing_active'] = True
-        live_log(f"Trailing ATR -> {ts_pips:.1f}p (x{atr_mult}) on {active_trade['pair']}")
+        resp = ctx.position.close(ACCOUNT_ID, active_trade['pair'])
+        print('Full close OK')
         return True
     except Exception as e:
-        print(f'TS ATR failed: {e}')
+        print(f'Full close failed: {e}')
         return False
-def lock_ts_to_breakeven():
-    global active_trade
-    if active_trade is None:
-        return False
-    pair = active_trade['pair']
-    direction = active_trade['direction']
-    try:
-        resp = ctx.pricing.get(ACCOUNT_ID, instruments=pair)
-        pi = resp.body['prices'][0]
-        bid = float(pi.bids[0].price)
-        ask = float(pi.asks[0].price)
-        current_price = bid if direction == 'sell' else ask
-    except Exception as e:
-        print(f'price for TS lock: {e}')
-        return False
-    entry = active_trade['entry_price']
-    distance = abs(current_price - entry)
-    if distance <= 0:
-        return False
-    buffer = 0.5 * 0.0001
-    ts_distance = distance - buffer if distance > buffer else distance
-    try:
-        r = retry_api_call(ctx.trade.set_dependent_orders, ACCOUNT_ID, active_trade['trade_id'], **{'trailingStopLoss': {'distance': f'{ts_distance:.5f}'}})
-        if getattr(r, 'status', None) != 200:
-            print(f"TS lock status={getattr(r, 'status', None)}")
-            return False
-    except Exception as e:
-        print(f'TS lock failed: {e}')
-        return False
-    print(f'TS locked to BE {pair} Distance={ts_distance:.5f}')
-    send_telegram_message(f'<b>Stagnation Lock</b> - {pair} {direction.upper()}\nPrice stagnant {STAGNATION_MINUTES}m. Trailing Stop -> <b>Breakeven</b>.')
-    live_log(f'Stagnation Lock (Phase 3) : TS -> BE on {pair}', force=True)
-    active_trade['be_triggered'] = True
-    save_status_json(force=True)
-    return True
-def check_adverse_regime_closed(direction, current_price, df):
-    if df is None or df.empty:
-        return (False, [], 0)
-    try:
-        c = df.iloc[-1]
-    except:
-        return (False, [], 0)
-    for k in ['ema50', 'plus_di', 'minus_di', 'macd_line', 'macd_signal']:
-        if k not in c or pd.isna(c[k]):
-            return (False, [], 0)
-    signals = []
-    if direction == 'buy':
-        if current_price < float(c['ema50']):
-            signals.append('Price<EMA50')
-        if float(c['minus_di']) > float(c['plus_di']):
-            signals.append('-DI>+DI')
-        if float(c['macd_line']) < float(c['macd_signal']):
-            signals.append('MACD flip')
-    else:
-        if current_price > float(c['ema50']):
-            signals.append('Price>EMA50')
-        if float(c['plus_di']) > float(c['minus_di']):
-            signals.append('+DI>-DI')
-        if float(c['macd_line']) > float(c['macd_signal']):
-            signals.append('MACD flip')
-    return (len(signals) >= REGIME_ADVERSE_MIN_SIGNALS, signals, len(signals))
 
 def manage_active_trade():
     global active_trade, _regime_adverse_streak
     if active_trade is None:
         return
-    phase = active_trade.get('phase', 0)
-    tp1_order_id = active_trade.get('tp1_order_id')
-    if (not tp1_order_id) and (not active_trade.get('tp1_hit', False)):
-        tp1_order_id = find_tp1_order_id(active_trade['pair'], active_trade['direction'])
-        if tp1_order_id:
-            active_trade['tp1_order_id'] = tp1_order_id
-            print(f'TP1 Limit rediscovered: {tp1_order_id}')
-    if (not tp1_order_id) and (not active_trade.get('tp1_hit', False)) and (not active_trade.get('news_partial_done', False)):
-        try:
-            _cu_now = int(active_trade.get('units', 0) or 0)
-        except Exception:
-            _cu_now = 0
-        _initial = active_trade.get('initial_units') or 0
-        if _initial and _cu_now and abs(_cu_now) <= abs(_initial) * 0.75:
-            active_trade['tp1_hit'] = True
-            active_trade['phase'] = 3
-            live_log(f"TP1 reached {active_trade['pair']} - detected by units drop (fallback): {abs(_initial)} -> {abs(_cu_now)}", force=True)
-            send_telegram_message(f"TP1 reached on {active_trade['pair']} (units fallback: {abs(_initial)} -> {abs(_cu_now)}). Runner continues.")
-            save_status_json(force=True)
-    if tp1_order_id and (not active_trade.get('tp1_hit', False)):
-        try:
-            o_check = retry_api_call(ctx.order.get, ACCOUNT_ID, tp1_order_id)
-            state = getattr(o_check.body['order'], 'state', 'PENDING')
-            if state in ('FILLED', 'TRIGGERED'):
-                active_trade['tp1_hit'] = True
-                active_trade['phase'] = 3
-                live_log(f"TP1 reached {active_trade['pair']} - Entering Phase 3 (Runner)", force=True)
-                send_telegram_message(f"TP1 reached on {active_trade['pair']} (server-side). Runner continues.")
-                save_status_json(force=True)
-        except Exception as e:
-            if '404' in str(e) or 'not found' in str(e).lower():
-                if not active_trade.get('tp1_hit', False):
-                    _cu = active_trade.get('units', 0) or 0
-                    _init = active_trade.get('initial_units', 0) or 0
-                    if _init and _cu and abs(_cu) <= abs(_init) * 0.75:
-                        active_trade['tp1_hit'] = True
-                        active_trade['phase'] = 3
-                        live_log(f"TP1 reached {active_trade['pair']} - Phase 3 (order 404 + units drop {abs(_init)} -> {abs(_cu)})", force=True)
-                        send_telegram_message(f"TP1 reached on {active_trade['pair']} (order gone + units drop). Runner continues.")
-                        save_status_json(force=True)
-                    else:
-                        print(f'TP1 order 404 but no units drop ({_init} -> {_cu}): NOT counting as TP1 fill.')
-                        active_trade['tp1_order_id'] = None
-    try:
-        trade_json = fetch_trade_raw(active_trade['trade_id'])
-        if trade_json:
-            (new_sl, sl_source) = extract_sl_from_trade_json(trade_json)
-            if new_sl is not None:
-                active_trade['sl'] = new_sl
-            cu = trade_json.get('currentUnits')
-            if cu is not None:
-                try:
-                    active_trade['units'] = int(cu)
-                except:
-                    pass
-            entry = active_trade['entry_price']
-            direction = active_trade['direction']
-            tolerance = BE_TOLERANCE_PIPS * 0.0001
-            if new_sl is not None:
-                be_reached = new_sl >= entry - tolerance if direction == 'buy' else new_sl <= entry + tolerance
-                if be_reached and (not active_trade.get('be_triggered', False)):
-                    send_telegram_message(f"<b>Break-even reached</b>\nPair: {active_trade['pair']}\nEntry: {entry:.5f}\nSL: {new_sl:.5f}")
-                    active_trade['be_triggered'] = True
-                    save_status_json(force=True)
-        else:
-            print('fetch_trade_raw None - keeping previous SL')
-    except Exception as e:
-        print(f'refresh state failed: {e}')
+    now = datetime.now(tz)
     pair = active_trade['pair']
     direction = active_trade['direction']
     try:
-        resp = ctx.pricing.get(ACCOUNT_ID, instruments=pair)
-        pi = resp.body['prices'][0]
+        resp_price = ctx.pricing.get(ACCOUNT_ID, instruments=pair)
+        pi = resp_price.body['prices'][0]
         bid = float(pi.bids[0].price)
         ask = float(pi.asks[0].price)
         current_price = bid if direction == 'sell' else ask
-    except:
+    except Exception as e:
+        print(f'Pricing error in manage: {e}')
         return
     entry = active_trade['entry_price']
-    setup_type = active_trade.get('setup_type', '')
-    profit_pips_now = (current_price - entry) / 0.0001 if direction == 'buy' else (entry - current_price) / 0.0001
-    if profit_pips_now > active_trade.get('peak_profit_pips', 0.0):
-        active_trade['peak_profit_pips'] = profit_pips_now
-        active_trade['last_peak_time'] = datetime.now(tz).isoformat()
-    init_risk = active_trade.get('initial_risk', 0)
-    if phase in (0, 1) and (not active_trade.get('early_secure_done', False)):
-        if init_risk > 0 and profit_pips_now >= EARLY_SECURE_R * init_risk / 0.0001:
-            if move_sl_to_be():
-                active_trade['early_secure_done'] = True
-                active_trade['phase'] = 1
-                send_telegram_message(f'<b>Early Secure</b> - {pair} {direction.upper()}\nProfit {profit_pips_now:+.1f} pips - SL -> BE+{EARLY_SECURE_BE_OFFSET_PIPS:.0f}p (Phase 1). Trailing still OFF before TP1.')
-                save_status_json(force=True)
-    if active_trade.get('tp1_hit', False):
-        active_trade['phase'] = 3
-        if not active_trade.get('trailing_active', False):
-            set_trailing_atr(TRAILING_ATR_MULT, allow_widen=False)
-        if not active_trade.get('early_widen_done', False) and init_risk > 0 and (profit_pips_now >= EARLY_WIDEN_R * init_risk / 0.0001):
-            if set_trailing_atr(EARLY_WIDEN_ATR_MULT, allow_widen=True):
+    sl = active_trade['sl']
+    tp1 = active_trade['tp1']
+    tp2 = active_trade['tp2']
+    initial_risk = active_trade['initial_risk']
+    if initial_risk <= 0:
+        return
+    if direction == 'buy':
+        profit_pips = (current_price - entry) / 0.0001
+        r_mult = (current_price - entry) / initial_risk
+    else:
+        profit_pips = (entry - current_price) / 0.0001
+        r_mult = (entry - current_price) / initial_risk
+    if profit_pips > active_trade.get('peak_profit_pips', 0):
+        active_trade['peak_profit_pips'] = profit_pips
+        active_trade['last_peak_time'] = now.isoformat()
+    # --- V4 Early Secure: 0.75R -> BE+2, not 0.5R ---
+    if not active_trade.get('early_secure_done') and r_mult >= EARLY_SECURE_R:
+        be_price = entry + EARLY_SECURE_BE_OFFSET_PIPS * 0.0001 if direction == 'buy' else entry - EARLY_SECURE_BE_OFFSET_PIPS * 0.0001
+        try:
+            body = {'stopLoss': {'price': f'{be_price:.5f}', 'timeInForce': 'GTC'}}
+            # Use OANDA trade update via HTTP
+            url = f'https://{OANDA_URL}/v3/accounts/{ACCOUNT_ID}/trades/{active_trade["trade_id"]}/orders'
+            # Fallback: use position close logic via v20 trade update is not exposed, use HTTP PUT for SL
+            r = _oanda_http_retry('PUT', f'https://{OANDA_URL}/v3/accounts/{ACCOUNT_ID}/trades/{active_trade["trade_id"]}/orders', {'stopLoss': {'price': f'{be_price:.5f}', 'timeInForce': 'GTC'}})
+            active_trade['sl'] = be_price
+            active_trade['be_triggered'] = True
+            active_trade['early_secure_done'] = True
+            active_trade['phase'] = max(active_trade.get('phase', 0), 1)
+            live_log(f"Early Secure 0.75R -> BE+2 {pair} @ {be_price:.5f}", force=True)
+            send_telegram_message(f"\U0001F512 <b>Early Secure 0.75R</b> - {pair} SL moved to BE+2 @ {be_price:.5f}")
+        except Exception as e:
+            print(f'Early Secure failed: {e}')
+    # --- TP1 hit detection via order state ---
+    if not active_trade.get('tp1_hit') and active_trade.get('tp1_order_id'):
+        try:
+            oresp = retry_api_call(ctx.order.get, ACCOUNT_ID, active_trade['tp1_order_id'])
+            ostate = oresp.body.get('order', {}).get('state') if isinstance(oresp.body.get('order'), dict) else getattr(oresp.body.get('order', None), 'state', None)
+            if ostate == 'FILLED':
+                active_trade['tp1_hit'] = True
+                active_trade['phase'] = 3
+                live_log(f'TP1 hit {pair}', force=True)
+        except Exception:
+            pass
+    # --- TP2 widen after TP1 for Momentum / Breakout / ORB / Trend Breakout ---
+    if active_trade.get('tp1_hit') and not active_trade.get('tp2_widened') and active_trade.get('setup_type') in TP2_WIDEN_SETUPS:
+        if r_mult >= TP2_WIDEN_TRIGGER:
+            new_tp2 = entry + (tp2 - entry) * TP2_WIDEN_FACTOR if direction == 'buy' else entry - (entry - tp2) * TP2_WIDEN_FACTOR
+            active_trade['tp2'] = new_tp2
+            active_trade['tp2_widened'] = True
+            live_log(f'TP2 widened x{TP2_WIDEN_FACTOR} {pair} -> {new_tp2:.5f}', force=True)
+    # --- Trailing ATR after TP1 only (V4) ---
+    if active_trade.get('tp1_hit'):
+        atr_val = active_trade.get('atr') or 0.0
+        if atr_val > 0:
+            trail_dist = max(TRAILING_ATR_MULT * atr_val, TRAILING_MIN_PIPS * 0.0001)
+            if r_mult >= EARLY_WIDEN_R and not active_trade.get('early_widen_done'):
+                trail_dist = max(EARLY_WIDEN_ATR_MULT * atr_val, TRAILING_MIN_PIPS * 0.0001)
                 active_trade['early_widen_done'] = True
-                send_telegram_message(f'<b>Early Widen</b> - {pair} {direction.upper()}\nProfit {profit_pips_now:+.1f} pips (1.0R) - Trailing widened to {EARLY_WIDEN_ATR_MULT}x ATR (Phase 3)')
-                save_status_json(force=True)
-        last_peak_str = active_trade.get('last_peak_time')
-        if last_peak_str and (not active_trade.get('stagnation_done', False)):
-            try:
-                last_peak_dt = datetime.fromisoformat(last_peak_str.replace('Z', '+00:00')).astimezone(tz)
-                time_since_peak = (datetime.now(tz) - last_peak_dt).total_seconds() / 60.0
-                if time_since_peak >= STAGNATION_MINUTES:
-                    print(f'Stagnation {time_since_peak:.0f}m. Lock TS to BE...')
-                    if lock_ts_to_breakeven():
-                        active_trade['stagnation_done'] = True
-            except Exception as e:
-                print(f'last_peak parse: {e}')
-        tp2 = active_trade.get('tp2')
-        if tp2 is not None and setup_type in TP2_WIDEN_SETUPS and (not active_trade.get('tp2_widened', False)):
-            tp2_distance = abs(tp2 - entry)
-            trigger_distance = TP2_WIDEN_TRIGGER * tp2_distance
-            reached = current_price >= entry + trigger_distance if direction == 'buy' else current_price <= entry - trigger_distance
-            if reached:
-                widen_amount = (TP2_WIDEN_FACTOR - 1.0) * tp2_distance
-                new_tp2 = tp2 + widen_amount if direction == 'buy' else tp2 - widen_amount
-                if update_trade_sl_tp(active_trade['trade_id'], tp_price=new_tp2):
-                    old_tp2 = tp2
-                    active_trade['tp2'] = new_tp2
-                    active_trade['tp2_widened'] = True
-                    new_rr = abs(new_tp2 - entry) / init_risk if init_risk > 0 else 0
-                    old_rr = abs(old_tp2 - entry) / init_risk if init_risk > 0 else 0
-                    msg = f'<b>TP2 widened</b>\nPair: {pair}\nSetup: {setup_type.upper()}\nOld TP2: {old_tp2:.5f} ({old_rr:.1f}R)\nNew TP2: {new_tp2:.5f} ({new_rr:.1f}R)'
-                    send_telegram_message(msg)
-                    live_log(msg, force=True)
-                    save_status_json(force=True)
-        tp2_initial = active_trade.get('tp2_initial')
-        if tp2_initial is not None and active_trade.get('tp2_widened', False) and (not active_trade.get('tp2_initial_locked', False)):
-            offset = TP2_INITIAL_LOCK_OFFSET_PIPS * 0.0001
-            reached = current_price >= tp2_initial + offset if direction == 'buy' else current_price <= tp2_initial - offset
-            if reached:
-                current_sl = active_trade.get('sl', 0) or 0
-                better = tp2_initial > current_sl if direction == 'buy' else tp2_initial < current_sl
-                if better:
-                    if update_trade_sl_tp(active_trade['trade_id'], sl_price=tp2_initial):
-                        old_sl = current_sl
-                        active_trade['sl'] = tp2_initial
-                        active_trade['tp2_initial_locked'] = True
-                        rr_floor = abs(tp2_initial - entry) / init_risk if init_risk > 0 else 0
-                        msg = f'<b>TP2 initial locked</b> - {pair} {direction.upper()} - {setup_type.upper()}\nSL: {old_sl:.5f} -> {tp2_initial:.5f}\nRR floor: {rr_floor:.1f}R'
-                        send_telegram_message(msg)
-                        live_log(msg, force=True)
-                        save_status_json(force=True)
-                else:
-                    active_trade['tp2_initial_locked'] = True
-    now_check = datetime.now(tz)
-    pre_tp1_protection_done = active_trade.get('regime_adverse_handled', False) or active_trade.get('time_lock_done', False)
-    if not pre_tp1_protection_done and (not active_trade.get('tp1_hit', False)):
-        tp1_distance_pips = TP1_R_MULT * init_risk / 0.0001 if init_risk > 0 else 0
-        peak = active_trade.get('peak_profit_pips', 0.0)
-        if tp1_distance_pips > 0 and peak / tp1_distance_pips >= REGIME_ADVERSE_MIN_PEAK_FRACTION:
-            try:
-                df_regime = get_candles(pair, count=EXECUTION_CANDLES, granularity=EXECUTION_GRANULARITY)
-            except Exception as e:
-                print(f'Regime candles: {e}')
-                df_regime = None
-            (is_adverse, signals_list, signal_count) = check_adverse_regime_closed(direction, current_price, df_regime)
-            if is_adverse:
+            new_sl = current_price - trail_dist if direction == 'buy' else current_price + trail_dist
+            # Only move SL in favourable direction and beyond BE
+            if direction == 'buy' and new_sl > sl and new_sl < current_price:
+                try:
+                    _oanda_http_retry('PUT', f'https://{OANDA_URL}/v3/accounts/{ACCOUNT_ID}/trades/{active_trade["trade_id"]}/orders', {'stopLoss': {'price': f'{new_sl:.5f}', 'timeInForce': 'GTC'}})
+                    active_trade['sl'] = new_sl
+                except Exception as e:
+                    print(f'Trailing failed: {e}')
+            if direction == 'sell' and new_sl < sl and new_sl > current_price:
+                try:
+                    _oanda_http_retry('PUT', f'https://{OANDA_URL}/v3/accounts/{ACCOUNT_ID}/trades/{active_trade["trade_id"]}/orders', {'stopLoss': {'price': f'{new_sl:.5f}', 'timeInForce': 'GTC'}})
+                    active_trade['sl'] = new_sl
+                except Exception as e:
+                    print(f'Trailing failed: {e}')
+    # --- Time-lock 11:05-12:30 ---
+    if not active_trade.get('time_lock_done'):
+        opened = datetime.fromisoformat(active_trade['opened_at']) if active_trade.get('opened_at') else now
+        if opened.tzinfo is None:
+            opened = tz.localize(opened)
+        age_min = (now - opened).total_seconds() / 60
+        in_window = (now.hour == TIME_LOCK_WINDOW_START_H and now.minute >= TIME_LOCK_WINDOW_START_M) or (now.hour == TIME_LOCK_WINDOW_END_H and now.minute <= TIME_LOCK_WINDOW_END_M) or (TIME_LOCK_WINDOW_START_H < now.hour < TIME_LOCK_WINDOW_END_H)
+        if in_window and age_min >= TIME_LOCK_MIN_TRADE_AGE_MIN:
+            peak = active_trade.get('peak_profit_pips', 0)
+            tp1_dist_pips = abs(tp1 - entry) / 0.0001 if tp1 else 0
+            if tp1_dist_pips > 0 and TIME_LOCK_PEAK_MIN_FRACTION <= (peak / tp1_dist_pips if tp1_dist_pips else 0) <= TIME_LOCK_PEAK_MAX_FRACTION:
+                retrace = (peak - profit_pips) / peak if peak > 0 else 0
+                if retrace >= TIME_LOCK_RETRACE_MIN:
+                    units_to_close = int(abs(int(active_trade['units'])) * TIME_LOCK_CLOSE_PCT)
+                    if close_partial_position(units_to_close):
+                        active_trade['time_lock_done'] = True
+                        live_log(f'Time-lock partial {TIME_LOCK_CLOSE_PCT:.0%} {pair}', force=True)
+    # --- Regime adverse ---
+    try:
+        df_reg = get_candles(pair, count=100, granularity=REGIME_GRANULARITY)
+        if len(df_reg) >= 2:
+            rc = df_reg.iloc[-1]
+            signals_against = 0
+            if direction == 'buy':
+                if float(rc['c']) < float(rc['ema50']):
+                    signals_against += 1
+                if float(rc['minus_di']) > float(rc['plus_di']):
+                    signals_against += 1
+                if pd.notna(rc['macd_line']) and pd.notna(rc['macd_signal']) and float(rc['macd_line']) < float(rc['macd_signal']):
+                    signals_against += 1
+            else:
+                if float(rc['c']) > float(rc['ema50']):
+                    signals_against += 1
+                if float(rc['plus_di']) > float(rc['minus_di']):
+                    signals_against += 1
+                if pd.notna(rc['macd_line']) and pd.notna(rc['macd_signal']) and float(rc['macd_line']) > float(rc['macd_signal']):
+                    signals_against += 1
+            if signals_against >= REGIME_ADVERSE_MIN_SIGNALS:
                 _regime_adverse_streak += 1
             else:
                 _regime_adverse_streak = 0
-            if _regime_adverse_streak >= REGIME_CONFIRM_BARS:
-                _regime_adverse_streak = 0
-                units_abs = abs(int(active_trade['units']))
-                partial_units = max(1000, int(units_abs * REGIME_ADVERSE_CLOSE_PCT))
-                remaining = units_abs - partial_units
-                peak_frac = peak / tp1_distance_pips
-                if partial_units >= units_abs or remaining < 1000:
-                    if close_full_position_market():
-                        send_telegram_message(f'<b>Adverse regime (full close, confirmed {REGIME_CONFIRM_BARS} candles)</b> - {pair}\nSetup {setup_type.upper()} - {signal_count}/3 - peak {peak:.1f}p ({peak_frac:.0%} TP1)')
-                        live_log(f'Adverse Regime confirmed - Full close {pair}', force=True)
+            if _regime_adverse_streak >= REGIME_CONFIRM_BARS and not active_trade.get('regime_adverse_handled'):
+                peak = active_trade.get('peak_profit_pips', 0)
+                tp1_dist_pips = abs(tp1 - entry) / 0.0001 if tp1 else 0
+                if tp1_dist_pips > 0 and (peak / tp1_dist_pips) >= REGIME_ADVERSE_MIN_PEAK_FRACTION:
+                    units_to_close = int(abs(int(active_trade['units'])) * REGIME_ADVERSE_CLOSE_PCT)
+                    if close_partial_position(units_to_close):
                         active_trade['regime_adverse_handled'] = True
-                        time.sleep(2)
-                        check_closed_trade()
-                        return
-                elif close_partial_position(partial_units, expected_remaining=remaining):
-                    active_trade['units'] = remaining if direction == 'buy' else -remaining
-                    offset = REGIME_ADVERSE_SL_OFFSET_PIPS * 0.0001
-                    new_sl = entry + offset if direction == 'buy' else entry - offset
-                    if update_trade_sl_tp(active_trade['trade_id'], sl_price=new_sl):
-                        active_trade['sl'] = new_sl
-                        active_trade['regime_adverse_handled'] = True
-                        active_trade['be_triggered'] = True
-                        partial_pnl_usd = (current_price - entry) * partial_units if direction == 'buy' else (entry - current_price) * partial_units
-                        usd_cad = get_usd_cad_rate()
-                        partial_pnl_cad = partial_pnl_usd * usd_cad
-                        msg = f"<b>Adverse regime (confirmed)</b> - {pair} {direction.upper()} - {setup_type.upper()}\n{signal_count}/3: {' - '.join(signals_list)}\nPeak {peak:+.1f}p ({peak_frac:.0%} TP1) - Now {profit_pips_now:+.1f}\nClosed 67% @ {profit_pips_now:+.1f}p -> {partial_pnl_cad:+.2f} CAD\nRunner 33% @ SL BE+{REGIME_ADVERSE_SL_OFFSET_PIPS:.0f}p"
-                        send_telegram_message(msg)
-                        live_log(msg, force=True)
-                        save_status_json(force=True)
-                    else:
-                        active_trade['regime_adverse_handled'] = True
-    window_start = now_check.replace(hour=TIME_LOCK_WINDOW_START_H, minute=TIME_LOCK_WINDOW_START_M, second=0, microsecond=0)
-    window_end = now_check.replace(hour=TIME_LOCK_WINDOW_END_H, minute=TIME_LOCK_WINDOW_END_M, second=0, microsecond=0)
-    if window_start <= now_check < window_end and (not active_trade.get('time_lock_done', False)) and (not active_trade.get('regime_adverse_handled', False)) and (not active_trade.get('tp1_hit', False)):
-        opened_at_str = active_trade.get('opened_at')
-        trade_age_min = None
-        age_at_11am_min = None
-        if opened_at_str:
-            try:
-                opened_dt = datetime.fromisoformat(opened_at_str.replace('Z', '+00:00')).astimezone(tz)
-                trade_age_min = (now_check - opened_dt).total_seconds() / 60.0
-                eleven_am = now_check.replace(hour=11, minute=0, second=0, microsecond=0)
-                age_at_11am_min = (eleven_am - opened_dt).total_seconds() / 60.0
-            except:
-                pass
-        if age_at_11am_min is not None and age_at_11am_min >= TIME_LOCK_MIN_TRADE_AGE_MIN:
-            if init_risk > 0:
-                tp1_distance_pips = TP1_R_MULT * init_risk / 0.0001
-                peak = active_trade.get('peak_profit_pips', 0.0)
-                peak_fraction = peak / tp1_distance_pips if tp1_distance_pips > 0 else 0.0
-                retrace_fraction = (peak - profit_pips_now) / peak if peak > 0 else 0.0
-                if TIME_LOCK_PEAK_MIN_FRACTION <= peak_fraction <= TIME_LOCK_PEAK_MAX_FRACTION and retrace_fraction >= TIME_LOCK_RETRACE_MIN:
-                    units_abs = abs(int(active_trade['units']))
-                    partial_units = max(1000, int(units_abs * TIME_LOCK_CLOSE_PCT))
-                    remaining = units_abs - partial_units
-                    if partial_units >= units_abs or remaining < 1000:
-                        if close_full_position_market():
-                            send_telegram_message(f'<b>Time-lock (full)</b> - {pair}\nSetup {setup_type.upper()} - peak {peak:.1f}p ({peak_fraction:.0%} TP1) - retrace {retrace_fraction:.0%}')
-                            live_log(f'Time-lock full {pair}', force=True)
-                            active_trade['time_lock_done'] = True
-                            time.sleep(2)
-                            check_closed_trade()
-                            return
-                    elif close_partial_position(partial_units, expected_remaining=remaining):
-                        active_trade['units'] = remaining if direction == 'buy' else -remaining
-                        offset = TIME_LOCK_SL_OFFSET_PIPS * 0.0001
-                        new_sl = entry + offset if direction == 'buy' else entry - offset
-                        if update_trade_sl_tp(active_trade['trade_id'], sl_price=new_sl):
-                            active_trade['sl'] = new_sl
-                            active_trade['time_lock_done'] = True
-                            active_trade['be_triggered'] = True
-                            partial_pnl_usd = (current_price - entry) * partial_units if direction == 'buy' else (entry - current_price) * partial_units
-                            usd_cad = get_usd_cad_rate()
-                            partial_pnl_cad = partial_pnl_usd * usd_cad
-                            msg = f'<b>Time-lock</b> - {pair} {direction.upper()} - {setup_type.upper()}\nPeak {peak:.1f}p ({peak_fraction:.0%} TP1) - Retrace {retrace_fraction:.0%} - {int(trade_age_min or 0)}m\nClosed 67% @ {profit_pips_now:+.1f}p -> {partial_pnl_cad:+.2f} CAD\nRunner 33% @ SL BE+{TIME_LOCK_SL_OFFSET_PIPS:.0f}p'
-                            send_telegram_message(msg)
-                            live_log(msg, force=True)
-                            save_status_json(force=True)
-                        else:
-                            active_trade['time_lock_done'] = True
-    if now_check.hour == CHECKPOINT_HOUR and now_check.minute == CHECKPOINT_MINUTE and (not active_trade.get('checkpoint_sent', False)) and (not active_trade.get('tp1_hit', False)):
-        tp1_distance_pips = TP1_R_MULT * init_risk / 0.0001 if init_risk > 0 else 0
-        peak = active_trade.get('peak_profit_pips', 0.0)
-        peak_frac = peak / tp1_distance_pips if tp1_distance_pips > 0 else 0.0
-        line2 = f'Peak {peak:+.1f}p ({peak_frac:.0%} TP1) - Now {profit_pips_now:+.1f} - Retrace {max(0.0, (peak - profit_pips_now) / peak):.0%}' if peak > 0 else f'Peak {peak:+.1f}p ({peak_frac:.0%} TP1) - Now {profit_pips_now:+.1f}'
-        msg = f"<b>11:00 checkpoint</b> - {pair} {direction.upper()} - {setup_type.upper()}\n{line2}\nPhase {active_trade.get('phase', 0)}"
-        send_telegram_message(msg)
-        live_log(msg)
-        active_trade['checkpoint_sent'] = True
-        save_status_json(force=True)
-
-def compute_quality_score(signal, c, df, instrument, config, atr):
-    (price, sl, tp, sl_pips, direction, setup_type, risk_pct) = signal
-    adx_score = min(c['adx'] / 50.0, 1.0) * 20
-    di_spread = abs(c['plus_di'] - c['minus_di'])
-    di_score = min(di_spread / 30.0, 1.0) * 15
-    if direction == 'buy':
-        (ideal_low, ideal_high) = (55, 65)
-    else:
-        (ideal_low, ideal_high) = (35, 45)
-    rsi = c['rsi']
-    rsi_score = 15 if ideal_low <= rsi <= ideal_high else max(0, rsi / ideal_low * 15) if rsi < ideal_low else max(0, (100 - rsi) / (100 - ideal_high) * 15)
-    body_ratio = c['body_ratio'] if not pd.isna(c['body_ratio']) else 0.0
-    body_score = min(body_ratio, 1.0) * 20
-    rejection_score = 5
-    if setup_type in ['Pullback', 'Pin Bar', 'Support', 'Resistance']:
-        rejection = (c['o'] - c['l']) / c['range'] if direction == 'buy' and c['range'] > 0 else (c['h'] - c['o']) / c['range'] if c['range'] > 0 else 0
-        rejection_score = min(rejection * 2, 1.0) * 10
-    elif setup_type == 'Engulfing':
-        rejection_score = 8
-    elif setup_type == 'Breakout':
-        rejection_score = 6
-    ema_proximity_score = 5
-    if setup_type == 'Pullback':
-        dist_ema = abs(c['c'] - c['ema50']) / atr if atr > 0 else 99
-        ema_proximity_score = 10 if dist_ema < 0.2 else min(max(0, 10 * (1 - (dist_ema - 0.2) / 5)), 10)
-    sl_score = (1 - min(max((sl_pips - MIN_SL_PIPS) / (MAX_SL_PIPS - MIN_SL_PIPS), 0), 1)) * 10 if MIN_SL_PIPS < MAX_SL_PIPS else 5
-    return min(max(adx_score + di_score + rsi_score + body_score + rejection_score + ema_proximity_score + sl_score, 0), 100)
-def _best_hypothetical_setup(c, df, instrument, config, atr, h1_up, h1_down, sentiment):
-    best = None
-    catalog = [('Pullback', RISK_PULLBACK, 'pullback'), ('Breakout', RISK_BREAKOUT, 'breakout'), ('Pin Bar', RISK_PINBAR, 'pinbar'), ('Inside Bar', RISK_INSIDE_BAR, 'insidebar'), ('Engulfing', RISK_ENGULFING, 'engulfing'), ('Momentum', RISK_MOMENTUM_CONTINU, 'momentum'), ('Trend Breakout', RISK_TREND_BREAKOUT, 'trendbreakout'), ('ORB', RISK_ORB, 'orb'), ('Counter Trend Breakout', RISK_COUNTER_TREND_BREAKOUT, 'countertrendbreakout'), ('Support', RISK_SUPPORT_RESISTANCE, 'sr'), ('Resistance', RISK_SUPPORT_RESISTANCE, 'sr')]
-    for direction in ('buy', 'sell'):
-        if direction == 'buy' and (not (h1_up and sentiment != 'bearish')):
-            continue
-        if direction == 'sell' and (not (h1_down and sentiment != 'bullish')):
-            continue
-        for (name, risk, key) in catalog:
-            try:
-                levels = setup_stop_and_target(df, direction, c['c'], config, key)
-                if not levels:
-                    continue
-                (sl, tp, sl_pips, _) = levels
-                sig = (c['c'], sl, tp, sl_pips, direction, name, risk)
-                score = compute_quality_score(sig, c, df, instrument, config, atr)
-                if best is None or score > best[0]:
-                    best = (score, name, direction)
-            except:
-                continue
-    return best
-def get_orb_range_exact(instrument):
-    try:
-        params = {'count': 200, 'granularity': 'M15', 'price': 'M'}
-        response = retry_api_call(ctx.instrument.candles, instrument, **params)
-        highs = []
-        lows = []
-        for c in response.body['candles']:
-            if not c.complete:
-                continue
-            try:
-                dt_utc = pd.to_datetime(c.time)
-                if dt_utc.tzinfo is None:
-                    dt_utc = dt_utc.tz_localize('UTC')
-                dt_local = dt_utc.tz_convert(TIMEZONE)
-            except Exception:
-                continue
-            today = datetime.now(tz).date()
-            if dt_local.date() == today and dt_local.hour == 7 and (dt_local.minute in (0, 15, 30, 45)):
-                highs.append(float(c.mid.h))
-                lows.append(float(c.mid.l))
-        if len(highs) == 4 and len(lows) == 4:
-            return (max(highs), min(lows))
-        return (None, None)
+                        live_log(f'Regime adverse partial {REGIME_ADVERSE_CLOSE_PCT:.0%} {pair}', force=True)
+                        _regime_adverse_streak = 0
     except Exception as e:
-        print(f'ORB exact failed {instrument}: {e}')
-        return (None, None)
-def check_signal(df, instrument):
-    if len(df) < 220:
-        return (False, 0, 0, 0, 0, None, None, 0, 0.0, 'Not enough candles')
-    c = df.iloc[-1]
-    prev = df.iloc[-2]
-    prev2 = df.iloc[-3] if len(df) >= 3 else prev
-    config = PAIR_CONFIG[instrument]
-    atr = float(c['atr'])
-    if any((pd.isna(c[x]) for x in ['atr', 'ema50', 'ema200', 'rsi', 'adx', 'plus_di', 'minus_di', 'macd_line', 'macd_signal'])):
-        return (False, 0, 0, 0, 0, None, None, 0, 0.0, 'Missing indicators')
-    h1_up = c['ema50'] > c['ema200'] and c['c'] > c['ema50']
-    h1_down = c['ema50'] < c['ema200'] and c['c'] < c['ema50']
-    macd_bullish = c['macd_line'] > c['macd_signal'] - MACD_TOLERANCE
-    macd_bearish = c['macd_line'] < c['macd_signal'] + MACD_TOLERANCE
-    adx_ok = c['adx'] >= config['ADX_THRESHOLD']
-    rsi_ok = 30 < c['rsi'] < 70
-    sentiment = news_sentiment_filter.get(instrument, 'neutral')
-    support = df['l'].tail(20).min()
-    resistance = df['h'].tail(20).max()
-    global orb_range
-    now = datetime.now(tz)
-    today_str = now.strftime('%Y-%m-%d')
-    if orb_range.get('date') != today_str:
-        orb_range = {'high': None, 'low': None, 'recorded': False, 'date': today_str}
-    if not orb_range['recorded'] and now.hour >= 8:
-        (_orb_high, _orb_low) = get_orb_range_exact(instrument)
-        if _orb_high is not None and _orb_low is not None and (_orb_high > _orb_low):
-            orb_range['high'] = _orb_high
-            orb_range['low'] = _orb_low
-            orb_range['recorded'] = True
-            live_log(f"ORB EXACT {instrument}: 7h-8h Toronto high={_orb_high:.5f} low={_orb_low:.5f} (M15 x4, kept until midnight)")
-    signals = []
-    def add(direction, cond, key, name, risk):
-        if cond:
-            levels = setup_stop_and_target(df, direction, c['c'], config, key)
-            if levels:
-                (sl, tp, sl_pips, _) = levels
-                signals.append((c['c'], sl, tp, sl_pips, direction, name, risk))
-    inside_prev = prev['h'] < prev2['h'] and prev['l'] > prev2['l']
-    if h1_up and sentiment != 'bearish':
-        add('buy', c['o'] < prev['l'] and c['c'] > prev['h'] and (c['c'] > c['o']), 'engulfing', 'Engulfing', RISK_ENGULFING)
-        add('buy', c['o'] - c['l'] > (c['h'] - c['c']) * 2 and c['c'] > c['o'], 'pinbar', 'Pin Bar', RISK_PINBAR)
-        add('buy', c['o'] - c['l'] > (c['h'] - c['c']) * 2 and c['c'] > c['o'] and (c['l'] <= c['ema50'] <= c['h'] or (c['c'] > c['ema50'] and c['o'] < c['ema50'])), 'pullback', 'Pullback', RISK_PULLBACK)
-        add('buy', c['l'] <= support * 1.001 and c['c'] > support, 'sr', 'Support', RISK_SUPPORT_RESISTANCE)
-        if len(df) >= BREAKOUT_LOOKBACK + 5:
-            box = df.iloc[-(BREAKOUT_LOOKBACK + 2):-2]
-            res = float(box['h'].max())
-            buffer = BREAKOUT_BUFFER_ATR * atr
-            add('buy', prev['c'] > res + buffer and c['l'] <= res + buffer and (c['c'] > res), 'breakout', 'Breakout', RISK_BREAKOUT)
-        if inside_prev:
-            add('buy', c['c'] > prev2['h'], 'insidebar', 'Inside Bar', RISK_INSIDE_BAR)
-        add('buy', c['c'] > c['ema50'] and c['adx'] > 25, 'momentum', 'Momentum', RISK_MOMENTUM_CONTINU)
-        if orb_range['recorded'] and now.hour >= TRADING_HOURS_START + 1:
-            add('buy', c['c'] > orb_range['high'], 'orb', 'ORB', RISK_ORB)
-        add('buy', c['c'] > df['h'].tail(6).iloc[:-1].max() and c['adx'] > 30 and (c['body_ratio'] >= 0.3), 'trendbreakout', 'Trend Breakout', RISK_TREND_BREAKOUT)
-    if h1_down and sentiment != 'bearish':
-        add('buy', c['c'] > df['h'].tail(6).iloc[:-1].max() and c['adx'] > 20 and (c['body_ratio'] >= 0.3), 'countertrendbreakout', 'Counter Trend Breakout', RISK_COUNTER_TREND_BREAKOUT)
-    if h1_down and sentiment != 'bullish':
-        add('sell', c['o'] > prev['h'] and c['c'] < prev['l'] and (c['c'] < c['o']), 'engulfing', 'Engulfing', RISK_ENGULFING)
-        add('sell', c['h'] - c['o'] > (c['c'] - c['l']) * 2 and c['c'] < c['o'], 'pinbar', 'Pin Bar', RISK_PINBAR)
-        add('sell', c['h'] - c['o'] > (c['c'] - c['l']) * 2 and c['c'] < c['o'] and (c['l'] <= c['ema50'] <= c['h'] or (c['c'] < c['ema50'] and c['o'] > c['ema50'])), 'pullback', 'Pullback', RISK_PULLBACK)
-        add('sell', c['h'] >= resistance * 0.999 and c['c'] < resistance, 'sr', 'Resistance', RISK_SUPPORT_RESISTANCE)
-        if len(df) >= BREAKOUT_LOOKBACK + 5:
-            box = df.iloc[-(BREAKOUT_LOOKBACK + 2):-2]
-            sup = float(box['l'].min())
-            buffer = BREAKOUT_BUFFER_ATR * atr
-            add('sell', prev['c'] < sup - buffer and c['h'] >= sup - buffer and (c['c'] < sup), 'breakout', 'Breakout', RISK_BREAKOUT)
-        if inside_prev:
-            add('sell', c['c'] < prev2['l'], 'insidebar', 'Inside Bar', RISK_INSIDE_BAR)
-        add('sell', c['c'] < c['ema50'] and c['adx'] > 25, 'momentum', 'Momentum', RISK_MOMENTUM_CONTINU)
-        if orb_range['recorded'] and now.hour >= TRADING_HOURS_START + 1:
-            add('sell', c['c'] < orb_range['low'], 'orb', 'ORB', RISK_ORB)
-        add('sell', c['c'] < df['l'].tail(6).iloc[:-1].min() and c['adx'] > 30 and (c['body_ratio'] >= 0.3), 'trendbreakout', 'Trend Breakout', RISK_TREND_BREAKOUT)
-    if h1_up and sentiment != 'bullish':
-        add('sell', c['c'] < df['l'].tail(6).iloc[:-1].min() and c['adx'] > 20 and (c['body_ratio'] >= 0.3), 'countertrendbreakout', 'Counter Trend Breakout', RISK_COUNTER_TREND_BREAKOUT)
-    filtered = []
-    for sig in signals:
-        (_, _, _, _, direction, _, _) = sig
-        if not adx_ok:
-            continue
-        if direction == 'buy' and (not (macd_bullish and rsi_ok)):
-            continue
-        if direction == 'sell' and (not (macd_bearish and rsi_ok)):
-            continue
-        filtered.append(sig)
-    signals = filtered
-    if signals:
-        scored = [(compute_quality_score(sig, c, df, instrument, config, atr), sig) for sig in signals]
-        scored.sort(key=lambda x: x[0], reverse=True)
-        (best_score, best_signal) = scored[0]
-        (price, sl, tp, sl_pips, direction, setup_type, risk_pct) = best_signal
-        return (True, price, sl, tp, sl_pips, direction, setup_type, risk_pct, best_score, f'{setup_type} selected (score {best_score:.1f})')
-    buy_reasons = []
-    sell_reasons = []
-    if not h1_up:
-        buy_reasons.append('H1 not up')
-    if h1_up and sentiment == 'bearish':
-        buy_reasons.append('Sentiment bearish')
-    if not h1_down:
-        sell_reasons.append('H1 not down')
-    if h1_down and sentiment == 'bullish':
-        sell_reasons.append('Sentiment bullish')
-    if not adx_ok:
-        buy_reasons.append(f"ADX < {config['ADX_THRESHOLD']}")
-        sell_reasons.append(f"ADX < {config['ADX_THRESHOLD']}")
-    if not rsi_ok:
-        buy_reasons.append(f"RSI {c['rsi']:.1f} outside 30-70")
-        sell_reasons.append(f"RSI {c['rsi']:.1f} outside 30-70")
-    if not macd_bullish:
-        buy_reasons.append('MACD not bullish')
-    if not macd_bearish:
-        sell_reasons.append('MACD not bearish')
-    if not buy_reasons:
-        buy_reasons.append('No BUY setup')
-    if not sell_reasons:
-        sell_reasons.append('No SELL setup')
-    diag_str = ''
-    try:
-        diag = _best_hypothetical_setup(c, df, instrument, config, atr, h1_up, h1_down, sentiment)
-        if diag is not None:
-            diag_str = f' [Best hypothetical: {diag[1]} {diag[2].upper()} score={diag[0]:.1f}]'
-    except Exception as e:
-        diag_str = f' [Diagnostic error: {e}]'
-    return (False, 0, 0, 0, 0, None, None, 0, 0.0, f"{', '.join(buy_reasons)} | {', '.join(sell_reasons)}{diag_str}")
-def check_future_news_and_alert():
-    now = datetime.now(tz)
-    events = get_high_impact_news()
-    future = [e for e in events if e['time'] > now and e['time'] - now < timedelta(hours=NEWS_CHECK_FUTURE_HOURS) and e['pairs']]
-    if future:
-        msg = f'<b>{NEWS_STARTUP_TITLE}:</b>\n'
-        for e in future:
-            msg += f"• {e['title']} at {e['time'].strftime('%H:%M')} ({e['time'].strftime('%a %d %b')})\n"
-        msg += '\nPlease close any open positions manually before market close.'
-        send_telegram_message(msg)
-        print('Future news alert sent.')
-def recover_recent_closed_trades(hours=24):
-    global closed_trades_today
-    try:
-        resp = retry_api_call(ctx.trade.list, ACCOUNT_ID, state='CLOSED', count=100)
-        closed = resp.body.get('trades', [])
-    except Exception as e:
-        print(f'Recovery closed: {e}')
-        return
-    now_mtl = datetime.now(tz)
-    cutoff = now_mtl.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(pytz.utc)
-    existing = {(t.get('pair'), t.get('time'), t.get('entry')) for t in closed_trades_today}
-    added = 0
-    for t in closed:
-        try:
-            close_time_str = str(getattr(t, 'closeTime', ''))
-            if not close_time_str:
-                continue
-            close_time = datetime.fromisoformat(close_time_str.replace('Z', '+00:00'))
-            if close_time < cutoff:
-                continue
-            pair = t.instrument
-            entry = float(t.price)
-            units = int(getattr(t, 'initialUnits', getattr(t, 'currentUnits', 0)))
-            realized = float(getattr(t, 'realizedPL', 0))
-            direction = 'buy' if units > 0 else 'sell'
-            units_abs = abs(units)
-            close_price = float(t.averageClosePrice) if getattr(t, 'averageClosePrice', None) else float(t.closePrice) if getattr(t, 'closePrice', None) else (entry + realized / units_abs if direction == 'buy' else entry - realized / units_abs) if units_abs > 0 else entry
-            sl_price = float(t.stopLossOrder.price) if getattr(t, 'stopLossOrder', None) else None
-            init_risk = abs(entry - sl_price) if sl_price else 0
-            r_mult = ((close_price - entry) / init_risk if direction == 'buy' else (entry - close_price) / init_risk) if init_risk > 0 else 0
-            usd_cad = get_usd_cad_rate()
-            time_str = close_time.astimezone(tz).strftime('%H:%M:%S')
-            key = (pair, time_str, entry)
-            if key in existing:
-                continue
-            closed_trades_today.append({'pair': pair, 'type': 'Buy' if direction == 'buy' else 'Sell', 'setup': 'recovered', 'pnl': round(realized, 2), 'pnl_usd': round(realized / usd_cad, 2) if usd_cad > 0 else round(realized, 2), 'time': time_str, 'r_multiple': round(r_mult, 2), 'units': units_abs, 'entry': entry, 'exit': close_price, 'score': None, 'tp1_hit': None, 'news_partial_done': None, 'news_partial_close': None, 'size_factor': None, 'base_risk_percent': None, 'adjusted_risk_percent': None, 'news_impact': None, 'news_currency': None})
-            existing.add(key)
-            added += 1
-        except Exception as e:
-            print(f'Recovery parse: {e}')
-            continue
-    if added:
-        print(f'Recovered {added} closed trade(s).')
-        save_closed_trades_to_file()
-    else:
-        print('Recovery: no missing closed trade.')
-
-def place_trade(signal, instrument, balance):
-    global active_trade, trades_today
-    (price, sl, tp2, sl_pips, direction, setup_type, risk_pct) = signal
-    config = PAIR_CONFIG[instrument]
-    now = datetime.now(tz)
-    news_info = get_news_position_size_info(instrument, now)
-    base_risk_pct = risk_pct
-    size_factor = news_info['factor']
-    adjusted_risk_pct = base_risk_pct * size_factor
-    if news_info['reason'] == 'Trade skipped - Inside news no-trade window':
-        live_log(f"Trade blocked (news window) on {instrument} {setup_type} {direction}", force=True)
-        return False
-    tp1_dist = TP1_R_MULT * abs(price - sl)
-    tp1 = price + tp1_dist if direction == 'buy' else price - tp1_dist
-    units = calculate_units(balance, abs(price - sl), instrument, adjusted_risk_pct)
-    if units <= 0:
-        send_telegram_message('Units calculation failed.')
-        return False
-    try:
-        resp = ctx.pricing.get(ACCOUNT_ID, instruments=instrument)
-        pi = resp.body['prices'][0]
-        bid = float(pi.bids[0].price)
-        ask = float(pi.asks[0].price)
-        current_spread = ask - bid
-        current_price = ask if direction == 'buy' else bid
-    except Exception as e:
-        print(f'Price error: {e}')
-        return False
-    if not is_spread_ok(instrument, current_spread):
-        send_telegram_message(f'Trade skipped (Spread too high): {instrument} {direction.upper()} {setup_type} spread {current_spread:.1f} pips')
-        return False
-    try:
-        order = ctx.order.market(accountID=ACCOUNT_ID, instrument=instrument, units=(units if direction == 'buy' else -units))
-        resp_order = retry_api_call(ctx.order.create, ACCOUNT_ID, order)
-        print(f'Order created {instrument} {direction} {units} @ {current_price:.5f}')
-        order_id = resp_order.body.get('orderFillTransaction', {}).get('id')
-        trade_id = resp_order.body.get('orderFillTransaction', {}).get('tradeOpened', {}).get('tradeID')
-        try:
-            fill_units = int(resp_order.body.get('orderFillTransaction', {}).get('tradeOpened', {}).get('units', 0))
-        except:
-            fill_units = units
-        if not trade_id:
-            time.sleep(1)
-            resp_trades = retry_api_call(ctx.trade.list, ACCOUNT_ID, instrument=instrument, state='OPEN', count=5)
-            trade_id = resp_trades.body['trades'][0].id if resp_trades.body['trades'] else None
-        if not trade_id:
-            print('Trade ID not found - aborting.')
-            return False
-        trade_json = fetch_trade_raw(trade_id)
-        (sl_server, sl_source) = extract_sl_from_trade_json(trade_json)
-        if sl_server is not None:
-            print(f'SL from server ({sl_source}): {sl_server:.5f}')
-    except Exception as e:
-        print(f'Order error: {e}')
-        send_telegram_message(f'Order error: {e}')
-        return False
-    try:
-        df_for_atr = get_candles(instrument, count=EXECUTION_CANDLES, granularity=EXECUTION_GRANULARITY)
-        atr_value = float(df_for_atr['atr'].iloc[-1]) if len(df_for_atr) > 0 and pd.notna(df_for_atr['atr'].iloc[-1]) else 0.0
-    except:
-        atr_value = 0.0
-    slippage = abs(current_price - price)
-    slippage_pips = slippage / 0.0001
-    slippage_limit = max(SLIPPAGE_ATR_FACTOR * atr_value / 0.0001, SLIPPAGE_MIN_PIPS)
-    slippage_ok = slippage_pips <= slippage_limit
-    slippage_text = f"Slippage: {slippage_pips:.1f}p" if slippage_ok else f"Slippage: {slippage_pips:.1f}p > limit {slippage_limit:.1f}p"
-    units_signed = fill_units if direction == 'buy' else -fill_units
-    atr_text = f'ATR {atr_value * 10000:.1f} pips' if atr_value > 0 else 'ATR unknown'
-    tp1_units = max(1000, int(abs(units_signed) * TP_PARTIAL_RATIO))
-    if tp1_units >= abs(units_signed):
-        tp1_units = abs(units_signed) - 1000
-    try:
-        tp1_order = ctx.order.limit(accountID=ACCOUNT_ID, instrument=instrument, units=(-tp1_units if direction == 'buy' else tp1_units), price=f'{tp1:.5f}')
-        resp_tp1 = retry_api_call(ctx.order.create, ACCOUNT_ID, tp1_order)
-        tp1_order_id = resp_tp1.body.get('orderCreateTransaction', {}).get('id') or resp_tp1.body.get('orderFillTransaction', {}).get('id')
-    except Exception as e:
-        tp1_order_id = None
-        print(f'TP1 Limit error: {e}')
-    if not update_trade_sl_tp(trade_id, sl_price=sl, tp_price=tp2):
-        send_telegram_message(f'SL/TP NOT transmitted - manual close recommended for {instrument} {direction.upper()}')
-        print('SL/TP transmission failed.')
-    trade_data = {'trade_id': trade_id, 'pair': instrument, 'units': units_signed, 'initial_units': abs(units_signed), 'entry_price': current_price, 'sl': sl, 'tp1': tp1, 'tp2': tp2, 'tp2_initial': tp2, 'tp2_initial_locked': False, 'tp': tp2, 'direction': direction, 'setup_type': setup_type, 'risk_percent': adjusted_risk_pct, 'initial_risk': abs(price - sl), 'be_triggered': False, 'tp1_hit': False, 'tp2_widened': False, 'peak_profit_pips': 0.0, 'last_peak_time': datetime.now(tz).isoformat(), 'time_lock_done': False, 'regime_adverse_handled': False, 'checkpoint_sent': False, 'opened_at': datetime.now(tz).isoformat(), 'atr': atr_value, 'quality_score': None, 'news_partial_done': False, 'news_partial_close': False, 'news_factor': size_factor, 'base_risk_percent': base_risk_pct, 'adjusted_risk_percent': adjusted_risk_pct, 'news_impact': news_info['impact'], 'news_currency': news_info['currency'], 'early_secure_done': False, 'early_widen_done': False, 'phase': 0, 'tp1_order_id': tp1_order_id, 'initial_units': abs(units_signed), 'trailing_active': False}
-    active_trade = trade_data
-    trades_today += 1
-    usd_cad = get_usd_cad_rate()
-    estimated_pnl_at_tp1 = tp1_dist * tp1_units
-    estimated_pnl_at_tp2 = abs(tp2 - current_price) * (abs(units_signed) - tp1_units)
-    risk_amount_usd = abs(price - sl) * abs(units_signed)
-    risk_amount_cad = risk_amount_usd * usd_cad
-    news_line = f"\nNews size: {int(round(size_factor * 100))}% (Base {base_risk_pct:.2f}% -> Adjusted {adjusted_risk_pct:.2f}%) - {news_info['reason']}" if size_factor < 1.0 else '\nNews size: 100% - No news during session'
-    news_note_line = f"\nNote: {news_info['note']}" if news_info['note'] else ''
-    msg = f"<b>New {setup_type} Trade</b>\nPair: {instrument}\nDirection: {'Buy' if direction == 'buy' else 'Sell'}\nEntry: {current_price:.5f}\nSL: {sl:.5f} ({sl_pips:.1f} pips)\nTP1: {tp1:.5f} ({tp1_dist / 0.0001:.1f} pips, {TP1_R_MULT}R, {TP_PARTIAL_RATIO * 100:.0f}% of size)\nTP2: {tp2:.5f}\nUnits: {units_signed} ({TP_PARTIAL_RATIO * 100:.0f}% @TP1={tp1_units})\nRisk: {adjusted_risk_pct:.2f}% (${risk_amount_usd:.2f} USD / ${risk_amount_cad:.2f} CAD)\n{atr_text}\n{slippage_text}{news_line}{news_note_line}\nTime: {datetime.now(tz).strftime('%Y-%m-%d %H:%M:%S')}"
-    send_telegram_message(msg)
-    live_log(msg, force=True)
-    save_status_json(force=True)
-    log_trade({'date': datetime.now(tz).strftime('%Y-%m-%d'), 'time': datetime.now(tz).strftime('%H:%M:%S'), 'pair': instrument, 'setup': setup_type, 'direction': direction, 'entry': current_price, 'sl': sl, 'tp1': tp1, 'tp2': tp2, 'units': units_signed, 'risk_percent': adjusted_risk_pct, 'base_risk_percent': base_risk_pct, 'size_factor': size_factor, 'news_impact': news_info['impact'], 'news_currency': news_info['currency']})
-    return True
-def check_closed_trade():
-    global active_trade
-    if active_trade is None:
-        return
-    try:
-        resp_trades = retry_api_call(ctx.trade.list, ACCOUNT_ID, instrument=active_trade['pair'], state='OPEN', count=10)
-        for t in resp_trades.body.get('trades', []):
-            if str(t.id) == str(active_trade['trade_id']):
-                return
-    except Exception as e:
-        print(f'Closed check: {e}')
-    pair = active_trade['pair']
-    direction = active_trade['direction']
-    setup_type = active_trade.get('setup_type', 'recovered')
-    entry = active_trade['entry_price']
-    units_abs = abs(int(active_trade.get('initial_units') or active_trade.get('units', 0) or 0))
-    fills = fetch_closing_fills(active_trade['trade_id'])
-    if fills:
-        total_units = sum(f['units'] for f in fills)
-        weighted_close = sum(f['units'] * f['price'] for f in fills) / total_units if total_units > 0 else entry
-        close_price = weighted_close
-        close_time = fills[-1].get('time', '')
-    else:
-        close_price = entry
-        close_time = datetime.now(tz).isoformat()
-    realized_pl = (close_price - entry) * units_abs if direction == 'buy' else (entry - close_price) * units_abs
-    init_risk = active_trade.get('initial_risk', 0)
-    r_mult = ((close_price - entry) / init_risk if direction == 'buy' else (entry - close_price) / init_risk) if init_risk > 0 else 0
-    usd_cad = get_usd_cad_rate()
-    pnl_cad = realized_pl * usd_cad
-    try:
-        ct = datetime.fromisoformat(str(close_time).replace('Z', '+00:00')).astimezone(tz)
-        time_str = ct.strftime('%H:%M:%S')
-    except:
-        time_str = datetime.now(tz).strftime('%H:%M:%S')
-    closed_trades_today.append({'pair': pair, 'type': 'Buy' if direction == 'buy' else 'Sell', 'setup': setup_type, 'pnl': round(realized_pl, 2), 'pnl_usd': round(pnl_cad / usd_cad, 2) if usd_cad > 0 else round(realized_pl, 2), 'time': time_str, 'r_multiple': round(r_mult, 2), 'units': units_abs, 'entry': entry, 'exit': close_price, 'score': active_trade.get('quality_score'), 'tp1_hit': bool(active_trade.get('tp1_hit', False)), 'news_partial_done': bool(active_trade.get('news_partial_done', False)), 'news_partial_close': bool(active_trade.get('news_partial_close', False)), 'size_factor': active_trade.get('news_factor', 1.0), 'base_risk_percent': active_trade.get('base_risk_percent', active_trade.get('risk_percent')), 'adjusted_risk_percent': active_trade.get('adjusted_risk_percent', active_trade.get('risk_percent')), 'news_impact': active_trade.get('news_impact'), 'news_currency': active_trade.get('news_currency')})
-    save_closed_trades_to_file()
-    msg = f"<b>Trade closed</b> - {pair} {direction.upper()} - {setup_type.upper()}\nEntry {entry:.5f} -> Exit {close_price:.5f}\nP&L: {realized_pl:+.2f} USD / {pnl_cad:+.2f} CAD ({r_mult:+.2f}R)"
-    send_telegram_message(msg)
-    live_log(msg, force=True)
-    active_trade = None
-    save_status_json(force=True)
+        print(f'Regime check failed: {e}')
+    save_status_json()
 def main():
-    global trades_today, last_trade_date, last_close_time, BOT_STATUS, active_trade, late_shutdown_required, _regime_adverse_streak
+    global trades_today, last_trade_date, last_close_time, late_shutdown_required, trade_opened_during_window_today, daily_start_balance, BOT_STATUS, active_trade, _last_news_block_message_sent, _critical_alert_sent
+    print('Forex Sniper V4 recalibre starting...')
     load_closed_trades_from_file()
     load_rejected_from_file()
-    print('Loading news calendar...')
-    news = get_high_impact_news()
-    print(f'Loaded {len(news)} news events.')
-    try:
-        resp = retry_api_call(ctx.account.get, ACCOUNT_ID)
-        balance = get_account_balance(resp)
-        print(f'Account balance: ${balance:.2f}')
-    except Exception as e:
-        print(f'Balance error: {e}')
-        balance = 0
-    global daily_start_balance
-    daily_start_balance = balance
-    now = datetime.now(tz)
-    if now.hour < TRADING_HOURS_START:
-        wake_time = now.replace(hour=TRADING_HOURS_START, minute=0, second=0, microsecond=0)
-        wait_seconds = (wake_time - now).total_seconds()
-        print(f'Bot started before trading window - waiting {wait_seconds / 60:.0f} min until {TRADING_HOURS_START:02d}:00.')
-        while datetime.now(tz) < wake_time:
-            time.sleep(60)
-    try:
-        trades_today = count_all_trades_today()
-    except Exception as e:
-        print(f'Count trades: {e}')
-        trades_today = 0
-    recover_recent_closed_trades()
     load_existing_open_position()
-    _today = datetime.now(tz).strftime('%Y-%m-%d')
-    _remaining = max(0, MAX_TRADES_PER_DAY - trades_today)
+    trades_today = count_all_trades_today()
+    print(f'Trades today at startup: {trades_today}')
     news_status = get_startup_news_status()
-    start_msg = f"🟢 Forex Sniper 7-12 Multi-Setup v2 started - max {MAX_TRADES_PER_DAY} trades/day, buffer {MIN_MINUTES_BETWEEN_TRADES}min.\nTrades today: {trades_today}. Remaining: {_remaining}.\nBalance: ${balance:.2f}\n"
-    if active_trade:
-        start_msg += f"Active trade: {active_trade['pair']} {active_trade['direction']} @ {active_trade['entry_price']:.5f}\n"
-    future_events = [e for e in news if e['time'].date() == now.date()]
-    if future_events:
-        start_msg += f"\n📰 {NEWS_STARTUP_TITLE}:\n"
-        for e in future_events:
-            start_msg += f"• {e['title']} at {e['time'].strftime('%H:%M')} ({e['time'].strftime('%a %d %b')})\n"
-        start_msg += '\n'
-        for item in news_status:
-            start_msg += f"{item['pct']}% size ({item['impact']} impact) rule will apply if trade opened on {item['pairs_str']} before {item['cutoff_str']} today.\n"
-    send_telegram_message(start_msg)
-    live_log(f'Bot started. Balance ${balance:.2f} - Trades today: {trades_today}', force=True)
-    save_status_json(force=True)
-    check_future_news_and_alert()
+    startup_msg = f"\U0001F680 <b>Forex Sniper V4 Recalibre - Bot Started</b>\nSession: {TRADING_HOURS_START:02d}:00 - {TRADING_HOURS_END:02d}:00 ET\nMax trades: {MAX_TRADES_PER_DAY} | Daily loss limit: {DAILY_LOSS_LIMIT_PERCENT}%\nPriority: {', '.join(SETUP_PRIORITY)}\nScore thresholds per setup (no global 70)\nEarly Secure: 0.75R -> BE+2\nNews: downsizing at entry ONLY - no News Partial / Full Close"
+    if news_status:
+        startup_msg += '\n\n' + build_startup_news_section(news_status)
+    else:
+        startup_msg += '\n\nNo relevant EUR / GBP / USD news today.'
+    send_telegram_message(startup_msg)
+    live_log('Bot V4 started', force=True)
     while True:
         try:
             now = datetime.now(tz)
-            if now.hour >= BOT_SHUTDOWN_HOUR:
-                if active_trade:
-                    send_telegram_message('Daily shutdown at 17:00 - Closing open trade manually.')
-                    if close_full_position_market():
-                        time.sleep(2)
-                        check_closed_trade()
-                send_telegram_message(f'Bot stopping at {now.strftime("%H:%M:%S")} - Trades today: {trades_today}')
-                save_status_json(force=True)
-                BOT_STATUS = 'stopped'
-                live_log('Bot stopped', force=True)
-                break
-            if now.hour >= TRADING_HOURS_END and active_trade is None and trades_today == 0:
-                send_telegram_message('No trade by 11:00 - Bot stopping (session ended).')
-                save_status_json(force=True)
-                BOT_STATUS = 'stopped'
-                live_log('Bot stopped (no trade by 11:00)', force=True)
-                break
-            if now.hour >= TRADING_HOURS_END and active_trade is None and trades_today > 0:
-                send_telegram_message(f'Session ended at 11:00 - Bot stopping. Trades today: {trades_today}')
-                save_status_json(force=True)
-                BOT_STATUS = 'stopped'
-                live_log('Bot stopped (session ended)', force=True)
-                break
-            if now.hour >= TRADING_HOURS_END and active_trade is not None:
-                trade_age_minutes = None
+            today_str = now.strftime('%Y-%m-%d')
+            if last_trade_date != today_str:
+                last_trade_date = today_str
+                trades_today = count_all_trades_today()
+                closed_trades_today.clear()
+                rejected_signals.clear()
+                late_shutdown_required = False
+                trade_opened_during_window_today = False
+                daily_start_balance = None
                 try:
-                    opened_dt = datetime.fromisoformat(str(active_trade.get('opened_at')).replace('Z', '+00:00')).astimezone(tz)
-                    trade_age_minutes = (now - opened_dt).total_seconds() / 60.0
-                except:
+                    resp = retry_api_call(ctx.account.get, ACCOUNT_ID)
+                    daily_start_balance = float(resp.body['account'].balance)
+                except Exception:
                     pass
-                if trade_age_minutes is None or trade_age_minutes >= 120:
-                    if close_full_position_market():
-                        time.sleep(2)
-                        check_closed_trade()
-                        save_status_json(force=True)
-                        live_log(f'Bot stopped (after 11:00 session, trade closed after 2h) at {now.strftime("%H:%M:%S")}', force=True)
-                        break
-                if trade_age_minutes is not None and trade_age_minutes < 120 and (not late_shutdown_required):
-                    late_shutdown_required = True
-                    print(f'Trade still active at 11:00 - keeping bot running until {BOT_SHUTDOWN_HOUR}:00 or 2h age.')
-            if now.hour >= TRADING_HOURS_END and active_trade is not None:
-                if now.hour >= 12 and now.minute >= 5 and not active_trade.get('late_shutdown_sent', False):
-                    send_telegram_message(f"Trade still active after 12:05 - bot will keep running until {BOT_SHUTDOWN_HOUR}:00 or trade close.")
-                    active_trade['late_shutdown_sent'] = True
-            (blocked, blocking_event, remaining_block, blocked_pairs) = check_and_block_news(now)
-            _current_news_event_for_status = blocking_event
-            if blocked:
-                if active_trade is not None and active_trade['pair'] in blocked_pairs:
-                    print(f'Active trade {active_trade["pair"]} in blocked pair during {blocking_event["title"]}: applying news partial.')
-                    if not active_trade.get('news_partial_done', False):
-                        current_units = abs(int(active_trade['units']))
-                        pct_to_close = NEWS_CLOSE_PCT_EXTENSION if active_trade.get('setup_type') in TP2_WIDEN_SETUPS else NEWS_CLOSE_PCT_OTHER
-                        partial_units = max(1000, int(current_units * pct_to_close))
-                        remaining = current_units - partial_units
-                        try:
-                            resp = ctx.pricing.get(ACCOUNT_ID, instruments=active_trade['pair'])
-                            pi = resp.body['prices'][0]
-                            bid = float(pi.bids[0].price)
-                            ask = float(pi.asks[0].price)
-                            current_price = bid if active_trade['direction'] == 'sell' else ask
-                        except:
-                            current_price = active_trade['entry_price']
-                        if partial_units >= current_units or remaining < 1000:
-                            if close_full_position_market():
-                                send_telegram_message(f"<b>News close (full)</b> - {active_trade['pair']} - {blocking_event['title']} at {blocking_event['time'].strftime('%H:%M')}")
-                                live_log(f'News full close {active_trade["pair"]}', force=True)
-                                time.sleep(2)
-                                check_closed_trade()
-                                continue
-                        elif close_partial_position(partial_units, expected_remaining=remaining):
-                            active_trade['units'] = remaining if active_trade['direction'] == 'buy' else -remaining
-                            active_trade['news_partial_done'] = True
-                            active_trade['news_partial_close'] = True
-                            entry = active_trade['entry_price']
-                            partial_pnl_usd = (current_price - entry) * partial_units if active_trade['direction'] == 'buy' else (entry - current_price) * partial_units
-                            usd_cad = get_usd_cad_rate()
-                            partial_pnl_cad = partial_pnl_usd * usd_cad
-                            msg = f"<b>News partial</b> - {active_trade['pair']} {active_trade['direction'].upper()} - {active_trade.get('setup_type', '').upper()}\nNews: {blocking_event['title']} at {blocking_event['time'].strftime('%H:%M')} ({blocking_event['impact']})\nClosed {int(pct_to_close * 100)}% @ {current_price:.5f} -> {partial_pnl_cad:+.2f} CAD\nRunner {100 - int(pct_to_close * 100)}% @ SL unchanged"
-                            send_telegram_message(msg)
-                            live_log(msg, force=True)
-                            save_status_json(force=True)
-                else:
-                    if active_trade is not None:
-                        log_news_trade_kept_running(now)
-                    if blocked:
-                        if not getattr(main, '_news_block_logged', False):
-                            live_log(f"News pause: {blocking_event['title']} at {blocking_event['time'].strftime('%H:%M')} - blocked: {', '.join(blocked_pairs)}", force=True)
-                            main._news_block_logged = True
-                        print(f'News pause: {blocking_event["title"]} blocked {blocked_pairs} remaining {remaining_block}')
-                    if blocking_event is not None:
-                        time.sleep(30)
-                        continue
+            (blocked, news_event, time_until, blocked_pairs) = check_and_block_news(now)
+            if blocked and news_event is not None:
+                if not _last_news_block_message_sent:
+                    send_telegram_message(f"\u23F8 <b>News pause</b> - {news_event['title']} at {news_event['time'].strftime('%H:%M')}\nBlocked pairs: {', '.join(blocked_pairs)}. Other pair(s) remain tradable.")
+                    _last_news_block_message_sent = True
+                    live_log(f"News pause {news_event['title']} blocked {', '.join(blocked_pairs)}", force=True)
+                # V4: NO News Partial / Full Close. Trade kept running. Only log if currency not involved.
+                if active_trade is not None:
+                    log_news_trade_kept_running(now)
+                    manage_active_trade()
+                check_closed_trade()
+                save_status_json()
+                time.sleep(20)
+                continue
             else:
-                main._news_block_logged = False
-            can_trade = False
-            if active_trade is None:
-                if now.hour >= TRADING_HOURS_START and now.hour < TRADING_HOURS_END and trades_today < MAX_TRADES_PER_DAY:
-                    can_trade = True
-                    if last_close_time is not None and (now - last_close_time).total_seconds() < MIN_MINUTES_BETWEEN_TRADES * 60:
-                        can_trade = False
-                        print(f'Waiting between trades: {MIN_MINUTES_BETWEEN_TRADES - (now - last_close_time).total_seconds() / 60:.1f} min')
-                    if get_pause_until() > now.timestamp():
-                        can_trade = False
+                if _last_news_block_message_sent:
+                    _last_news_block_message_sent = False
             if active_trade is not None:
                 manage_active_trade()
+                check_closed_trade()
                 if active_trade is None:
-                    last_close_time = datetime.now(tz)
-                    continue
-                save_status_json()
-                try:
-                    resp = retry_api_call(ctx.trade.list, ACCOUNT_ID, instrument=active_trade['pair'], state='OPEN', count=5)
-                    still_open = any((str(t.id) == str(active_trade['trade_id']) for t in resp.body.get('trades', [])))
-                    if not still_open:
-                        check_closed_trade()
-                except Exception as e:
-                    print(f'Still open check: {e}')
-            if can_trade:
-                candidates = []
-                for instrument in PAIRS:
-                    if instrument in blocked_pairs:
-                        continue
-                    try:
-                        df = get_candles(instrument, count=EXECUTION_CANDLES, granularity=EXECUTION_GRANULARITY)
-                    except Exception as e:
-                        print(f'Candles {instrument}: {e}')
-                        continue
-                    (ok, price, sl, tp, sl_pips, direction, setup_type, risk_pct, score, reason) = check_signal(df, instrument)
-                    if not ok:
-                        try:
-                            rejected_signals.append({'time': datetime.now(tz).strftime('%Y-%m-%d %H:%M:%S'), 'pair': instrument, 'score': float(score), 'reason': str(reason)})
-                            save_rejected_to_file()
-                        except Exception as e:
-                            print(f'Rejected log: {e}')
-                        live_log(f'{instrument} signal rejected: {reason}')
-                        continue
-                    if score < 70:
-                        live_log(f'{instrument} {setup_type} {direction} score {score:.1f} below 70 - skip', force=True)
-                        rejected_signals.append({'time': datetime.now(tz).strftime('%Y-%m-%d %H:%M:%S'), 'pair': instrument, 'score': float(score), 'reason': f'{setup_type} score {score:.1f} below 70'})
-                        save_rejected_to_file()
-                        continue
-                    candidates.append((score, instrument, (price, sl, tp, sl_pips, direction, setup_type, risk_pct)))
-                if candidates:
-                    candidates.sort(key=lambda x: x[0], reverse=True)
-                    (best_score, best_instrument, best_signal) = candidates[0]
-                    try:
-                        resp_bal = retry_api_call(ctx.account.get, ACCOUNT_ID)
-                        balance = get_account_balance(resp_bal)
-                    except Exception as e:
-                        print(f'Balance refresh: {e}')
-                        balance = 0
-                    (loss_pct, limit_hit) = get_daily_loss_status(balance)
-                    if limit_hit:
-                        send_telegram_message(f'Daily loss limit reached ({loss_pct:.2f}%). Trading stopped for today.')
-                        BOT_STATUS = 'stopped_daily_loss'
-                        save_status_json(force=True)
-                        live_log('Daily loss limit reached', force=True)
+                    save_status_json(force=True)
+                time.sleep(20)
+                continue
+            if now.hour < TRADING_HOURS_START or now.hour >= TRADING_HOURS_END:
+                if now.hour >= BOT_SHUTDOWN_HOUR or (now.hour >= TRADING_HOURS_END and active_trade is None and trades_today == 0):
+                    if now.hour >= BOT_SHUTDOWN_HOUR:
+                        send_telegram_message('\U0001F6D1 Bot shutting down for the day (17:00).')
                         break
-                    if place_trade(best_signal, best_instrument, balance):
-                        pass
-                    else:
-                        print('Place trade failed.')
-            time.sleep(30)
-        except Exception as e:
-            print(f'Error in main loop: {e}')
-            traceback.print_exc()
+                if now.hour < TRADING_HOURS_START:
+                    time.sleep(60)
+                    continue
+                if now.hour >= TRADING_HOURS_END and active_trade is None:
+                    if not late_shutdown_required:
+                        time.sleep(60)
+                        continue
+            if trades_today >= MAX_TRADES_PER_DAY:
+                time.sleep(60)
+                continue
+            if last_close_time is not None and (now - last_close_time).total_seconds() / 60 < MIN_MINUTES_BETWEEN_TRADES:
+                time.sleep(20)
+                continue
             try:
-                send_telegram_message(f'Error in main loop: {e}')
-            except:
-                pass
+                resp_bal = retry_api_call(ctx.account.get, ACCOUNT_ID)
+                balance = float(resp_bal.body['account'].balance)
+            except Exception as e:
+                print(f'Balance error: {e}')
+                time.sleep(20)
+                continue
+            (loss_pct, hit_limit) = get_daily_loss_status(balance)
+            if hit_limit:
+                if not _critical_alert_sent:
+                    send_telegram_message(f'\U0001F6A8 <b>Daily loss limit reached</b> ({loss_pct:.2f}%). No new trades today.')
+                    _critical_alert_sent = True
+                time.sleep(60)
+                continue
+            for pair in PAIRS:
+                if active_trade is not None:
+                    break
+                if is_news_no_trade_window(pair, now):
+                    continue
+                try:
+                    has_pos = False
+                    resp_pos = retry_api_call(ctx.position.list, ACCOUNT_ID)
+                    for pos in resp_pos.body['positions']:
+                        if pos.instrument == pair and (int(pos.long.units) != 0 or int(pos.short.units) != 0):
+                            has_pos = True
+                            break
+                    if has_pos:
+                        continue
+                except Exception:
+                    pass
+                try:
+                    df_sig = get_candles(pair, count=EXECUTION_CANDLES, granularity=EXECUTION_GRANULARITY)
+                    (ok, price, sl, tp, sl_pips, direction, setup_type, risk_pct, score, reason) = check_signal(df_sig, pair)
+                except Exception as e:
+                    print(f'check_signal {pair} failed: {e}')
+                    traceback.print_exc()
+                    continue
+                if not ok:
+                    continue
+                if place_trade(pair, price, sl, tp, direction, setup_type, risk_pct, reason, df_sig, balance):
+                    trade_opened_during_window_today = True
+                    save_status_json(force=True)
+                    break
+            save_status_json()
+            time.sleep(20)
+        except SystemExit:
+            raise
+        except Exception as e:
+            print(f'Main loop error: {e}')
+            traceback.print_exc()
+            send_telegram_message(f'\u26A0 Main loop error: {str(e)[:200]}')
             time.sleep(30)
 if __name__ == '__main__':
     main()
