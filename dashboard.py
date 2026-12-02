@@ -486,7 +486,7 @@ with col_signout:
 
 @st.fragment(run_every="10s")
 def render_dashboard():
-    st.markdown("**V4 Recalibre** - Seuils par setup (pas de 70 global) - Priorite: ORB > S/R > Pin Bar > Engulfing > Inside Bar > Breakout > Trend Breakout > Counter Trend > Pullback > Momentum (dernier) - Early Secure 0.75R -> BE+2 - News: downsizing entree seulement", unsafe_allow_html=True)
+    st.markdown("**V4 Recalibre** - Seuils par setup (pas de 70 global) - Priorite: ORB > S/R > Pin Bar > Engulfing > Inside Bar > Breakout > Trend Breakout > Counter Trend > Pullback > Momentum (dernier) - Early Secure 0.70R -> BE+2 - News: downsizing entree seulement", unsafe_allow_html=True)
     with st.expander("V4 - Seuils, priorite, SL caps, news"):
         st.write("Seuils Score par setup:", V4_THRESHOLDS)
         st.write("Ordre de scan:", " > ".join(V4_PRIORITY))
