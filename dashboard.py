@@ -275,8 +275,13 @@ def check_bot_running():
             )
             if resp.status_code == 200:
                 runs = resp.json()
-                if runs.get("workflow_runs"):
-                    return True
+                for run in runs.get("workflow_runs", []):
+                    run_name = str(run.get("name", "")).lower()
+                    run_path = str(run.get("path", "")).lower()
+                    if "forex" in run_name and "sniper" in run_name:
+                        return True
+                    if "forex" in run_path and "sniper" in run_path:
+                        return True
         except Exception:
             pass
     return False
@@ -608,6 +613,8 @@ def render_dashboard():
         label_visibility="collapsed"
     )
     col2.markdown("#### Session")
+    # Session 07:00-12:00 = debut du scan jusqu'a arret bot (12:05 si pas de trade).
+    # Ne pas confondre avec fenetre de trading 07:00-11:00 (nom Forex Sniper 7-12 = Session, pas fenetre).
     col2.metric(
         "Session",
         "07:00-12:00",
