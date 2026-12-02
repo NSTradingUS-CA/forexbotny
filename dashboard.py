@@ -1,8 +1,3 @@
-# Dashboard Forex Sniper 7-12 - FINAL V3 FUSION
-# Full corrected dashboard, unfolded, one instruction per line where applicable.
-# Reads fusion bot status.json fields: size_factor, base_risk_percent, adjusted_risk_percent, news_impact, news_currency, tp1_hit, news_partial_done, news_partial_close.
-# No old legacy banner. No legacy reason field (bot never sends it).
-# TP1 vs News partial are kept distinct: a News partial is NEVER counted as TP1.
 import streamlit as st
 import requests
 import time
@@ -367,6 +362,48 @@ def display_trade_status(item):
     return str(status).upper()
 
 
+
+
+def closed_news_line(t):
+    parts = []
+    tp1 = t.get("tp1_hit")
+    news_partial = False
+    if t.get("news_partial_close"):
+        news_partial = True
+    if t.get("news_partial_done"):
+        news_partial = True
+    if tp1 is True and news_partial:
+        parts.append("\u2705 TP1 + \U0001F4F0 News partial (NOT TP1)")
+    elif tp1 is True:
+        parts.append("\u2705 TP1")
+    elif news_partial:
+        parts.append("\U0001F4F0 News partial (NOT TP1)")
+    elif tp1 is None and not news_partial:
+        parts.append("TP1 / News: unknown (recovered trade)")
+    sf = t.get("size_factor")
+    if sf is None:
+        parts.append("News size: unknown")
+    else:
+        try:
+            sf_val = float(sf)
+        except (ValueError, TypeError):
+            parts.append("News size: unknown")
+            return " | ".join(parts)
+        if sf_val >= 1.0:
+            parts.append("100% size - No news downsizing")
+        else:
+            base = t.get("base_risk_percent")
+            adj = t.get("adjusted_risk_percent")
+            impact = t.get("news_impact")
+            currency = t.get("news_currency")
+            detail = ""
+            if impact is not None:
+                detail = f" - {str(impact).title()} impact {currency} news"
+            if base is None or adj is None:
+                parts.append(f"Downsized {int(round(sf_val * 100))}% size{detail}")
+            else:
+                parts.append(f"Downsized {int(round(sf_val * 100))}% size - Base {float(base):.2f}% -> Adjusted {float(adj):.2f}%{detail}")
+    return " | ".join(parts)
 
 def news_downsize_line(active):
     sf = active.get("size_factor")
@@ -748,9 +785,7 @@ def render_dashboard():
                 score_t = display_score(t)
                 units_t = abs(t.get('units', 0))
                 time_t = t.get('time', '')
-                news_tag = ""
-                if t.get('news_partial_close'):
-                    news_tag = " | \U0001F4F0 News partial"
+                news_tag = " | " + closed_news_line(t)
                 closed_line = f"<span class='{color}'>{pair_t} - Dir: {type_t} | Type: {setup_t} | R: {r_t} | Score: {score_t} | Vol: {units_t} units | PnL: {pnl:.2f} CAD ({time_t}){news_tag}</span>"
                 st.markdown(
                     closed_line,
