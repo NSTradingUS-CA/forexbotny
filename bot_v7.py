@@ -1,4 +1,4 @@
-# FOREX SNIPER - V4 RECALIBRE - FINAL V3 FUSION + RECALIBRATION
+# FOREX SNIPER V7 RECALIBRE - FINAL
 # Unfolded, one instruction per line. No hardcoded cron. All user-facing text English.
 # Based on FINAL V3 FUSION (Claude base + fixes) provided by user.
 # V4 changes validated:
