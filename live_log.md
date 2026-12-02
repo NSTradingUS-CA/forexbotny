@@ -1,5 +1,5 @@
-# Live Log — Forex Sniper
+# Live Log - Forex Sniper
 
-Session du 2026-12-01 — MAJ 12:44:37 ET — Bot: running
+Session of 2026-12-02 - Updated 06:30:38 ET - Bot: running
 
-- `12:44:37` 🟢 Bot started
+- `06:30:38` Bot V4 started
