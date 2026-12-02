@@ -2,7 +2,6 @@ name: 🔁 Forex Sniper Relay
 
 on:
   workflow_run:
-    # Doit correspondre EXACTEMENT au champ 'name:' de bot.yml
     workflows: ["💹 Forex Sniper 7-12"]
     types: [completed]
 
@@ -16,8 +15,12 @@ jobs:
     timeout-minutes: 5
     permissions:
       actions: write
-      contents: read
+      contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -31,44 +34,88 @@ jobs:
         env:
           CONCLUSION: ${{ github.event.workflow_run.conclusion }}
           EVENT: ${{ github.event.workflow_run.event }}
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+          REPO: ${{ github.repository }}
+          TRIGGER_RUN_ID: ${{ github.event.workflow_run.id }}
+          TRIGGER_RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
         run: |
           import os
+          import json
+          import subprocess
           from datetime import datetime
           import pytz
-
           conclusion = os.environ.get('CONCLUSION', '')
           event = os.environ.get('EVENT', '')
-
+          repo = os.environ.get('REPO', '')
+          trigger_run_id = os.environ.get('TRIGGER_RUN_ID', '')
+          trigger_run_number = os.environ.get('TRIGGER_RUN_NUMBER', '')
           tz = pytz.timezone('America/Toronto')
           now = datetime.now(tz)
-
+          today_str = now.strftime('%Y-%m-%d')
           should_relay = False
           reason = ""
-
-          # Ne pas relayer si le run précédent s'est terminé normalement
-          # (arrêt naturel 12:05 ou 17:05 -> conclusion 'success')
+          def gh_api(path):
+              result = subprocess.run(["gh", "api", path], capture_output=True, text=True)
+              if result.returncode != 0:
+                  raise RuntimeError(f"gh api failed: {path} - {result.stderr[:300]}")
+              return json.loads(result.stdout) if result.stdout.strip() else {}
           if conclusion == 'success':
-              reason = "Previous run completed normally (success) – no relay needed"
-          # Ne relayer que si le run précédent a été déclenché par un événement
-          # planifié. Inclut :
-          #   - 'schedule'             : déclenchement natif GitHub Actions
-          #   - 'repository_dispatch'  : déclenchement externe via API /dispatches
-          #   - 'workflow_dispatch'    : déclenchement externe via API /actions/.../dispatches
-          #                              (cas de notre cron externe et du relay lui-même)
+              reason = "Previous run completed normally (success) - no relay needed"
           elif event not in ('schedule', 'repository_dispatch', 'workflow_dispatch'):
               reason = f"Previous event not scheduled (was '{event}')"
-          # Ne relayer que dans la fenêtre temporelle 12:25 → 13:30 ET
           elif not ((now.hour == 12 and now.minute >= 25) or (now.hour == 13 and now.minute <= 30)):
               reason = f"Outside relay window (now {now.hour:02d}:{now.minute:02d} ET)"
           else:
-              should_relay = True
-              reason = f"In relay window ({now.hour:02d}:{now.minute:02d} ET) – relaying"
-
-          print(f"Previous run: conclusion='{conclusion}' event='{event}'")
+              target_active = False
+              try:
+                  for status in ('in_progress', 'queued'):
+                      data = gh_api(f"repos/{repo}/actions/workflows/bot_v7.yml/runs?status={status}&per_page=20")
+                      for run in data.get('workflow_runs', []):
+                          if str(run.get('id')) == str(trigger_run_id):
+                              continue
+                          target_active = True
+                          break
+                      if target_active:
+                          break
+              except Exception as e:
+                  reason = f"Could not verify target workflow status: {e} - fail-closed, no relay"
+                  target_active = None
+              if target_active is None:
+                  should_relay = False
+              elif target_active:
+                  reason = "Target workflow bot_v7.yml already in_progress/queued - no relay needed"
+              else:
+                  relay_already_done = False
+                  try:
+                      data = gh_api(f"repos/{repo}/actions/runs?per_page=100")
+                      for run in data.get('workflow_runs', []):
+                          run_name = str(run.get('name', ''))
+                          run_path = str(run.get('path', ''))
+                          created = str(run.get('created_at', ''))[:10]
+                          if created != today_str:
+                              continue
+                          is_relay = ('Forex Sniper Relay' in run_name) or ('relay' in run_path.lower())
+                          if not is_relay:
+                              continue
+                          if str(run.get('id')) == str(os.environ.get('GITHUB_RUN_ID', '')):
+                              continue
+                          relay_already_done = True
+                          break
+                  except Exception as e:
+                      reason = f"Could not verify relay history: {e} - fail-closed, no relay"
+                      relay_already_done = None
+                  if relay_already_done is None:
+                      should_relay = False
+                  elif relay_already_done:
+                      reason = "Relay already executed once today - no second relay (anti-loop, 1/day max)"
+                  else:
+                      should_relay = True
+                      reason = f"In relay window ({now.hour:02d}:{now.minute:02d} ET) - relaying (1st relay today)"
+          print(f"Previous run: conclusion='{conclusion}' event='{event}' id={trigger_run_id} number={trigger_run_number}")
           print(f"Decision: {reason}")
-
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
               f.write(f"should_relay={'true' if should_relay else 'false'}\n")
+              f.write(f"reason={reason}\n")
 
       - name: Trigger new bot run
         if: steps.decide.outputs.should_relay == 'true'
@@ -79,3 +126,70 @@ jobs:
             --repo "${{ github.repository }}" \
             --ref main
           echo "✅ Nouveau run déclenché via relay"
+
+      - name: Save relay attempt history (JSON)
+        if: always()
+        shell: python
+        env:
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          EVENT: ${{ github.event.workflow_run.event }}
+          SHOULD_RELAY: ${{ steps.decide.outputs.should_relay }}
+          REASON: ${{ steps.decide.outputs.reason }}
+          TRIGGER_RUN_ID: ${{ github.event.workflow_run.id }}
+          TRIGGER_RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
+        run: |
+          import os
+          import json
+          from datetime import datetime
+          import pytz
+          tz = pytz.timezone('America/Toronto')
+          now = datetime.now(tz)
+          history_file = "relay_history.json"
+          history = []
+          if os.path.exists(history_file):
+              try:
+                  with open(history_file, 'r') as f:
+                      history = json.load(f)
+                  if not isinstance(history, list):
+                      history = []
+              except Exception:
+                  history = []
+          entry = {
+              "date": now.strftime('%Y-%m-%d'),
+              "timestamp_et": now.strftime('%Y-%m-%d %H:%M:%S ET'),
+              "trigger_run_id": os.environ.get('TRIGGER_RUN_ID', ''),
+              "trigger_run_number": os.environ.get('TRIGGER_RUN_NUMBER', ''),
+              "trigger_conclusion": os.environ.get('CONCLUSION', ''),
+              "trigger_event": os.environ.get('EVENT', ''),
+              "should_relay": os.environ.get('SHOULD_RELAY', 'false') == 'true',
+              "reason": os.environ.get('REASON', ''),
+              "relay_run_id": os.environ.get('GITHUB_RUN_ID', '')
+          }
+          history.append(entry)
+          history = history[-200:]
+          with open(history_file, 'w') as f:
+              json.dump(history, f, indent=2, ensure_ascii=False)
+          print(f"History saved: {len(history)} entries in {history_file}")
+          print(json.dumps(entry, indent=2, ensure_ascii=False))
+
+      - name: Commit relay history
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add relay_history.json || true
+          if git diff --cached --quiet; then
+            echo "No history change to commit"
+          else
+            git commit -m "Relay history: ${{ github.event.workflow_run.conclusion }} - relay=${{ steps.decide.outputs.should_relay }}" || true
+            git pull --rebase origin main || true
+            git push origin main || echo "Push failed - history kept in artifact only"
+          fi
+
+      - name: Upload relay history artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relay-history-${{ github.run_number }}
+          path: relay_history.json
+          retention-days: 90
