@@ -1,6 +1,5 @@
 # Live Log - Forex Sniper
 
-Session of 2026-12-03 - Updated 08:23:08 ET - Bot: running
+Session of 2026-12-03 - Updated 08:50:47 ET - Bot: running
 
-- `06:30:48` Bot V4 started
-- `08:23:08` News pause Weekly Unemployment Claims blocked EUR_USD, GBP_USD
+- `08:50:47` Bot V4 started
