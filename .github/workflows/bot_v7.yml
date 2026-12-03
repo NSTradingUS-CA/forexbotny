@@ -2,11 +2,7 @@ name: 🤖 Forex Sniper V7
 
 on:
   schedule:
-    # Morning session — aligned with EDT (11:00 UTC = 07:00 EDT / 06:00 EST)
-    # During EST the bot starts 1h early, waits until 07:00 ET internally. Safe.
     - cron: '0 11 * * 1-5'
-    # Afternoon relay — aligned with EDT (16:31 UTC = 12:31 EDT / 11:31 EST)
-    # During EST the bot starts 1h early, idles until 12:05 shutdown if no trade.
     - cron: '31 16 * * 1-5'
   workflow_dispatch:
 
@@ -31,14 +27,21 @@ jobs:
         with:
           python-version: '3.11'
           cache: 'pip'
+          cache-dependency-path: requirements.txt
 
-      - name: Upgrade v20 SDK (fix timeout kwarg)
+      - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install --upgrade v20 pandas pytz python-dotenv requests
+          pip install -r requirements.txt
 
-      - name: Verify v20 version
-        run: pip show v20 | head -3
+      - name: Verify imports (fail-fast)
+        run: |
+          python -c "import yaml; print('✅ pyyaml', yaml.__version__)"
+          python -c "import v20; print('✅ v20', getattr(v20, '__version__', 'unknown'))"
+          python -c "import pandas; print('✅ pandas', pandas.__version__)"
+          python -c "import pytz; print('✅ pytz', pytz.__version__)"
+          python -c "import dotenv; print('✅ python-dotenv OK')"
+          python -c "import requests; print('✅ requests', requests.__version__)"
 
       - name: Run Forex Sniper V7
         env:
