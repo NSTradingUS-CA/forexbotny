@@ -1,0 +1,13 @@
+[
+  {
+    "date": "2026-12-03",
+    "timestamp_et": "2026-12-03 08:24:02 ET",
+    "trigger_run_id": "47096559566",
+    "trigger_run_number": "202",
+    "trigger_conclusion": "cancelled",
+    "trigger_event": "workflow_dispatch",
+    "should_relay": false,
+    "reason": "Outside relay window (now 08:24 ET)",
+    "relay_run_id": "47115263511"
+  }
+]
