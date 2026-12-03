@@ -3,6 +3,9 @@
 # + Fix OANDA_URL vide (crash 'No host supplied')
 # + Fix early-exit OANDA unreachable au démarrage
 # + Fix shutdown 12:05 robuste
+# + Fix dashboard raisons vides (buy_reason/sell_reason)
+# + Fix logs muets pendant le scan
+# + FIX : Détails techniques dans le diagnostic des rejets
 
 import v20
 import pandas as pd
@@ -13,8 +16,6 @@ from dotenv import load_dotenv
 load_dotenv()
 API_KEY = os.getenv('OANDA_API_KEY')
 ACCOUNT_ID = os.getenv('OANDA_ACCOUNT_ID')
-# FIX : os.getenv retourne "" si la variable existe mais est vide (cas GitHub Actions
-# avec un secret manquant). On force le fallback dans ce cas.
 OANDA_URL = (os.getenv('OANDA_URL') or '').strip() or 'api-fxpractice.oanda.com'
 TELEGRAM_BOT_TOKEN = os.getenv('TELEGRAM_BOT_TOKEN')
 TELEGRAM_CHAT_ID = os.getenv('TELEGRAM_CHAT_ID')
@@ -218,9 +219,6 @@ _live_log_buffer = []
 _last_live_push = None
 LIVE_LOG_PUSH_INTERVAL = 60
 
-# ============================================================
-# FIX v20 timeout kwarg (compatible ancien SDK)
-# ============================================================
 try:
     ctx = v20.Context(OANDA_URL, token=API_KEY, timeout=8.0)
     print('✅ v20 Context: timeout=8.0 applied (SDK up-to-date)')
@@ -266,9 +264,6 @@ _regime_adverse_streak = 0
 _news_kept_logged = set()
 _last_news_block_event_key = None
 
-# ============================================================
-# PATCH 1 — Circuit breaker OANDA
-# ============================================================
 _oanda_consecutive_failures = 0
 _oanda_api_down_until = None
 OANDA_CIRCUIT_BREAKER_THRESHOLD = 3
@@ -311,7 +306,6 @@ def _oanda_mark_success():
 def _oanda_headers():
     return {'Authorization': f'Bearer {API_KEY}', 'Content-Type': 'application/json'}
 
-# PATCH 2 : _oanda_http_retry — timeout 8s, backoff 3/6s, circuit breaker
 def _oanda_http_retry(method, url, json_body=None, max_attempts=3):
     if _oanda_is_down():
         raise Exception('OANDA circuit breaker OPEN — skipping raw HTTP call')
@@ -1132,7 +1126,6 @@ def log_trade(data):
         writer.writerow(data)
     live_log(f"trades_log.csv : {data.get('pair')} {data.get('setup')} {data.get('direction')} @ {data.get('entry')}")
 
-# PATCH 3 : retry_api_call — backoff 3/6s + circuit breaker
 def retry_api_call(func, *args, **kwargs):
     if _oanda_is_down():
         raise Exception('OANDA circuit breaker OPEN — skipping call')
@@ -1354,7 +1347,6 @@ def _orb_range_for_today():
         print(f'ORB helper error: {e}')
     return orb_range
 
-# PATCH 4 : Cache ORB — 2 appels M15 économisés par cycle
 _orb_cache = {}
 
 def get_orb_for_pair(pair):
@@ -1393,6 +1385,184 @@ def get_orb_for_pair(pair):
         print(f'ORB fetch {pair} failed: {e}')
         return (None, None)
 
+def _build_rejection_diagnostic(df, instrument, c, prev, prev2, sup, res, sup_touches, res_touches, orb_high, orb_low, h1_up, h1_down):
+    atr = float(c['atr']) if pd.notna(c['atr']) else 0.0
+    entry = float(c['c'])
+    items = []
+    adx_v = float(c['adx']) if pd.notna(c['adx']) else 0.0
+    rsi_v = float(c['rsi']) if pd.notna(c['rsi']) else 50.0
+    macd_v = f"{float(c['macd_line']):.5f}/{float(c['macd_signal']):.5f}" if pd.notna(c['macd_line']) and pd.notna(c['macd_signal']) else "N/A"
+    trend = "UP" if h1_up else ("DOWN" if h1_down else "RANGE")
+    body_r = float(c['body_ratio']) if pd.notna(c['body_ratio']) else 0.0
+    rng = float(c['range']) if pd.notna(c['range']) else 0.0
+    header = f"ADX={adx_v:.1f}(≥{PAIR_CONFIG[instrument]['ADX_THRESHOLD']}) MACD={macd_v} RSI={rsi_v:.1f} Trend={trend} body={body_r:.2f} rng/atr={(rng/atr if atr>0 else 0):.2f}"
+    
+    # ORB
+    if orb_high is None or orb_low is None:
+        items.append("ORB=no_range")
+    else:
+        orb_pips = (orb_high - orb_low) / 0.0001
+        if not (ORB_MIN_PIPS <= orb_pips <= ORB_MAX_PIPS):
+            items.append(f"ORB=range_{orb_pips:.1f}p∉[{ORB_MIN_PIPS}-{ORB_MAX_PIPS}]")
+        elif h1_up and entry <= orb_high:
+            items.append(f"ORB=no_break(E={entry:.5f}≤H={orb_high:.5f})")
+        elif h1_down and entry >= orb_low:
+            items.append(f"ORB=no_break(E={entry:.5f}≥L={orb_low:.5f})")
+        elif body_r < 0.40:
+            items.append(f"ORB=body_{body_r:.2f}<0.40")
+        elif rng < 0.6 * atr:
+            items.append(f"ORB=rng_{rng/atr:.2f}xATR<0.6")
+
+    # Support / Resistance
+    if sup is not None and res is not None:
+        if h1_up:
+            if sup_touches < SR_MIN_TOUCHES:
+                items.append(f"Support=touches_{sup_touches}<{SR_MIN_TOUCHES}")
+            elif not (float(c['l']) <= sup * 1.001 and float(c['c']) > sup):
+                items.append(f"Support=no_touch(L={float(c['l']):.5f} C={float(c['c']):.5f} S={sup:.5f})")
+            elif body_r < 0.35:
+                items.append(f"Support=body_{body_r:.2f}<0.35")
+        if h1_down:
+            if res_touches < SR_MIN_TOUCHES:
+                items.append(f"Resistance=touches_{res_touches}<{SR_MIN_TOUCHES}")
+            elif not (float(c['h']) >= res * 0.999 and float(c['c']) < res):
+                items.append(f"Resistance=no_touch(H={float(c['h']):.5f} C={float(c['c']):.5f} R={res:.5f})")
+            elif body_r < 0.35:
+                items.append(f"Resistance=body_{body_r:.2f}<0.35")
+
+    # Pin Bar
+    wick_buy_num = float(c['o']) - float(c['l'])
+    wick_buy_den = float(c['h']) - float(c['c'])
+    wick_sell_num = float(c['h']) - float(c['o'])
+    wick_sell_den = float(c['c']) - float(c['l'])
+    wick_r_b = (wick_buy_num / wick_buy_den) if wick_buy_den > 0 else 0
+    wick_r_s = (wick_sell_num / wick_sell_den) if wick_sell_den > 0 else 0
+    close_pos = (float(c['c']) - float(c['l'])) / rng if rng > 0 else 0.5
+    if h1_up:
+        if wick_r_b < PINBAR_MIN_WICK_RATIO:
+            items.append(f"PinBarB=wick_{wick_r_b:.1f}<{PINBAR_MIN_WICK_RATIO}")
+        elif body_r > PINBAR_MAX_BODY_RATIO:
+            items.append(f"PinBarB=body_{body_r:.2f}>{PINBAR_MAX_BODY_RATIO}")
+        elif rng < PINBAR_MIN_RANGE_ATR * atr:
+            items.append(f"PinBarB=range_{rng/atr:.2f}xATR<{PINBAR_MIN_RANGE_ATR}")
+        elif close_pos < 0.66:
+            items.append(f"PinBarB=close_{close_pos:.2f}<0.66")
+        elif sup is not None and not (abs(float(c['l']) - sup) <= max(0.0002, sup * 0.0015) or (float(c['l']) <= float(c['ema50']) <= float(c['h']))):
+            items.append(f"PinBarB=no_SR_or_EMA")
+    if h1_down:
+        if wick_r_s < PINBAR_MIN_WICK_RATIO:
+            items.append(f"PinBarS=wick_{wick_r_s:.1f}<{PINBAR_MIN_WICK_RATIO}")
+        elif body_r > PINBAR_MAX_BODY_RATIO:
+            items.append(f"PinBarS=body_{body_r:.2f}>{PINBAR_MAX_BODY_RATIO}")
+        elif rng < PINBAR_MIN_RANGE_ATR * atr:
+            items.append(f"PinBarS=range_{rng/atr:.2f}xATR<{PINBAR_MIN_RANGE_ATR}")
+        elif close_pos > 0.33:
+            items.append(f"PinBarS=close_{close_pos:.2f}>0.33")
+        elif res is not None and not (abs(float(c['h']) - res) <= max(0.0002, res * 0.0015) or (float(c['l']) <= float(c['ema50']) <= float(c['h']))):
+            items.append(f"PinBarS=no_SR_or_EMA")
+
+    # Engulfing
+    if h1_up:
+        prev_min_l = min(float(prev['l']), float(prev2['l']))
+        prev_max_h = max(float(prev['h']), float(prev2['h']))
+        if not (float(c['o']) < prev_min_l and float(c['c']) > prev_max_h and float(c['c']) > float(c['o'])):
+            items.append(f"EngulfB=no_pattern")
+        elif body_r < ENGULFING_MIN_BODY_RATIO:
+            items.append(f"EngulfB=body_{body_r:.2f}<{ENGULFING_MIN_BODY_RATIO}")
+    if h1_down:
+        prev_min_l = min(float(prev['l']), float(prev2['l']))
+        prev_max_h = max(float(prev['h']), float(prev2['h']))
+        if not (float(c['o']) > prev_max_h and float(c['c']) < prev_min_l and float(c['c']) < float(c['o'])):
+            items.append(f"EngulfS=no_pattern")
+        elif body_r < ENGULFING_MIN_BODY_RATIO:
+            items.append(f"EngulfS=body_{body_r:.2f}<{ENGULFING_MIN_BODY_RATIO}")
+
+    # Inside Bar
+    inside_found = False
+    for _k in [1, 2, 3]:
+        _inside = df.iloc[-1 - _k] if len(df) >= _k + 2 else None
+        _mother = df.iloc[-2 - _k] if len(df) >= _k + 3 else None
+        if _inside is None or _mother is None:
+            continue
+        _mother_range = float(_mother['h']) - float(_mother['l'])
+        _inside_body = abs(float(_inside['c']) - float(_inside['o']))
+        _inside_range = float(_inside['h']) - float(_inside['l'])
+        if _mother_range >= INSIDE_MOTHER_MIN_RANGE_ATR * atr and _inside_body <= INSIDE_MAX_BODY_RATIO * _mother_range and _inside_range <= INSIDE_MAX_RANGE_RATIO * _mother_range and float(_inside['h']) < float(_mother['h']) and float(_inside['l']) > float(_mother['l']):
+            inside_found = True
+            break
+    if not inside_found:
+        items.append("Inside=no_pattern")
+
+    # Breakout
+    box = df['h'].tail(BREAKOUT_LOOKBACK + 1).iloc[:-1].max() if len(df) >= BREAKOUT_LOOKBACK + 1 else None
+    box_low = df['l'].tail(BREAKOUT_LOOKBACK + 1).iloc[:-1].min() if len(df) >= BREAKOUT_LOOKBACK + 1 else None
+    if box is not None and box_low is not None:
+        buf = BREAKOUT_BUFFER_ATR * atr
+        if h1_up:
+            if not (float(c['c']) > float(box) + buf or (float(prev['c']) > float(box) + buf and float(c['l']) <= float(box) + buf and float(c['c']) > float(box))):
+                items.append(f"BreakoutB=no_break(H={box:.5f}+{buf:.5f})")
+        if h1_down:
+            if not (float(c['c']) < float(box_low) - buf or (float(prev['c']) < float(box_low) - buf and float(c['h']) >= float(box_low) - buf and float(c['c']) < float(box_low))):
+                items.append(f"BreakoutS=no_break(L={box_low:.5f}-{buf:.5f})")
+
+    # Trend Breakout
+    if len(df) >= TREND_BREAKOUT_LOOKBACK + 1:
+        tb_high = df['h'].tail(TREND_BREAKOUT_LOOKBACK + 1).iloc[:-1].max()
+        tb_low = df['l'].tail(TREND_BREAKOUT_LOOKBACK + 1).iloc[:-1].min()
+        if h1_up:
+            if float(c['c']) <= float(tb_high) + 0.10 * atr:
+                items.append(f"TrendBk=no_break(H={tb_high:.5f})")
+            elif adx_v < TREND_BREAKOUT_ADX_MIN:
+                items.append(f"TrendBk=adx_{adx_v:.1f}<{TREND_BREAKOUT_ADX_MIN}")
+        if h1_down:
+            if float(c['c']) >= float(tb_low) - 0.10 * atr:
+                items.append(f"TrendBk=no_break(L={tb_low:.5f})")
+            elif adx_v < TREND_BREAKOUT_ADX_MIN:
+                items.append(f"TrendBk=adx_{adx_v:.1f}<{TREND_BREAKOUT_ADX_MIN}")
+
+    # Counter Trend
+    if len(df) >= COUNTER_TREND_LOOKBACK + 1:
+        sr_ext_buy = (rsi_v < 30) or (sup is not None and abs(float(c['l']) - sup) <= max(0.0002, sup * 0.0015))
+        sr_ext_sell = (rsi_v > 70) or (res is not None and abs(float(c['h']) - res) <= max(0.0002, res * 0.0015))
+        if h1_down and not sr_ext_buy:
+            items.append(f"CntTrend=no_extreme(RSI={rsi_v:.1f})")
+        if h1_up and not sr_ext_sell:
+            items.append(f"CntTrend=no_extreme(RSI={rsi_v:.1f})")
+
+    # Pullback
+    dist_ema_atr = abs(entry - float(c['ema50'])) / atr if atr > 0 else 999
+    if dist_ema_atr > PULLBACK_MAX_DIST_EMA_ATR:
+        items.append(f"Pullback=ema_{dist_ema_atr:.2f}xATR>{PULLBACK_MAX_DIST_EMA_ATR}")
+    else:
+        if h1_up and not (wick_r_b >= PINBAR_MIN_WICK_RATIO and float(c['c']) > float(c['o'])):
+            items.append(f"PullbackB=no_pinbar")
+        if h1_down and not (wick_r_s >= PINBAR_MIN_WICK_RATIO and float(c['c']) < float(c['o'])):
+            items.append(f"PullbackS=no_pinbar")
+
+    # Momentum
+    if len(df) >= 4:
+        mom_high = df['h'].tail(4).iloc[:-1].max()
+        mom_low = df['l'].tail(4).iloc[:-1].min()
+        if h1_up:
+            if float(c['c']) <= float(mom_high):
+                items.append(f"MomentumB=no_break(H={mom_high:.5f})")
+            elif rsi_v < 45 or rsi_v > 65:
+                items.append(f"MomentumB=rsi_{rsi_v:.1f}∉[45-65]")
+            elif close_pos < 0.70:
+                items.append(f"MomentumB=close_{close_pos:.2f}<0.70")
+        if h1_down:
+            if float(c['c']) >= float(mom_low):
+                items.append(f"MomentumS=no_break(L={mom_low:.5f})")
+            elif rsi_v < 35 or rsi_v > 55:
+                items.append(f"MomentumS=rsi_{rsi_v:.1f}∉[35-55]")
+            elif close_pos > 0.30:
+                items.append(f"MomentumS=close_{close_pos:.2f}>0.30")
+    
+    full_diag = header + " | " + " | ".join(items[:8])
+    if len(items) > 8:
+        full_diag += f" | ...+{len(items)-8}"
+    return full_diag
+
 def check_signal(df, instrument):
     global orb_range
     if df is None or len(df) < 60:
@@ -1407,7 +1577,7 @@ def check_signal(df, instrument):
     h1_up = (float(c['ema50']) > float(c['ema200']) and entry > float(c['ema50']))
     h1_down = (float(c['ema50']) < float(c['ema200']) and entry < float(c['ema50']))
     if not h1_up and not h1_down:
-        return (False, None, None, None, None, None, None, None, 0, 'No H1 trend - range')
+        return (False, None, None, None, None, None, None, None, 0, f"No H1 trend: EMA50={float(c['ema50']):.5f} EMA200={float(c['ema200']):.5f} Price={entry:.5f}")
     sentiment = news_sentiment_filter.get(instrument, get_finnhub_sentiment(instrument))
     if instrument not in news_sentiment_filter:
         news_sentiment_filter[instrument] = sentiment
@@ -1535,7 +1705,8 @@ def check_signal(df, instrument):
         if h1_down and float(c['c']) < float(mom_low) and adx_m >= MOMENTUM_ADX_MIN and body_ratio_c >= MOMENTUM_MIN_BODY_RATIO and close_pos <= 0.30 and 35 <= rsi_m <= 55:
             add('Momentum', 'sell', 'Momentum V4 - close below 3 lows')
     if not signals:
-        return (False, None, None, None, None, None, None, None, 0, 'No setup pattern matched')
+        diag = _build_rejection_diagnostic(df, instrument, c, prev, prev2, sup, res, sup_touches, res_touches, orb_high, orb_low, h1_up, h1_down)
+        return (False, None, None, None, None, None, None, None, 0, diag)
     filtered = []
     for s in signals:
         adx_val = float(c['adx']) if pd.notna(c['adx']) else 0.0
@@ -1546,7 +1717,21 @@ def check_signal(df, instrument):
         if adx_ok and macd_ok and rsi_ok:
             filtered.append(s)
     if not filtered:
-        return (False, None, None, None, None, None, None, None, 0, 'Filtered - ADX/MACD/RSI')
+        rej_details = []
+        for s in signals:
+            adx_val = float(c['adx']) if pd.notna(c['adx']) else 0.0
+            adx_ok = adx_val >= PAIR_CONFIG[instrument]['ADX_THRESHOLD']
+            macd_ok = macd_ok_buy if s['direction'] == 'buy' else macd_ok_sell
+            rsi_val = float(c['rsi']) if pd.notna(c['rsi']) else 50.0
+            rsi_ok = True if s['setup_type'] == 'Counter Trend Breakout' else (30 < rsi_val < 70)
+            fails = []
+            if not adx_ok: fails.append(f"ADX_{adx_val:.1f}<{PAIR_CONFIG[instrument]['ADX_THRESHOLD']}")
+            if not macd_ok: fails.append(f"MACD_flip")
+            if not rsi_ok: fails.append(f"RSI_{rsi_val:.1f}∉[30-70]")
+            if fails:
+                rej_details.append(f"{s['setup_type']}[{','.join(fails)}]")
+        diag_str = " | ".join(rej_details)
+        return (False, None, None, None, None, None, None, None, 0, f"Filtered: {diag_str}")
     scored = []
     for s in filtered:
         sc = compute_quality_score(df, s['setup_type'])
@@ -1560,7 +1745,8 @@ def check_signal(df, instrument):
             break
     if best is None:
         max_score = max(x['score'] for x in scored)
-        return (False, None, None, None, None, None, None, None, max_score, 'Below per-setup score threshold')
+        score_details = " | ".join([f"{s['setup_type']}={s['score']:.1f}<{SETUP_SCORE_THRESHOLDS.get(s['setup_type'], 60)}" for s in scored])
+        return (False, None, None, None, None, None, None, None, max_score, f"Low scores: {score_details}")
     pin_valid = any(x['setup_type'] == 'Pin Bar' for x in filtered)
     if best['setup_type'] == 'Pullback' and pin_valid:
         for cand in scored_sorted:
@@ -1568,10 +1754,10 @@ def check_signal(df, instrument):
                 best = cand
                 break
     if best['setup_type'] == 'Counter Trend Breakout' and count_counter_trend_today() >= MAX_COUNTER_TREND_PER_DAY:
-        return (False, None, None, None, None, None, None, None, best['score'], 'Counter Trend max 1 per day reached')
+        return (False, None, None, None, None, None, None, None, best['score'], f"CntTrend max {MAX_COUNTER_TREND_PER_DAY}/day (count={count_counter_trend_today()})")
     levels = setup_stop_and_target(df, best['direction'], entry, PAIR_CONFIG[instrument], best['setup_type'])
     if levels is None:
-        return (False, None, None, None, None, None, None, None, best['score'], 'SL out of per-setup range')
+        return (False, None, None, None, None, None, None, None, best['score'], f"{best['setup_type']} SL out of range (max {SETUP_MAX_SL_PIPS.get(best['setup_type'], MAX_SL_PIPS_DEFAULT)}p)")
     (sl, tp, sl_pips, rr) = levels
     risk_map = {'Pullback': RISK_PULLBACK, 'Breakout': RISK_BREAKOUT, 'Pin Bar': RISK_PINBAR, 'Inside Bar': RISK_INSIDE_BAR, 'Support': RISK_SUPPORT_RESISTANCE, 'Resistance': RISK_SUPPORT_RESISTANCE, 'Momentum': RISK_MOMENTUM_CONTINU, 'Engulfing': RISK_ENGULFING, 'ORB': RISK_ORB, 'Trend Breakout': RISK_TREND_BREAKOUT, 'Counter Trend Breakout': RISK_COUNTER_TREND_BREAKOUT}
     base_risk = risk_map.get(best['setup_type'], 0.5)
@@ -1652,7 +1838,7 @@ def place_trade(pair, price, sl, tp, direction, setup_type, risk_pct, reason, df
         current_spread_ok = is_spread_ok(pair, spread)
         if not current_spread_ok:
             print(f'High spread {spread:.5f} - skip trade')
-            rejected_signals.append({'pair': pair, 'setup': setup_type, 'direction': direction, 'reason': f'High spread {spread:.5f}', 'price': price, 'time': now.strftime('%Y-%m-%d %H:%M:%S')})
+            rejected_signals.append({'pair': pair, 'setup': setup_type, 'direction': direction, 'reason': f'High spread {spread:.5f}', 'buy_reason': f'High spread {spread:.5f}', 'sell_reason': f'High spread {spread:.5f}', 'price': price, 'time': now.strftime('%Y-%m-%d %H:%M:%S')})
             save_rejected_to_file()
             return False
         entry = ask if direction == 'buy' else bid
@@ -1911,7 +2097,6 @@ def manage_active_trade():
         print(f'Regime check failed: {e}')
     save_status_json()
 
-# PATCH 5a : health check OANDA
 def _health_check_oanda():
     try:
         url = f'https://{OANDA_URL}/v3/accounts/{ACCOUNT_ID}/summary'
@@ -1943,7 +2128,6 @@ def main():
     send_telegram_message(startup_msg)
     live_log('Bot V4 started', force=True)
 
-    # PATCH 5b + FIX : early-exit si OANDA unreachable au démarrage (3 tentatives × 60s)
     if not _health_check_oanda():
         send_telegram_message('🚨 <b>OANDA unreachable at startup</b>\nRetrying 3× with 60s delay before exit.')
         live_log('❌ OANDA unreachable at startup — retry loop (3 attempts)', force=True)
@@ -1979,7 +2163,6 @@ def main():
             now = datetime.now(tz)
             today_str = now.strftime('%Y-%m-%d')
 
-            # PATCH 5c : circuit breaker guard
             if _oanda_is_down():
                 print('⏸ OANDA circuit breaker OPEN — skipping full scan cycle')
                 time.sleep(30)
@@ -2000,7 +2183,6 @@ def main():
                 except Exception:
                     pass
 
-            # FIX BUG : forced close AVANT manage block
             if active_trade is not None and now.hour == FORCED_CLOSE_START_HOUR and FORCED_CLOSE_START_MINUTE <= now.minute <= FORCED_CLOSE_END_MINUTE:
                 pnl_forced_before_close = get_oanda_unrealized_pl_cad(active_trade['trade_id'])
                 pair_forced = active_trade['pair']
@@ -2035,7 +2217,6 @@ def main():
                 shutdown_reason = "17:05 hard limit reached"
                 if active_trade is not None:
                     send_telegram_message(f"🚨 <b>Trade still open after market close</b>\nPair: {active_trade['pair']}\nVerify on OANDA.")
-            # FIX : shutdown 12:05 robuste — couvre tout moment APRÈS 12:05, sans dépendre de late_shutdown_required
             elif ((now.hour > SHUTDOWN_1205_HOUR or
                    (now.hour == SHUTDOWN_1205_HOUR and now.minute >= SHUTDOWN_1205_MINUTE))
                   and active_trade is None):
@@ -2121,30 +2302,42 @@ def main():
             candidates = []
             for pair in PAIRS:
                 if pair in _current_blocked_pairs:
+                    print(f'[{now.strftime("%H:%M:%S")}] {pair} blocked by news - skip')
                     continue
                 if is_news_no_trade_window(pair, now):
-                    print(f'{pair} in news no-trade window - skip')
+                    print(f'[{now.strftime("%H:%M:%S")}] {pair} in news no-trade window - skip')
                     continue
                 try:
                     df_sig = get_candles(pair, count=EXECUTION_CANDLES, granularity=EXECUTION_GRANULARITY)
                 except Exception as e:
-                    print(f'get_candles {pair} failed: {e}')
+                    print(f'[{now.strftime("%H:%M:%S")}] get_candles {pair} failed: {e}')
                     continue
                 try:
                     (sig, price, sl, tp, sl_pips, direction, setup_type, risk_pct, score, reason) = check_signal(df_sig, pair)
                 except Exception as e:
-                    print(f'check_signal {pair} exception: {e}')
+                    print(f'[{now.strftime("%H:%M:%S")}] check_signal {pair} exception: {e}')
                     traceback.print_exc()
                     continue
                 if not sig:
-                    rejected_signals.append({'time': now.strftime('%H:%M:%S'), 'pair': pair, 'reason': reason, 'score': score, 'setup_type': None})
+                    print(f'[{now.strftime("%H:%M:%S")}] {pair} Rejected: {reason}')
+                    rejected_signals.append({
+                        'time': now.strftime('%H:%M:%S'), 
+                        'pair': pair, 
+                        'reason': reason, 
+                        'buy_reason': reason,
+                        'sell_reason': reason,
+                        'score': score, 
+                        'setup_type': None
+                    })
                     save_rejected_to_file()
                     continue
+                print(f'[{now.strftime("%H:%M:%S")}] {pair} SIGNAL: {direction.upper()} {setup_type} (score: {score})')
                 candidates.append({'score': score, 'pair': pair, 'price': price, 'sl': sl, 'tp': tp,
                                    'sl_pips': sl_pips, 'direction': direction, 'setup_type': setup_type,
                                    'risk_pct': risk_pct, 'reason': reason, 'df': df_sig})
 
             if not candidates:
+                print(f'[{now.strftime("%H:%M:%S")}] No signals found. Sleeping 30s...')
                 save_status_json()
                 time.sleep(30)
                 continue
