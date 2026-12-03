@@ -214,7 +214,12 @@ _live_log_buffer = []
 _last_live_push = None
 LIVE_LOG_PUSH_INTERVAL = 60
 # PATCH Bonus : timeout 8s sur le client v20
-ctx = v20.Context(OANDA_URL, token=API_KEY, timeout=8.0)
+try:
+    ctx = v20.Context(OANDA_URL, token=API_KEY, timeout=8.0)
+    print('✅ v20 Context: timeout=8.0 applied')
+except TypeError:
+    ctx = v20.Context(OANDA_URL, token=API_KEY)
+    print('⚠ v20 Context does not accept timeout kwarg — using default (retry + circuit breaker still active)')
 trades_today = 0
 last_trade_date = None
 last_close_time = None
