@@ -76,6 +76,76 @@
       "reason": "Filtered - ADX/MACD/RSI",
       "score": 0,
       "setup_type": null
+    },
+    {
+      "time": "09:14:43",
+      "pair": "GBP_USD",
+      "reason": "Filtered - ADX/MACD/RSI",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:15:13",
+      "pair": "GBP_USD",
+      "reason": "Filtered - ADX/MACD/RSI",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:15:44",
+      "pair": "GBP_USD",
+      "reason": "Filtered - ADX/MACD/RSI",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:16:15",
+      "pair": "GBP_USD",
+      "reason": "Filtered - ADX/MACD/RSI",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:16:45",
+      "pair": "GBP_USD",
+      "reason": "Filtered - ADX/MACD/RSI",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:17:16",
+      "pair": "GBP_USD",
+      "reason": "Filtered - ADX/MACD/RSI",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:17:47",
+      "pair": "GBP_USD",
+      "reason": "Filtered - ADX/MACD/RSI",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:18:17",
+      "pair": "GBP_USD",
+      "reason": "Filtered - ADX/MACD/RSI",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:18:47",
+      "pair": "GBP_USD",
+      "reason": "Filtered - ADX/MACD/RSI",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:19:18",
+      "pair": "GBP_USD",
+      "reason": "Filtered - ADX/MACD/RSI",
+      "score": 0,
+      "setup_type": null
     }
   ],
   "last_cleanup": "2026-12-03"
