@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-03 09:34:47",
+  "time": "2026-12-03 09:40:05",
   "bot_status": "running",
   "version": "V4-recalibre",
   "setup_score_thresholds": {
@@ -49,9 +49,9 @@
   "strategy": "H1 Multi-Setup V4 - priority scan, per-setup thresholds, BE 0.75R, trailing ATR after TP1 only",
   "max_risk_per_trade_percent": 0.6,
   "daily_loss_limit_percent": 2.0,
-  "blocked_pairs": [],
-  "active_pairs": [
+  "blocked_pairs": [
     "EUR_USD",
     "GBP_USD"
-  ]
+  ],
+  "active_pairs": []
 }
