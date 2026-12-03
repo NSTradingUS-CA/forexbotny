@@ -1,5 +1,12 @@
 {
-  "trades": [],
-  "signals": [],
+  "signals": [
+    {
+      "time": "09:08:56",
+      "pair": "GBP_USD",
+      "reason": "Filtered - ADX/MACD/RSI",
+      "score": 0,
+      "setup_type": null
+    }
+  ],
   "last_cleanup": "2026-12-03"
 }
