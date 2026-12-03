@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 load_dotenv()
 API_KEY = os.getenv('OANDA_API_KEY')
 ACCOUNT_ID = os.getenv('OANDA_ACCOUNT_ID')
-OANDA_URL = os.getenv('OANDA_URL', 'api-fxpractice.oanda.com')
+OANDA_URL = (os.getenv('OANDA_URL') or '').strip() or 'api-fxpractice.oanda.com'
 TELEGRAM_BOT_TOKEN = os.getenv('TELEGRAM_BOT_TOKEN')
 TELEGRAM_CHAT_ID = os.getenv('TELEGRAM_CHAT_ID')
 FINNHUB_API_KEY = os.getenv('FINNHUB_API_KEY')
