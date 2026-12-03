@@ -1,7 +1,8 @@
 # FOREX SNIPER V7 RECALIBRE - FINAL
 # + 5 patches resilience OANDA
-# + Fix: v20.Context timeout kwarg fallback (compatible ancien SDK)
-# + Fix: forced close unreachable bug
+# + Fix OANDA_URL vide (crash 'No host supplied')
+# + Fix early-exit OANDA unreachable au démarrage
+# + Fix shutdown 12:05 robuste
 
 import v20
 import pandas as pd
@@ -12,6 +13,8 @@ from dotenv import load_dotenv
 load_dotenv()
 API_KEY = os.getenv('OANDA_API_KEY')
 ACCOUNT_ID = os.getenv('OANDA_ACCOUNT_ID')
+# FIX : os.getenv retourne "" si la variable existe mais est vide (cas GitHub Actions
+# avec un secret manquant). On force le fallback dans ce cas.
 OANDA_URL = (os.getenv('OANDA_URL') or '').strip() or 'api-fxpractice.oanda.com'
 TELEGRAM_BOT_TOKEN = os.getenv('TELEGRAM_BOT_TOKEN')
 TELEGRAM_CHAT_ID = os.getenv('TELEGRAM_CHAT_ID')
@@ -215,16 +218,15 @@ _live_log_buffer = []
 _last_live_push = None
 LIVE_LOG_PUSH_INTERVAL = 60
 
-# ═══════════════════════════════════════════════════════════
-# FIX v20 timeout kwarg (compatible ancien SDK + Option A upgrade)
-# ═══════════════════════════════════════════════════════════
+# ============================================================
+# FIX v20 timeout kwarg (compatible ancien SDK)
+# ============================================================
 try:
     ctx = v20.Context(OANDA_URL, token=API_KEY, timeout=8.0)
     print('✅ v20 Context: timeout=8.0 applied (SDK up-to-date)')
 except TypeError:
     ctx = v20.Context(OANDA_URL, token=API_KEY)
     print('⚠ v20 Context does not accept timeout kwarg — using default (retry + circuit breaker still active)')
-    print('   💡 Fix durable: ajouter `pip install --upgrade v20` dans ton workflow GitHub Actions')
 
 trades_today = 0
 last_trade_date = None
@@ -1941,10 +1943,24 @@ def main():
     send_telegram_message(startup_msg)
     live_log('Bot V4 started', force=True)
 
-    # PATCH 5b : health check au démarrage
+    # PATCH 5b + FIX : early-exit si OANDA unreachable au démarrage (3 tentatives × 60s)
     if not _health_check_oanda():
-        send_telegram_message('🚨 <b>OANDA unreachable at startup</b>\nBot will retry automatically.\nCheck https://www.oandastatus.com')
-        live_log('❌ OANDA unreachable at startup — bot will retry in loop', force=True)
+        send_telegram_message('🚨 <b>OANDA unreachable at startup</b>\nRetrying 3× with 60s delay before exit.')
+        live_log('❌ OANDA unreachable at startup — retry loop (3 attempts)', force=True)
+        _startup_ok = False
+        for _i in range(3):
+            time.sleep(60)
+            if _health_check_oanda():
+                _startup_ok = True
+                break
+            live_log(f'❌ OANDA retry {_i+1}/3 failed', force=True)
+        if not _startup_ok:
+            msg = '🛑 <b>Bot stopped — OANDA unreachable at startup (3 attempts)</b>\nCheck https://www.oandastatus.com'
+            send_telegram_message(msg)
+            live_log(msg.replace('<b>', '').replace('</b>', ''), force=True)
+            BOT_STATUS = 'stopped'
+            save_status_json(force=True)
+            return
 
     relay_now = datetime.now(tz)
     if active_trade is not None and (relay_now.hour > 12 or (relay_now.hour == 12 and relay_now.minute >= 30)):
@@ -2019,9 +2035,11 @@ def main():
                 shutdown_reason = "17:05 hard limit reached"
                 if active_trade is not None:
                     send_telegram_message(f"🚨 <b>Trade still open after market close</b>\nPair: {active_trade['pair']}\nVerify on OANDA.")
-            elif (now.hour == SHUTDOWN_1205_HOUR and now.minute >= SHUTDOWN_1205_MINUTE
-                  and active_trade is None and not late_shutdown_required):
-                shutdown_reason = "12:05 end-of-morning (no active trade)"
+            # FIX : shutdown 12:05 robuste — couvre tout moment APRÈS 12:05, sans dépendre de late_shutdown_required
+            elif ((now.hour > SHUTDOWN_1205_HOUR or
+                   (now.hour == SHUTDOWN_1205_HOUR and now.minute >= SHUTDOWN_1205_MINUTE))
+                  and active_trade is None):
+                shutdown_reason = f"end-of-session (no active trade) at {now.strftime('%H:%M')}"
             elif active_trade is None and forced_close_happened:
                 shutdown_reason = "post forced-close (16:55-16:57)"
 
