@@ -749,9 +749,10 @@ def get_startup_news_status():
 def build_startup_news_section(news_status):
     lines = []
     lines.append('📰 <b>Today Upcoming Forex news:</b>')
-    for item in news_status:
+    for index, item in enumerate(news_status):
+        if index > 0:
+            lines.append('')
         lines.append(f"• {item['title']} at {item['time_str']} ({item['date_str']})")
-        lines.append('')
         lines.append(f"<i>{item['pct']}% size ({item['impact']} impact) rule will apply if trade opened on {item['pairs_str']} before {item['cutoff_str']} today.</i>")
     return '\n'.join(lines)
 
