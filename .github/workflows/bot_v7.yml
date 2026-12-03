@@ -1,65 +1,54 @@
-name: 💹 Forex Sniper 7-12
+name: Forex Sniper V7 Bot
 
 on:
-  workflow_dispatch:
-  repository_dispatch:        # déclenché par Cron-job.org à 06:30 ET
   schedule:
-    # ⚠️ GitHub cron est TOUJOURS en UTC. On déclare 2 crons pour couvrir
-    # les 2 saisons et on laisse le filtre Python dans bot_v7.py rejeter
-    # celui qui ne tombe pas dans la fenêtre 12:25-13:30 ET.
-    #   - Été (EDT, UTC-4) : '30 16' = 12:30 ET ✅
-    #   - Hiver (EST, UTC-5) : '30 17' = 12:30 ET ✅
-    # → Aucun ajustement manuel 2x/an.
-    - cron: '30 16 * * 1-5'
-    - cron: '30 17 * * 1-5'
+    # Morning session — aligned with EDT (11:00 UTC = 07:00 EDT / 06:00 EST)
+    # During EST the bot starts 1h early, waits until 07:00 ET internally. Safe.
+    - cron: '0 11 * * 1-5'
+    # Afternoon relay — aligned with EDT (16:31 UTC = 12:31 EDT / 11:31 EST)
+    # During EST the bot starts 1h early, idles until 12:05 shutdown if no trade.
+    - cron: '31 16 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 concurrency:
-  group: forex-sniper
+  group: forex-sniper-v7
   cancel-in-progress: false
 
 jobs:
   run-bot:
     runs-on: ubuntu-latest
     timeout-minutes: 360
-    permissions:
-      contents: write
-
-    env:
-      OANDA_API_KEY: ${{ secrets.OANDA_API_KEY }}
-      OANDA_ACCOUNT_ID: ${{ secrets.OANDA_ACCOUNT_ID }}
-      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-      FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
-      GH_PAT: ${{ secrets.GH_PAT }}
-      ALPHA_VANTAGE_API_KEY: ${{ secrets.ALPHA_VANTAGE_API_KEY }}
-      PYTHONUNBUFFERED: "1"
-      # Permet au script de distinguer un déclenchement cron d'un dispatch.
-      # Vide pour repository_dispatch / workflow_dispatch, contient l'expression
-      # cron (ex. '30 16 * * 1-5') pour les déclenchements schedule.
-      GITHUB_EVENT_SCHEDULE: ${{ github.event.schedule }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.GH_PAT }}
 
-      - name: Set up Python
+      - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+          cache: 'pip'
 
-      - name: Install dependencies
+      - name: Upgrade v20 SDK (fix timeout kwarg)
         run: |
-          pip install --upgrade pip
-          pip install --timeout 60 --retries 5 \
-            "v20==3.0.25.0" \
-            "pandas==2.2.3" \
-            "numpy==1.26.4" \
-            "python-dotenv==1.0.1" \
-            "requests==2.32.3" \
-            "pytz==2024.2" \
-            "pyyaml==6.0.2"
+          python -m pip install --upgrade pip
+          pip install --upgrade v20 pandas pytz python-dotenv requests
 
-      - name: Run Forex Bot
+      - name: Verify v20 version
+        run: pip show v20 | head -3
+
+      - name: Run Forex Sniper V7
+        env:
+          OANDA_API_KEY: ${{ secrets.OANDA_API_KEY }}
+          OANDA_ACCOUNT_ID: ${{ secrets.OANDA_ACCOUNT_ID }}
+          OANDA_URL: ${{ secrets.OANDA_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
+          ALPHA_VANTAGE_API_KEY: ${{ secrets.ALPHA_VANTAGE_API_KEY }}
+          GH_PAT: ${{ secrets.GH_PAT }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: python bot_v7.py
