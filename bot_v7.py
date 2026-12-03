@@ -1,6 +1,7 @@
 # FOREX SNIPER V7 RECALIBRE - FINAL
-# + 5 patches resilience OANDA (circuit breaker, timeout 8s, backoff 3/6s, cache ORB, health check)
-# + fix forced close unreachable
+# + 5 patches resilience OANDA
+# + Fix: v20.Context timeout kwarg fallback (compatible ancien SDK)
+# + Fix: forced close unreachable bug
 
 import v20
 import pandas as pd
@@ -213,13 +214,18 @@ LIVE_LOG_MAX_LINES = 400
 _live_log_buffer = []
 _last_live_push = None
 LIVE_LOG_PUSH_INTERVAL = 60
-# PATCH Bonus : timeout 8s sur le client v20
+
+# ═══════════════════════════════════════════════════════════
+# FIX v20 timeout kwarg (compatible ancien SDK + Option A upgrade)
+# ═══════════════════════════════════════════════════════════
 try:
     ctx = v20.Context(OANDA_URL, token=API_KEY, timeout=8.0)
-    print('✅ v20 Context: timeout=8.0 applied')
+    print('✅ v20 Context: timeout=8.0 applied (SDK up-to-date)')
 except TypeError:
     ctx = v20.Context(OANDA_URL, token=API_KEY)
     print('⚠ v20 Context does not accept timeout kwarg — using default (retry + circuit breaker still active)')
+    print('   💡 Fix durable: ajouter `pip install --upgrade v20` dans ton workflow GitHub Actions')
+
 trades_today = 0
 last_trade_date = None
 last_close_time = None
@@ -259,7 +265,7 @@ _news_kept_logged = set()
 _last_news_block_event_key = None
 
 # ============================================================
-# PATCH 1 — Circuit breaker OANDA (Solutions 1 + 4)
+# PATCH 1 — Circuit breaker OANDA
 # ============================================================
 _oanda_consecutive_failures = 0
 _oanda_api_down_until = None
@@ -300,11 +306,10 @@ def _oanda_mark_success():
     _oanda_consecutive_failures = 0
     _oanda_api_down_until = None
 
-
 def _oanda_headers():
     return {'Authorization': f'Bearer {API_KEY}', 'Content-Type': 'application/json'}
 
-# PATCH 2 : _oanda_http_retry réécrit — timeout 8s, backoff 3/6s, circuit breaker
+# PATCH 2 : _oanda_http_retry — timeout 8s, backoff 3/6s, circuit breaker
 def _oanda_http_retry(method, url, json_body=None, max_attempts=3):
     if _oanda_is_down():
         raise Exception('OANDA circuit breaker OPEN — skipping raw HTTP call')
@@ -1125,7 +1130,7 @@ def log_trade(data):
         writer.writerow(data)
     live_log(f"trades_log.csv : {data.get('pair')} {data.get('setup')} {data.get('direction')} @ {data.get('entry')}")
 
-# PATCH 3 : retry_api_call réécrit — backoff 3/6s + circuit breaker
+# PATCH 3 : retry_api_call — backoff 3/6s + circuit breaker
 def retry_api_call(func, *args, **kwargs):
     if _oanda_is_down():
         raise Exception('OANDA circuit breaker OPEN — skipping call')
@@ -1347,7 +1352,7 @@ def _orb_range_for_today():
         print(f'ORB helper error: {e}')
     return orb_range
 
-# PATCH 4 : Cache ORB — économise 2 appels API par cycle
+# PATCH 4 : Cache ORB — 2 appels M15 économisés par cycle
 _orb_cache = {}
 
 def get_orb_for_pair(pair):
@@ -1904,7 +1909,7 @@ def manage_active_trade():
         print(f'Regime check failed: {e}')
     save_status_json()
 
-# PATCH 5a : health check OANDA au démarrage
+# PATCH 5a : health check OANDA
 def _health_check_oanda():
     try:
         url = f'https://{OANDA_URL}/v3/accounts/{ACCOUNT_ID}/summary'
@@ -1958,7 +1963,7 @@ def main():
             now = datetime.now(tz)
             today_str = now.strftime('%Y-%m-%d')
 
-            # PATCH 5c : garde circuit breaker au top de la boucle
+            # PATCH 5c : circuit breaker guard
             if _oanda_is_down():
                 print('⏸ OANDA circuit breaker OPEN — skipping full scan cycle')
                 time.sleep(30)
@@ -1979,7 +1984,7 @@ def main():
                 except Exception:
                     pass
 
-            # FIX BUG : forced close check DOIT être AVANT le manage block (sinon inatteignable)
+            # FIX BUG : forced close AVANT manage block
             if active_trade is not None and now.hour == FORCED_CLOSE_START_HOUR and FORCED_CLOSE_START_MINUTE <= now.minute <= FORCED_CLOSE_END_MINUTE:
                 pnl_forced_before_close = get_oanda_unrealized_pl_cad(active_trade['trade_id'])
                 pair_forced = active_trade['pair']
@@ -1995,7 +2000,6 @@ def main():
                 time.sleep(20)
                 continue
 
-            # Critical alert 16:58
             if active_trade is not None and now.hour == 16 and now.minute == 58 and not _critical_alert_sent:
                 send_telegram_message(f"🚨 <b>CRITICAL: trade still open at 16:58</b>\nPair: {active_trade['pair']}\nForced closure failed. ~60s to close manually before 16:59 NY.")
                 live_log(f"CRITICAL alert 16:58 {active_trade['pair']}", force=True)
@@ -2003,7 +2007,6 @@ def main():
                 time.sleep(20)
                 continue
 
-            # Reminder 16:50-16:54
             if active_trade is not None and now.hour == 16 and 50 <= now.minute <= 54:
                 if _last_reminder_minute != now.minute:
                     _last_reminder_minute = now.minute
@@ -2011,7 +2014,6 @@ def main():
                     send_telegram_message(f"⏰ <b>Reminder {now.strftime('%H:%M')}</b>\nPair: {active_trade['pair']}\nP&L (OANDA): {pnl_reminder_cad:.2f} CAD\nMarket closes at 16:59 NY.\nAutomatic forced closure at 16:55-16:57.")
                     live_log(f"Reminder 16:{now.minute:02d} trade still open {active_trade['pair']}", force=True)
 
-            # Shutdown rules
             shutdown_reason = None
             if now.hour > SHUTDOWN_1705_HOUR or (now.hour == SHUTDOWN_1705_HOUR and now.minute >= SHUTDOWN_1705_MINUTE):
                 shutdown_reason = "17:05 hard limit reached"
@@ -2031,7 +2033,6 @@ def main():
                 live_log(f'Bot stopped - {shutdown_reason}', force=True)
                 break
 
-            # News blocking
             (blocked, news_event, time_until, blocked_pairs) = check_and_block_news(now)
             if blocked and news_event is not None:
                 _last_news_pause_event = {'title': news_event['title'], 'time_str': news_event['time'].strftime('%H:%M'), 'pairs': list(blocked_pairs)}
@@ -2057,7 +2058,6 @@ def main():
                     live_log(f"News pause lifted - Trading resumed for {resume_pairs_str} after {resume_title}", force=True)
                     _last_news_pause_event = None
 
-            # Manage active trade
             if active_trade is not None:
                 manage_active_trade()
                 check_closed_trade()
@@ -2066,7 +2066,6 @@ def main():
                 time.sleep(20)
                 continue
 
-            # Scan pairs for new signals
             can_trade = (TRADING_HOURS_START <= now.hour < TRADING_HOURS_END and trades_today < MAX_TRADES_PER_DAY)
 
             if not can_trade:
