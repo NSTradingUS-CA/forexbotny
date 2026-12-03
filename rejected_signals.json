@@ -405,6 +405,146 @@
       "reason": "No setup pattern matched",
       "score": 0,
       "setup_type": null
+    },
+    {
+      "time": "10:10:17",
+      "pair": "GBP_USD",
+      "reason": "No setup pattern matched",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "10:10:55",
+      "pair": "EUR_USD",
+      "reason": "No setup pattern matched",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "10:10:55",
+      "pair": "GBP_USD",
+      "reason": "No setup pattern matched",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "10:11:25",
+      "pair": "EUR_USD",
+      "reason": "No setup pattern matched",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "10:11:25",
+      "pair": "GBP_USD",
+      "reason": "No setup pattern matched",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "10:11:55",
+      "pair": "EUR_USD",
+      "reason": "No setup pattern matched",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "10:11:55",
+      "pair": "GBP_USD",
+      "reason": "No setup pattern matched",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "10:12:26",
+      "pair": "EUR_USD",
+      "reason": "No setup pattern matched",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "10:12:26",
+      "pair": "GBP_USD",
+      "reason": "No setup pattern matched",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "10:12:56",
+      "pair": "EUR_USD",
+      "reason": "No setup pattern matched",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "10:12:56",
+      "pair": "GBP_USD",
+      "reason": "No setup pattern matched",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "10:13:27",
+      "pair": "EUR_USD",
+      "reason": "No setup pattern matched",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "10:13:27",
+      "pair": "GBP_USD",
+      "reason": "No setup pattern matched",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "10:13:57",
+      "pair": "EUR_USD",
+      "reason": "No setup pattern matched",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "10:13:57",
+      "pair": "GBP_USD",
+      "reason": "No setup pattern matched",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "10:14:37",
+      "pair": "EUR_USD",
+      "reason": "No setup pattern matched",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "10:14:37",
+      "pair": "GBP_USD",
+      "reason": "No setup pattern matched",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "10:15:08",
+      "pair": "EUR_USD",
+      "reason": "No setup pattern matched",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "10:15:08",
+      "pair": "GBP_USD",
+      "reason": "No setup pattern matched",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "10:15:39",
+      "pair": "EUR_USD",
+      "reason": "No setup pattern matched",
+      "score": 0,
+      "setup_type": null
     }
   ],
   "last_cleanup": "2026-12-03"
