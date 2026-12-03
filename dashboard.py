@@ -512,7 +512,7 @@ def render_dashboard():
         return
     if data.get("_stale"):
         stale_date = data.get("_stale_date", "?")
-        stale_html = f'<div class="stale-banner">\u26a0 Last bot activity: {stale_date} - no session today, counters reset to zero.</div>'
+        stale_html = f'<div class="stale-banner">\u26a0 Last bot activity: {stale_date} - no current run, counters reset to zero.</div>'
         st.markdown(
             stale_html,
             unsafe_allow_html=True
