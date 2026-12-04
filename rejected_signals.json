@@ -1,186 +1,6 @@
 {
   "signals": [
     {
-      "time": "09:00:53",
-      "pair": "GBP_USD",
-      "reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "buy_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "sell_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "09:01:29",
-      "pair": "EUR_USD",
-      "reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "buy_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "sell_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "09:01:29",
-      "pair": "GBP_USD",
-      "reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "buy_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "sell_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "09:01:59",
-      "pair": "EUR_USD",
-      "reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "buy_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "sell_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "09:01:59",
-      "pair": "GBP_USD",
-      "reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "buy_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "sell_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "09:02:29",
-      "pair": "EUR_USD",
-      "reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "buy_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "sell_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "09:02:29",
-      "pair": "GBP_USD",
-      "reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "buy_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "sell_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "09:02:59",
-      "pair": "EUR_USD",
-      "reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "buy_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "sell_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "09:02:59",
-      "pair": "GBP_USD",
-      "reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "buy_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "sell_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "09:03:35",
-      "pair": "EUR_USD",
-      "reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "buy_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "sell_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "09:03:35",
-      "pair": "GBP_USD",
-      "reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "buy_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "sell_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "09:04:05",
-      "pair": "EUR_USD",
-      "reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "buy_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "sell_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "09:04:05",
-      "pair": "GBP_USD",
-      "reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "buy_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "sell_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "09:04:35",
-      "pair": "EUR_USD",
-      "reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "buy_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "sell_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "09:04:35",
-      "pair": "GBP_USD",
-      "reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "buy_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "sell_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "09:05:05",
-      "pair": "EUR_USD",
-      "reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "buy_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "sell_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "09:05:05",
-      "pair": "GBP_USD",
-      "reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "buy_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "sell_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "09:05:35",
-      "pair": "EUR_USD",
-      "reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "buy_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "sell_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "09:05:35",
-      "pair": "GBP_USD",
-      "reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "buy_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "sell_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "09:06:06",
-      "pair": "EUR_USD",
-      "reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "buy_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "sell_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
-      "score": 0,
-      "setup_type": null
-    },
-    {
       "time": "09:06:06",
       "pair": "GBP_USD",
       "reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
@@ -893,6 +713,186 @@
     },
     {
       "time": "09:26:25",
+      "pair": "EUR_USD",
+      "reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "buy_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "sell_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:26:25",
+      "pair": "GBP_USD",
+      "reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "buy_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "sell_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:26:56",
+      "pair": "EUR_USD",
+      "reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "buy_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "sell_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:26:56",
+      "pair": "GBP_USD",
+      "reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "buy_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "sell_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:27:26",
+      "pair": "EUR_USD",
+      "reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "buy_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "sell_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:27:26",
+      "pair": "GBP_USD",
+      "reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "buy_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "sell_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:27:56",
+      "pair": "EUR_USD",
+      "reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "buy_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "sell_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:27:56",
+      "pair": "GBP_USD",
+      "reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "buy_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "sell_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:28:26",
+      "pair": "EUR_USD",
+      "reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "buy_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "sell_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:28:26",
+      "pair": "GBP_USD",
+      "reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "buy_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "sell_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:28:56",
+      "pair": "EUR_USD",
+      "reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "buy_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "sell_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:28:56",
+      "pair": "GBP_USD",
+      "reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "buy_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "sell_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:29:26",
+      "pair": "EUR_USD",
+      "reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "buy_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "sell_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:29:26",
+      "pair": "GBP_USD",
+      "reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "buy_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "sell_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:29:57",
+      "pair": "EUR_USD",
+      "reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "buy_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "sell_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:29:57",
+      "pair": "GBP_USD",
+      "reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "buy_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "sell_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:30:27",
+      "pair": "EUR_USD",
+      "reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "buy_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "sell_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:30:27",
+      "pair": "GBP_USD",
+      "reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "buy_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "sell_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:30:57",
+      "pair": "EUR_USD",
+      "reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "buy_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "sell_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:30:57",
+      "pair": "GBP_USD",
+      "reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "buy_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "sell_reason": "No H1 trend: EMA50=1.29758 EMA200=1.30401 Price=1.29857",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:31:28",
       "pair": "EUR_USD",
       "reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
       "buy_reason": "No H1 trend: EMA50=1.08255 EMA200=1.08857 Price=1.08355",
