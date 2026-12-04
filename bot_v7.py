@@ -1575,10 +1575,19 @@ def check_signal(df, instrument):
     if atr <= 0:
         return (False, None, None, None, None, None, None, None, 0, 'ATR invalid')
     entry = float(c['c'])
-    h1_up = (float(c['ema50']) > float(c['ema200']) and entry > float(c['ema50']))
-    h1_down = (float(c['ema50']) < float(c['ema200']) and entry < float(c['ema50']))
-    if not h1_up and not h1_down:
-        return (False, None, None, None, None, None, None, None, 0, f"No H1 trend: EMA50={float(c['ema50']):.5f} EMA200={float(c['ema200']):.5f} Price={entry:.5f}")
+    # H1 direction remains a hard trade-entry filter, but must not stop
+    # the diagnostic scan: evaluate every setup independently for BUY and SELL.
+    h1_buy_ok = (float(c['ema50']) > float(c['ema200']) and entry > float(c['ema50']))
+    h1_sell_ok = (float(c['ema50']) < float(c['ema200']) and entry < float(c['ema50']))
+    h1_status = (
+        f"H1 BUY={'OK' if h1_buy_ok else 'BLOCKED'} / "
+        f"SELL={'OK' if h1_sell_ok else 'BLOCKED'} "
+        f"(EMA50={float(c['ema50']):.5f}, EMA200={float(c['ema200']):.5f}, Price={entry:.5f})"
+    )
+    # These flags enable both directional setup scans below. Actual entries
+    # are still filtered by h1_buy_ok / h1_sell_ok later.
+    h1_up = True
+    h1_down = True
     sentiment = news_sentiment_filter.get(instrument, get_finnhub_sentiment(instrument))
     if instrument not in news_sentiment_filter:
         news_sentiment_filter[instrument] = sentiment
@@ -1706,8 +1715,20 @@ def check_signal(df, instrument):
         if h1_down and float(c['c']) < float(mom_low) and adx_m >= MOMENTUM_ADX_MIN and body_ratio_c >= MOMENTUM_MIN_BODY_RATIO and close_pos <= 0.30 and 35 <= rsi_m <= 55:
             add('Momentum', 'sell', 'Momentum V4 - close below 3 lows')
     if not signals:
-        diag = _build_rejection_diagnostic(df, instrument, c, prev, prev2, sup, res, sup_touches, res_touches, orb_high, orb_low, h1_up, h1_down)
-        return (False, None, None, None, None, None, None, None, 0, diag)
+        buy_diag = _build_rejection_diagnostic(
+            df, instrument, c, prev, prev2, sup, res, sup_touches, res_touches,
+            orb_high, orb_low, True, False
+        )
+        sell_diag = _build_rejection_diagnostic(
+            df, instrument, c, prev, prev2, sup, res, sup_touches, res_touches,
+            orb_high, orb_low, False, True
+        )
+        buy_gate = "" if h1_buy_ok else f" | H1 gate: {h1_status}"
+        sell_gate = "" if h1_sell_ok else f" | H1 gate: {h1_status}"
+        return (
+            False, None, None, None, None, None, None, None, 0,
+            f"BUY: {buy_diag}{buy_gate} || SELL: {sell_diag}{sell_gate}"
+        )
     filtered = []
     for s in signals:
         adx_val = float(c['adx']) if pd.notna(c['adx']) else 0.0
@@ -1715,7 +1736,8 @@ def check_signal(df, instrument):
         macd_ok = macd_ok_buy if s['direction'] == 'buy' else macd_ok_sell
         rsi_val = float(c['rsi']) if pd.notna(c['rsi']) else 50.0
         rsi_ok = True if s['setup_type'] == 'Counter Trend Breakout' else (30 < rsi_val < 70)
-        if adx_ok and macd_ok and rsi_ok:
+        h1_ok = h1_buy_ok if s['direction'] == 'buy' else h1_sell_ok
+        if adx_ok and macd_ok and rsi_ok and h1_ok:
             filtered.append(s)
     if not filtered:
         rej_details = []
@@ -1726,12 +1748,14 @@ def check_signal(df, instrument):
             rsi_val = float(c['rsi']) if pd.notna(c['rsi']) else 50.0
             rsi_ok = True if s['setup_type'] == 'Counter Trend Breakout' else (30 < rsi_val < 70)
             fails = []
+            h1_ok = h1_buy_ok if s['direction'] == 'buy' else h1_sell_ok
             if not adx_ok: fails.append(f"ADX_{adx_val:.1f}<{PAIR_CONFIG[instrument]['ADX_THRESHOLD']}")
-            if not macd_ok: fails.append(f"MACD_flip")
+            if not macd_ok: fails.append("MACD_flip")
             if not rsi_ok: fails.append(f"RSI_{rsi_val:.1f}∉[30-70]")
+            if not h1_ok: fails.append(f"H1_blocked ({h1_status})")
             if fails:
-                rej_details.append(f"{s['setup_type']}[{','.join(fails)}]")
-        diag_str = " | ".join(rej_details)
+                rej_details.append(f"{s['direction'].upper()} {s['setup_type']}[{','.join(fails)}]")
+        diag_str = " | ".join(rej_details) if rej_details else "No setup passed all filters"
         return (False, None, None, None, None, None, None, None, 0, f"Filtered: {diag_str}")
     scored = []
     for s in filtered:
@@ -1746,8 +1770,18 @@ def check_signal(df, instrument):
             break
     if best is None:
         max_score = max(x['score'] for x in scored)
-        score_details = " | ".join([f"{s['setup_type']}={s['score']:.1f}<{SETUP_SCORE_THRESHOLDS.get(s['setup_type'], 60)}" for s in scored])
-        return (False, None, None, None, None, None, None, None, max_score, f"Low scores: {score_details}")
+        buy_scores = " | ".join(
+            f"{x['setup_type']}={x['score']:.1f}<{SETUP_SCORE_THRESHOLDS.get(x['setup_type'], 60)}"
+            for x in scored if x['direction'] == 'buy'
+        ) or "No BUY setup passed H1/ADX/MACD/RSI filters"
+        sell_scores = " | ".join(
+            f"{x['setup_type']}={x['score']:.1f}<{SETUP_SCORE_THRESHOLDS.get(x['setup_type'], 60)}"
+            for x in scored if x['direction'] == 'sell'
+        ) or "No SELL setup passed H1/ADX/MACD/RSI filters"
+        return (
+            False, None, None, None, None, None, None, None, max_score,
+            f"BUY: Low scores: {buy_scores} || SELL: Low scores: {sell_scores}"
+        )
     pin_valid = any(x['setup_type'] == 'Pin Bar' for x in filtered)
     if best['setup_type'] == 'Pullback' and pin_valid:
         for cand in scored_sorted:
@@ -2321,13 +2355,18 @@ def main():
                     continue
                 if not sig:
                     print(f'[{now.strftime("%H:%M:%S")}] {pair} Rejected: {reason}')
+                    buy_reason = reason
+                    sell_reason = reason
+                    if " || SELL: " in reason and reason.startswith("BUY: "):
+                        buy_reason, sell_reason = reason.split(" || SELL: ", 1)
+                        buy_reason = buy_reason[5:] if buy_reason.startswith("BUY: ") else buy_reason
                     rejected_signals.append({
-                        'time': now.strftime('%H:%M:%S'), 
-                        'pair': pair, 
-                        'reason': reason, 
-                        'buy_reason': reason,
-                        'sell_reason': reason,
-                        'score': score, 
+                        'time': now.strftime('%H:%M:%S'),
+                        'pair': pair,
+                        'reason': reason,
+                        'buy_reason': buy_reason,
+                        'sell_reason': sell_reason,
+                        'score': score,
                         'setup_type': None
                     })
                     save_rejected_to_file()
