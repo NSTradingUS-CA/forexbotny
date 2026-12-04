@@ -1755,7 +1755,33 @@ def check_signal(df, instrument):
             if not h1_ok: fails.append(f"H1_blocked ({h1_status})")
             if fails:
                 rej_details.append(f"{s['direction'].upper()} {s['setup_type']}[{','.join(fails)}]")
-        diag_str = " | ".join(rej_details) if rej_details else "No setup passed all filters"
+        # Explicitly report all 11 setups in both directions. The signals list
+        # contains only patterns that actually triggered; without this summary,
+        # the Rejected log misleadingly displayed only those matched patterns.
+        matched = {(x['setup_type'], x['direction']): x for x in signals}
+        scan_rows = []
+        for setup_name in SETUP_PRIORITY:
+            direction_states = []
+            for direction in ('buy', 'sell'):
+                candidate = matched.get((setup_name, direction))
+                if candidate is None:
+                    state = 'no_signal'
+                else:
+                    adx_val = float(c['adx']) if pd.notna(c['adx']) else 0.0
+                    adx_ok = adx_val >= PAIR_CONFIG[instrument]['ADX_THRESHOLD']
+                    macd_ok = macd_ok_buy if direction == 'buy' else macd_ok_sell
+                    rsi_val = float(c['rsi']) if pd.notna(c['rsi']) else 50.0
+                    rsi_ok = True if setup_name == 'Counter Trend Breakout' else (30 < rsi_val < 70)
+                    h1_ok = h1_buy_ok if direction == 'buy' else h1_sell_ok
+                    blockers = []
+                    if not adx_ok: blockers.append(f"ADX={adx_val:.1f}")
+                    if not macd_ok: blockers.append('MACD')
+                    if not rsi_ok: blockers.append(f"RSI={rsi_val:.1f}")
+                    if not h1_ok: blockers.append('H1')
+                    state = 'matched' + (f"_blocked({','.join(blockers)})" if blockers else '_eligible')
+                direction_states.append(f"{direction.upper()}={state}")
+            scan_rows.append(f"{setup_name}[{' / '.join(direction_states)}]")
+        diag_str = ' | '.join(scan_rows)
         return (False, None, None, None, None, None, None, None, 0, f"Filtered: {diag_str}")
     scored = []
     for s in filtered:
