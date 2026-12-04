@@ -209,10 +209,6 @@ if not st.session_state.authenticated:
 
 # ---------- Utilitaires ----------
 MONTREAL_TZ = ZoneInfo("America/Toronto")
-V4_THRESHOLDS = {'ORB': 60, 'Support': 58, 'Resistance': 58, 'Pin Bar': 55, 'Engulfing': 60, 'Inside Bar': 60, 'Breakout': 62, 'Trend Breakout': 62, 'Counter Trend Breakout': 68, 'Pullback': 60, 'Momentum': 65}
-V4_PRIORITY = ['ORB','Support','Resistance','Pin Bar','Engulfing','Inside Bar','Breakout','Trend Breakout','Counter Trend Breakout','Pullback','Momentum']
-V4_SL_CAPS = {'Pin Bar': '30', 'Breakout': '38', 'Engulfing': '45', 'ORB': '45', 'Autres': '35'}
-V4_NEWS_POLICY = "Downsizing a l'entree seulement - pas de News Partial / Full Close"
 
 
 
@@ -681,15 +677,6 @@ with col_signout:
 
 @st.fragment(run_every="10s")
 def render_dashboard():
-    st.markdown("**V4 Recalibre** - Seuils par setup (pas de 70 global) - Priorite: ORB > S/R > Pin Bar > Engulfing > Inside Bar > Breakout > Trend Breakout > Counter Trend > Pullback > Momentum (dernier) - Early Secure 0.70R -> BE+2 - News: downsizing entree seulement", unsafe_allow_html=True)
-    with st.expander("V4 - Seuils, priorite, SL caps, news"):
-        st.write("Seuils Score par setup:", V4_THRESHOLDS)
-        st.write("Ordre de scan:", " > ".join(V4_PRIORITY))
-        st.write("SL caps (pips):", V4_SL_CAPS)
-        st.write("News:", V4_NEWS_POLICY)
-        st.write("HIGH=25% / MEDIUM=50% / LOW=75% / No news=100% - Fenetre no-trade -7/+10 min entree seulement - Trade ouvert non modifie par news")
-        st.write("Counter Trend: max 1/jour - Pullback risque 0.50% (was 0.65%) - Pin Bar seuil 55 (gagnants 47-60)")
-
     data = fetch_status()
     pair_data = fetch_pair_indicators()
     closed_trades = fetch_closed_trades()
