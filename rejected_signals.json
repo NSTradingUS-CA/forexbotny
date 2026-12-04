@@ -548,6 +548,186 @@
       "sell_reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
       "score": 0,
       "setup_type": null
+    },
+    {
+      "time": "07:15:51",
+      "pair": "GBP_USD",
+      "reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "buy_reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "sell_reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:16:22",
+      "pair": "EUR_USD",
+      "reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "buy_reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "sell_reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:16:22",
+      "pair": "GBP_USD",
+      "reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "buy_reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "sell_reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:16:53",
+      "pair": "EUR_USD",
+      "reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "buy_reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "sell_reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:16:53",
+      "pair": "GBP_USD",
+      "reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "buy_reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "sell_reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:17:24",
+      "pair": "EUR_USD",
+      "reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "buy_reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "sell_reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:17:24",
+      "pair": "GBP_USD",
+      "reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "buy_reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "sell_reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:17:56",
+      "pair": "EUR_USD",
+      "reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "buy_reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "sell_reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:17:56",
+      "pair": "GBP_USD",
+      "reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "buy_reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "sell_reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:18:26",
+      "pair": "EUR_USD",
+      "reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "buy_reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "sell_reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:18:26",
+      "pair": "GBP_USD",
+      "reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "buy_reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "sell_reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:18:56",
+      "pair": "EUR_USD",
+      "reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "buy_reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "sell_reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:18:56",
+      "pair": "GBP_USD",
+      "reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "buy_reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "sell_reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:19:27",
+      "pair": "EUR_USD",
+      "reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "buy_reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "sell_reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:19:27",
+      "pair": "GBP_USD",
+      "reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "buy_reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "sell_reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:19:58",
+      "pair": "EUR_USD",
+      "reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "buy_reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "sell_reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:19:58",
+      "pair": "GBP_USD",
+      "reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "buy_reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "sell_reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:20:28",
+      "pair": "EUR_USD",
+      "reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "buy_reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "sell_reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:20:28",
+      "pair": "GBP_USD",
+      "reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "buy_reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "sell_reason": "ADX=47.6(\u226513) MACD=-0.00084/-0.00093 RSI=42.4 Trend=DOWN body=0.78 rng/atr=1.52 | ORB=no_range | Resistance=no_touch(H=1.29486 C=1.29462 R=1.30358) | PinBarS=wick_1.0<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.29180-0.00013) | TrendBk=no_break(L=1.29180) | Pullback=ema_2.30xATR>0.3 | ...+1",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:20:58",
+      "pair": "EUR_USD",
+      "reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "buy_reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "sell_reason": "ADX=23.5(\u226516) MACD=-0.00036/-0.00039 RSI=44.7 Trend=DOWN body=0.70 rng/atr=1.47 | ORB=no_range | Resistance=no_touch(H=1.08084 C=1.08064 R=1.08706) | PinBarS=wick_0.9<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.07897-0.00011) | TrendBk=no_break(L=1.07897) | Pullback=ema_1.82xATR>0.3 | ...+1",
+      "score": 0,
+      "setup_type": null
     }
   ],
   "last_cleanup": "2026-12-04"
