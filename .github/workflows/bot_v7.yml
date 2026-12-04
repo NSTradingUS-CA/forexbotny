@@ -1,9 +1,7 @@
+```yaml
 name: 🤖 Forex Sniper 7-12
 
 on:
-  schedule:
-    - cron: '0 11 * * 1-5'
-    - cron: '31 16 * * 1-5'
   workflow_dispatch:
 
 permissions:
@@ -48,7 +46,6 @@ jobs:
         env:
           OANDA_API_KEY: ${{ secrets.OANDA_API_KEY }}
           OANDA_ACCOUNT_ID: ${{ secrets.OANDA_ACCOUNT_ID }}
-          # OANDA_URL retiré : le code utilise le défaut api-fxpractice.oanda.com
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
@@ -56,3 +53,4 @@ jobs:
           GH_PAT: ${{ secrets.GH_PAT }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: python bot_v7.py
+```
