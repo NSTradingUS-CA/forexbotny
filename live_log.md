@@ -1,6 +1,7 @@
 # Live Log - Forex Sniper
 
-Session of 2026-12-04 - Updated 08:23:29 ET - Bot: running
+Session of 2026-12-04 - Updated 08:40:15 ET - Bot: running
 
 - `06:56:29` Bot V4 started
 - `08:23:29` News pause NFP / Unemployment Rate / Average Hourly Earnings blocked EUR_USD, GBP_USD
+- `08:40:15` News pause lifted - pause_until reached
