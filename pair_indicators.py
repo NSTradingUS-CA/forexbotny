@@ -273,7 +273,7 @@ def main():
             now = datetime.now(tz)
 
             if should_stop(now):
-                stop_msg = f"🔴 Pair Indicators stopped – shutdown condition met at {now.strftime('%H:%M')}"
+                stop_msg = f"🔴 Pair Indicators stopped – Shutdown condition met at {now.strftime('%H:%M')}"
                 print(stop_msg)
                 send_telegram_message(stop_msg)
                 break
