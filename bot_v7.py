@@ -585,10 +585,51 @@ def get_affected_pairs(event_currency):
     pairs_for_currency = NEWS_CURRENCY_PAIRS.get(currency, [])
     return [p for p in PAIRS if p in pairs_for_currency]
 
+def _filter_news_events_for_current_session(events, reference_now=None):
+    """Keep only EUR/GBP/USD events dated today and scheduled 07:00-16:55 ET.
+
+    This is the single source-of-truth filter for the news cache. Applying it
+    here ensures pause logic, entry downsizing, Telegram notices and dashboard
+    status all consume exactly the same eligible event set.
+    """
+    reference_now = _news_localize(reference_now)
+    session_start = reference_now.replace(
+        hour=TRADING_HOURS_START, minute=0, second=0, microsecond=0
+    )
+    session_end = reference_now.replace(
+        hour=NEWS_SESSION_END_HOUR, minute=NEWS_SESSION_END_MINUTE,
+        second=59, microsecond=999999
+    )
+    allowed = []
+    for event in events or []:
+        try:
+            currency = str(event.get('currency', '')).upper().strip()
+            if currency not in NEWS_RELEVANT_CURRENCIES:
+                continue
+            event_time = _news_localize(event.get('time'))
+            if event_time.date() != reference_now.date():
+                continue
+            if not (session_start <= event_time <= session_end):
+                continue
+            pairs = get_affected_pairs(currency)
+            if not pairs:
+                continue
+            clean_event = dict(event)
+            clean_event['time'] = event_time
+            clean_event['currency'] = currency
+            clean_event['pairs'] = pairs
+            allowed.append(clean_event)
+        except Exception:
+            continue
+    return sorted(allowed, key=lambda item: item['time'])
+
 def get_high_impact_news():
     global news_cache
     now = datetime.now(tz)
     if news_cache['time'] and (now - news_cache['time']).total_seconds() < 3600:
+        # Revalidate on every read (including across midnight) so an old cache
+        # can never leak out-of-session or previous-session events downstream.
+        news_cache['events'] = _filter_news_events_for_current_session(news_cache['events'], now)
         return news_cache['events']
     raw_events = []
     any_source_ok = False
@@ -635,20 +676,34 @@ def get_high_impact_news():
     except Exception as e:
         print(f'OANDA ForexLabs error: {e}')
     if (not any_source_ok) and news_cache['events']:
+        # Retain only previously cached events still valid for today's session.
+        news_cache['events'] = _filter_news_events_for_current_session(news_cache['events'], now)
         news_cache['time'] = now - timedelta(seconds=3300)
-        print('All news sources failed - keeping previous news events.')
+        print('All news sources failed - keeping previous in-session news events only.')
         return news_cache['events']
     unique = {}
     for raw in raw_events:
-        classified = classify_news_event(raw['currency'], raw['title'])
+        currency = str(raw.get('currency', '')).upper().strip()
+        if currency not in NEWS_RELEVANT_CURRENCIES:
+            continue
+        event_time = _news_localize(raw.get('time'))
+        # Reject out-of-session and non-current-session events BEFORE they are
+        # inserted into the in-memory cache.
+        if event_time.date() != now.date():
+            continue
+        session_start = now.replace(hour=TRADING_HOURS_START, minute=0, second=0, microsecond=0)
+        session_end = now.replace(hour=NEWS_SESSION_END_HOUR, minute=NEWS_SESSION_END_MINUTE, second=59, microsecond=999999)
+        if not (session_start <= event_time <= session_end):
+            continue
+        classified = classify_news_event(currency, raw['title'])
         if classified is None:
             continue
         (impact, label) = classified
-        key = (raw['time'].strftime('%Y-%m-%d %H:%M'), raw['currency'], label, str(raw['title']).lower().strip())
+        key = (event_time.strftime('%Y-%m-%d %H:%M'), currency, label, str(raw['title']).lower().strip())
         if key in unique:
             continue
-        unique[key] = {'time': raw['time'], 'title': label, 'raw_title': raw['title'], 'currency': raw['currency'], 'impact': impact, 'factor': NEWS_IMPACT_FACTORS[impact], 'pairs': get_affected_pairs(raw['currency'])}
-    final_events = sorted(list(unique.values()), key=lambda x: x['time'])
+        unique[key] = {'time': event_time, 'title': label, 'raw_title': raw['title'], 'currency': currency, 'impact': impact, 'factor': NEWS_IMPACT_FACTORS[impact], 'pairs': get_affected_pairs(currency)}
+    final_events = _filter_news_events_for_current_session(list(unique.values()), now)
     news_cache = {'time': now, 'events': final_events}
     print(f'News calendar: {len(final_events)} relevant EUR/GBP/USD events.')
     return final_events
@@ -757,9 +812,16 @@ def build_startup_news_section(news_status):
     return '\n'.join(lines)
 
 def get_status_next_news_event(now):
+    eligible_events = get_high_impact_news()
     event = _current_news_event
+    if event is not None:
+        # Do not publish a stale event if the session/date has rolled over.
+        event_key = (event.get('time'), event.get('currency'), event.get('title'))
+        eligible_keys = {(e.get('time'), e.get('currency'), e.get('title')) for e in eligible_events}
+        if event_key not in eligible_keys:
+            event = None
     if event is None:
-        upcoming = [e for e in news_cache['events'] if e['time'] > now and e['time'].date() == now.date()]
+        upcoming = [e for e in eligible_events if e['time'] > now]
         if upcoming:
             event = min(upcoming, key=lambda e: e['time'])
     if event is None:
@@ -2281,7 +2343,7 @@ def main():
             elif ((now.hour > SHUTDOWN_1205_HOUR or
                    (now.hour == SHUTDOWN_1205_HOUR and now.minute >= SHUTDOWN_1205_MINUTE))
                   and active_trade is None):
-                shutdown_reason = f"End of session (no active trade) at {now.strftime('%H:%M')}"
+                shutdown_reason = f"end-of-session (no active trade) at {now.strftime('%H:%M')}"
             elif active_trade is None and forced_close_happened:
                 shutdown_reason = "post forced-close (16:55-16:57)"
 
