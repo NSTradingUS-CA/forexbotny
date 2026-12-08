@@ -1020,13 +1020,33 @@ def push_status_json(data_dict, force=False):
     except Exception as e:
         print(f'Error pushing status.json: {e}')
 
-def get_usd_cad_rate():
+def get_usd_cad_rate(strict=False):
+    """Return CAD per USD. In strict mode, never substitute a guessed rate."""
     try:
         resp = ctx.pricing.get(ACCOUNT_ID, instruments='USD_CAD')
-        return float(resp.body['prices'][0].bids[0].price)
+        price = resp.body['prices'][0]
+        # Use the ask for conservative CAD risk sizing; use bid for reporting.
+        quote = price.asks[0].price if strict else price.bids[0].price
+        rate = float(quote)
+        if not (rate > 0 and rate < 10):
+            raise ValueError(f'Invalid USD/CAD rate: {rate}')
+        return rate
     except Exception as e:
         print(f'Could not fetch USD/CAD: {e}')
-        return 1.0
+        return None if strict else 1.0
+
+
+def get_account_currency():
+    """Read the actual OANDA account currency; do not infer it from P&L labels."""
+    try:
+        resp = retry_api_call(ctx.account.get, ACCOUNT_ID)
+        account = _extract_attr(resp.body, 'account', None)
+        currency = _extract_attr(account, 'currency', None)
+        currency = str(currency or '').strip().upper()
+        return currency or None
+    except Exception as e:
+        print(f'Could not read OANDA account currency: {e}')
+        return None
 
 def save_status_json(force=False):
     global BOT_STATUS
@@ -2009,20 +2029,51 @@ def place_trade(pair, price, sl, tp, direction, setup_type, risk_pct, reason, df
         factor = news_info.get('factor', 1.0)
         base_risk_pct = risk_pct
         adjusted_risk_pct = base_risk_pct
-        account_risk = balance * (base_risk_pct / 100.0)
-        pip_value_usd = 10.0
-        sl_pips = sl_distance / 0.0001
-        normal_units = int(account_risk / (sl_pips * pip_value_usd) / 1.0) if sl_pips > 0 else 0
+        # OANDA balances are denominated in the account's actual currency.
+        # EUR_USD and GBP_USD have USD as quote currency: a 1-unit position
+        # loses sl_distance USD if price reaches its stop.
+        account_risk = float(balance) * (float(base_risk_pct) / 100.0)
+        account_currency = get_account_currency()
+        if account_currency == 'CAD':
+            usd_cad_rate = get_usd_cad_rate(strict=True)
+            if usd_cad_rate is None:
+                print('Position sizing aborted: USD/CAD conversion unavailable; no fallback rate used.')
+                live_log('⛔ Entry skipped: USD/CAD conversion unavailable for CAD risk sizing.', force=True)
+                return False
+            quote_to_account_rate = usd_cad_rate
+        elif account_currency == 'USD':
+            quote_to_account_rate = 1.0
+        else:
+            print(f'Position sizing aborted: unsupported or unknown OANDA account currency {account_currency!r}.')
+            live_log(f'⛔ Entry skipped: unsupported/unknown account currency {account_currency!r}.', force=True)
+            return False
+
+        risk_per_unit_account = sl_distance * quote_to_account_rate
+        if account_risk <= 0 or risk_per_unit_account <= 0:
+            print('Invalid account risk or per-unit stop risk - skip trade')
+            return False
+
+        # This returns OANDA base-currency units, not standard lots.
+        normal_units = int(account_risk // risk_per_unit_account)
+        factor = float(factor)
+        if not (0 < factor <= 1):
+            print(f'Invalid news size factor {factor}; skip trade')
+            return False
+        adjusted_risk_pct = base_risk_pct * factor
         units = int(normal_units * factor)
         if units < 1000:
-            print(f'Units {units} too small - skip')
+            print(f'Units {units} too small (minimum strategy size: 1000 units) - skip')
             return False
+
+        # Preserve the strategy's 1,000-unit minimum. OANDA accepts integer
+        # units for these FX instruments; TP1 is one-third of the live size.
         units_signed = units if direction == 'buy' else -units
         tp1_price = entry + sl_distance * TP1_R_MULT if direction == 'buy' else entry - sl_distance * TP1_R_MULT
         tp2_price = tp
-        tp1_units = int(units * TP_PARTIAL_RATIO)
-        if tp1_units < 1000:
-            tp1_units = units // 3
+        tp1_units = min(units - 1, max(1, int(units * TP_PARTIAL_RATIO)))
+        if tp1_units <= 0 or tp1_units >= units:
+            print(f'Invalid TP1 partial size ({tp1_units}) for position {units} - skip trade')
+            return False
         order_body = {'order': {'type': 'MARKET', 'instrument': pair, 'units': str(units_signed), 'stopLossOnFill': {'price': f'{sl:.5f}', 'timeInForce': 'GTC'}, 'takeProfitOnFill': {'price': f'{tp2_price:.5f}', 'timeInForce': 'GTC'}, 'positionFill': 'DEFAULT'}}
         resp = ctx.order.create(ACCOUNT_ID, data=order_body)
         order_resp = resp.body.get('orderFillTransaction', None) or resp.body.get('orderCreateTransaction', None)
@@ -2046,13 +2097,13 @@ def place_trade(pair, price, sl, tp, direction, setup_type, risk_pct, reason, df
         except Exception as e:
             print(f'TP1 limit creation failed: {e}')
         atr_val = float(df.iloc[-1]['atr']) if pd.notna(df.iloc[-1]['atr']) else 0.0
-        active_trade = {'trade_id': str(trade_id), 'tp1_order_id': tp1_order_id, 'pair': pair, 'units': units_signed, 'initial_units': abs(units_signed), 'entry_price': entry, 'sl': sl, 'tp1': tp1_price, 'tp2': tp2_price, 'tp2_initial': tp2_price, 'tp2_initial_locked': False, 'tp': tp2_price, 'direction': direction, 'setup_type': setup_type, 'risk_percent': base_risk_pct, 'base_risk_percent': base_risk_pct, 'adjusted_risk_percent': base_risk_pct, 'news_factor': factor, 'news_impact': news_info.get('impact'), 'news_currency': news_info.get('currency'), 'initial_risk': sl_distance, 'be_triggered': False, 'tp1_hit': False, 'tp2_widened': False, 'peak_profit_pips': 0.0, 'last_peak_time': now.isoformat(), 'time_lock_done': False, 'regime_adverse_handled': False, 'checkpoint_sent': False, 'opened_at': now.isoformat(), 'atr': atr_val, 'quality_score': None, 'early_secure_done': False, 'early_widen_done': False, 'phase': 0, 'trailing_active': False}
+        active_trade = {'trade_id': str(trade_id), 'tp1_order_id': tp1_order_id, 'pair': pair, 'units': units_signed, 'initial_units': abs(units_signed), 'entry_price': entry, 'sl': sl, 'tp1': tp1_price, 'tp2': tp2_price, 'tp2_initial': tp2_price, 'tp2_initial_locked': False, 'tp': tp2_price, 'direction': direction, 'setup_type': setup_type, 'risk_percent': base_risk_pct, 'base_risk_percent': base_risk_pct, 'adjusted_risk_percent': adjusted_risk_pct, 'news_factor': factor, 'news_impact': news_info.get('impact'), 'news_currency': news_info.get('currency'), 'initial_risk': sl_distance, 'be_triggered': False, 'tp1_hit': False, 'tp2_widened': False, 'peak_profit_pips': 0.0, 'last_peak_time': now.isoformat(), 'time_lock_done': False, 'regime_adverse_handled': False, 'checkpoint_sent': False, 'opened_at': now.isoformat(), 'atr': atr_val, 'quality_score': None, 'early_secure_done': False, 'early_widen_done': False, 'phase': 0, 'trailing_active': False}
         trades_today += 1
         last_close_time = None
-        live_log(f"Trade opened: {pair} {direction} {setup_type} @ {entry:.5f} SL {sl:.5f} TP1 {tp1_price:.5f} TP2 {tp2_price:.5f} units {units} (normal {normal_units} x factor {factor:.2f}) risk {base_risk_pct:.3f}% UNCHANGED - {reason}", force=True)
+        live_log(f"Trade opened: {pair} {direction} {setup_type} @ {entry:.5f} SL {sl:.5f} TP1 {tp1_price:.5f} TP2 {tp2_price:.5f} units {units} (normal {normal_units} x factor {factor:.2f}) base risk {base_risk_pct:.3f}% / effective risk {adjusted_risk_pct:.3f}% - {reason}", force=True)
         slippage_pips_calc = abs(entry - price) / 0.0001
         rr_ratio_calc = abs(tp2_price - entry) / sl_distance if sl_distance > 0 else 0.0
-        msg = f"✅ <b>Trade opened ({trades_today}/{MAX_TRADES_PER_DAY})</b>\nPair: {pair}\nSetup: {setup_type.upper()}\nType: {direction.upper()}\nRisk: {base_risk_pct:.3f}%\nVolume: {units} units ({int(factor*100)}% downsized)\nEntry: {entry:.5f} (slippage {slippage_pips_calc:.1f}p)\nInitial SL (Fixed): {sl:.5f} — Phase 0, trailing OFF\nTP1: {tp1_price:.5f} ({TP1_R_MULT:.2f}R, {TP_PARTIAL_RATIO:.0%}) - Server-side Limit\nTP2: {tp2_price:.5f} ({rr_ratio_calc:.1f}R)\nR/R: 1:{rr_ratio_calc:.1f}\nTime: {datetime.now(tz).strftime('%Y-%m-%d %H:%M:%S')}"
+        msg = f"✅ <b>Trade opened ({trades_today}/{MAX_TRADES_PER_DAY})</b>\nPair: {pair}\nSetup: {setup_type.upper()}\nType: {direction.upper()}\nBase risk: {base_risk_pct:.3f}%\nEffective risk after news sizing: {adjusted_risk_pct:.3f}%\nVolume: {units} units ({int(factor*100)}% of normal size)\nEntry: {entry:.5f} (slippage {slippage_pips_calc:.1f}p)\nInitial SL (Fixed): {sl:.5f} — Phase 0, trailing OFF\nTP1: {tp1_price:.5f} ({TP1_R_MULT:.2f}R, {TP_PARTIAL_RATIO:.0%}) - Server-side Limit\nTP2: {tp2_price:.5f} ({rr_ratio_calc:.1f}R)\nR/R: 1:{rr_ratio_calc:.1f}\nTime: {datetime.now(tz).strftime('%Y-%m-%d %H:%M:%S')}"
         if news_info.get('note'):
             msg += f"\n\U0001F4F0 {news_info['note']}"
         send_telegram_message(msg)
