@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-07 12:00:28",
+  "time": "2026-12-08 06:30:43",
   "bot_status": "running",
   "version": "V4-recalibre",
   "setup_score_thresholds": {
@@ -37,11 +37,12 @@
   },
   "active_trade": null,
   "next_news_event": {
-    "title": "UK Retail Sales",
-    "time": "19:01",
+    "title": "ADP Employment",
+    "time": "08:15",
     "impact": "Medium",
-    "currency": "GBP",
+    "currency": "USD",
     "pairs": [
+      "EUR_USD",
       "GBP_USD"
     ]
   },
