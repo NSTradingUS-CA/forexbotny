@@ -585,6 +585,42 @@ def get_affected_pairs(event_currency):
     pairs_for_currency = NEWS_CURRENCY_PAIRS.get(currency, [])
     return [p for p in PAIRS if p in pairs_for_currency]
 
+def _deduplicate_news_events(events, tolerance_minutes=3):
+    """Merge duplicate calendar entries returned by different providers.
+
+    Providers can report the same economic release with slightly different
+    scheduled timestamps (for example 08:15 versus 08:16). Treat entries as
+    the same release when currency and normalized event label match and their
+    times are within the tolerance. The earliest reported time is retained so
+    every downstream consumer uses one consistent event and pause window.
+    """
+    ordered = sorted(events or [], key=lambda item: item['time'])
+    deduplicated = []
+    for event in ordered:
+        event_currency = str(event.get('currency', '')).upper().strip()
+        event_label = re.sub(r'\s+', ' ', str(event.get('title', '')).strip().lower())
+        duplicate = None
+        for existing in reversed(deduplicated):
+            if existing['time'].date() != event['time'].date():
+                break
+            if (str(existing.get('currency', '')).upper().strip() == event_currency
+                    and re.sub(r'\s+', ' ', str(existing.get('title', '')).strip().lower()) == event_label
+                    and abs((event['time'] - existing['time']).total_seconds()) <= tolerance_minutes * 60):
+                duplicate = existing
+                break
+        if duplicate is None:
+            deduplicated.append(dict(event))
+        else:
+            # Keep the earliest time and retain all affected pairs. The event
+            # is represented only once in cache, startup notices and pause logic.
+            if event['time'] < duplicate['time']:
+                duplicate['time'] = event['time']
+            duplicate['pairs'] = sorted(set(duplicate.get('pairs', [])) | set(event.get('pairs', [])))
+            if len(str(event.get('raw_title', ''))) > len(str(duplicate.get('raw_title', ''))):
+                duplicate['raw_title'] = event.get('raw_title')
+    return sorted(deduplicated, key=lambda item: item['time'])
+
+
 def _filter_news_events_for_current_session(events, reference_now=None):
     """Keep only EUR/GBP/USD events dated today and scheduled 07:00-16:55 ET.
 
@@ -681,7 +717,7 @@ def get_high_impact_news():
         news_cache['time'] = now - timedelta(seconds=3300)
         print('All news sources failed - keeping previous in-session news events only.')
         return news_cache['events']
-    unique = {}
+    classified_events = []
     for raw in raw_events:
         currency = str(raw.get('currency', '')).upper().strip()
         if currency not in NEWS_RELEVANT_CURRENCIES:
@@ -699,11 +735,11 @@ def get_high_impact_news():
         if classified is None:
             continue
         (impact, label) = classified
-        key = (event_time.strftime('%Y-%m-%d %H:%M'), currency, label, str(raw['title']).lower().strip())
-        if key in unique:
-            continue
-        unique[key] = {'time': event_time, 'title': label, 'raw_title': raw['title'], 'currency': currency, 'impact': impact, 'factor': NEWS_IMPACT_FACTORS[impact], 'pairs': get_affected_pairs(currency)}
-    final_events = _filter_news_events_for_current_session(list(unique.values()), now)
+        classified_events.append({'time': event_time, 'title': label, 'raw_title': raw['title'], 'currency': currency, 'impact': impact, 'factor': NEWS_IMPACT_FACTORS[impact], 'pairs': get_affected_pairs(currency)})
+    # Deduplicate across calendar providers before caching. All consumers
+    # (startup Telegram, news pauses, downsizing and dashboard) share this list.
+    deduplicated_events = _deduplicate_news_events(classified_events, tolerance_minutes=3)
+    final_events = _filter_news_events_for_current_session(deduplicated_events, now)
     news_cache = {'time': now, 'events': final_events}
     print(f'News calendar: {len(final_events)} relevant EUR/GBP/USD events.')
     return final_events
