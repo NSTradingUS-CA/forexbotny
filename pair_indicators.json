@@ -1,7 +1,7 @@
 {
   "EUR_USD": {
     "price": 1.08469,
-    "spread": 0.00013999999999980695,
+    "spread": 0.000140000000000029,
     "adx": 32.231764071043976,
     "plus_di": 9.887532901544514,
     "minus_di": 24.03442947983757,
@@ -11,20 +11,6 @@
     "atr": 0.0010721428571429023,
     "ema_orientation": "bearish",
     "macd_signal": "bearish",
-    "last_signal": null
-  },
-  "GBP_USD": {
-    "price": 1.2991,
-    "spread": 0.00017000000000000348,
-    "adx": 16.814520186259056,
-    "plus_di": 16.45502248908925,
-    "minus_di": 17.047999528351262,
-    "ema50": 1.2989960712886348,
-    "ema200": 1.3018476685738625,
-    "rsi": 49.59075689949536,
-    "atr": 0.0011964285714285428,
-    "ema_orientation": "bearish",
-    "macd_signal": "bullish",
     "last_signal": null
   }
 }
