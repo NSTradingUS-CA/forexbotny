@@ -1,186 +1,6 @@
 {
   "signals": [
     {
-      "time": "08:53:53",
-      "pair": "GBP_USD",
-      "reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "buy_reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "sell_reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "08:54:26",
-      "pair": "EUR_USD",
-      "reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "buy_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "sell_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "08:54:26",
-      "pair": "GBP_USD",
-      "reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "buy_reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "sell_reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "08:54:57",
-      "pair": "EUR_USD",
-      "reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "buy_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "sell_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "08:54:57",
-      "pair": "GBP_USD",
-      "reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "buy_reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "sell_reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "08:55:27",
-      "pair": "EUR_USD",
-      "reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "buy_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "sell_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "08:55:27",
-      "pair": "GBP_USD",
-      "reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "buy_reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "sell_reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "08:55:58",
-      "pair": "EUR_USD",
-      "reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "buy_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "sell_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "08:55:58",
-      "pair": "GBP_USD",
-      "reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "buy_reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "sell_reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "08:56:28",
-      "pair": "EUR_USD",
-      "reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "buy_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "sell_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "08:56:28",
-      "pair": "GBP_USD",
-      "reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "buy_reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "sell_reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "08:56:58",
-      "pair": "EUR_USD",
-      "reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "buy_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "sell_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "08:56:58",
-      "pair": "GBP_USD",
-      "reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "buy_reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "sell_reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "08:57:28",
-      "pair": "EUR_USD",
-      "reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "buy_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "sell_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "08:57:28",
-      "pair": "GBP_USD",
-      "reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "buy_reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "sell_reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "08:57:58",
-      "pair": "EUR_USD",
-      "reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "buy_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "sell_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "08:57:58",
-      "pair": "GBP_USD",
-      "reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "buy_reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "sell_reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "08:58:29",
-      "pair": "EUR_USD",
-      "reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "buy_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "sell_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "08:58:29",
-      "pair": "GBP_USD",
-      "reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "buy_reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "sell_reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "score": 0,
-      "setup_type": null
-    },
-    {
-      "time": "08:58:59",
-      "pair": "EUR_USD",
-      "reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "buy_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "sell_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(ADX=15.7,MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(ADX=15.7,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
-      "score": 0,
-      "setup_type": null
-    },
-    {
       "time": "08:58:59",
       "pair": "GBP_USD",
       "reason": "Filtered: ORB[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=no_signal] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(RSI=73.5,H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
@@ -893,6 +713,186 @@
     },
     {
       "time": "09:19:31",
+      "pair": "EUR_USD",
+      "reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "buy_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "sell_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:19:31",
+      "pair": "GBP_USD",
+      "reason": "BUY: ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=UP body=0.40 rng/atr=1.09 | ORB=body_0.40<0.40 | Support=no_touch(L=1.30428 C=1.30541 S=1.29786) | PinBarB=body_0.40>0.35 | EngulfB=no_pattern | Inside=no_pattern | TrendBk=adx_22.3<28 | Pullback=ema_3.91xATR>0.3 | MomentumB=rsi_75.3\u2209[45-65] | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541) || SELL: ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=DOWN body=0.40 rng/atr=1.09 | ORB=no_break(E=1.30541\u2265L=1.30309) | Resistance=touches_1<2 | PinBarS=wick_0.5<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30011-0.00011) | TrendBk=no_break(L=1.30011) | CntTrend=no_extreme(RSI=75.3) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "buy_reason": "ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=UP body=0.40 rng/atr=1.09 | ORB=body_0.40<0.40 | Support=no_touch(L=1.30428 C=1.30541 S=1.29786) | PinBarB=body_0.40>0.35 | EngulfB=no_pattern | Inside=no_pattern | TrendBk=adx_22.3<28 | Pullback=ema_3.91xATR>0.3 | MomentumB=rsi_75.3\u2209[45-65] | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "sell_reason": "ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=DOWN body=0.40 rng/atr=1.09 | ORB=no_break(E=1.30541\u2265L=1.30309) | Resistance=touches_1<2 | PinBarS=wick_0.5<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30011-0.00011) | TrendBk=no_break(L=1.30011) | CntTrend=no_extreme(RSI=75.3) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:20:03",
+      "pair": "EUR_USD",
+      "reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "buy_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "sell_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:20:03",
+      "pair": "GBP_USD",
+      "reason": "BUY: ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=UP body=0.40 rng/atr=1.09 | ORB=body_0.40<0.40 | Support=no_touch(L=1.30428 C=1.30541 S=1.29786) | PinBarB=body_0.40>0.35 | EngulfB=no_pattern | Inside=no_pattern | TrendBk=adx_22.3<28 | Pullback=ema_3.91xATR>0.3 | MomentumB=rsi_75.3\u2209[45-65] | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541) || SELL: ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=DOWN body=0.40 rng/atr=1.09 | ORB=no_break(E=1.30541\u2265L=1.30309) | Resistance=touches_1<2 | PinBarS=wick_0.5<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30011-0.00011) | TrendBk=no_break(L=1.30011) | CntTrend=no_extreme(RSI=75.3) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "buy_reason": "ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=UP body=0.40 rng/atr=1.09 | ORB=body_0.40<0.40 | Support=no_touch(L=1.30428 C=1.30541 S=1.29786) | PinBarB=body_0.40>0.35 | EngulfB=no_pattern | Inside=no_pattern | TrendBk=adx_22.3<28 | Pullback=ema_3.91xATR>0.3 | MomentumB=rsi_75.3\u2209[45-65] | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "sell_reason": "ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=DOWN body=0.40 rng/atr=1.09 | ORB=no_break(E=1.30541\u2265L=1.30309) | Resistance=touches_1<2 | PinBarS=wick_0.5<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30011-0.00011) | TrendBk=no_break(L=1.30011) | CntTrend=no_extreme(RSI=75.3) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:20:34",
+      "pair": "EUR_USD",
+      "reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "buy_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "sell_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:20:34",
+      "pair": "GBP_USD",
+      "reason": "BUY: ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=UP body=0.40 rng/atr=1.09 | ORB=body_0.40<0.40 | Support=no_touch(L=1.30428 C=1.30541 S=1.29786) | PinBarB=body_0.40>0.35 | EngulfB=no_pattern | Inside=no_pattern | TrendBk=adx_22.3<28 | Pullback=ema_3.91xATR>0.3 | MomentumB=rsi_75.3\u2209[45-65] | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541) || SELL: ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=DOWN body=0.40 rng/atr=1.09 | ORB=no_break(E=1.30541\u2265L=1.30309) | Resistance=touches_1<2 | PinBarS=wick_0.5<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30011-0.00011) | TrendBk=no_break(L=1.30011) | CntTrend=no_extreme(RSI=75.3) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "buy_reason": "ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=UP body=0.40 rng/atr=1.09 | ORB=body_0.40<0.40 | Support=no_touch(L=1.30428 C=1.30541 S=1.29786) | PinBarB=body_0.40>0.35 | EngulfB=no_pattern | Inside=no_pattern | TrendBk=adx_22.3<28 | Pullback=ema_3.91xATR>0.3 | MomentumB=rsi_75.3\u2209[45-65] | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "sell_reason": "ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=DOWN body=0.40 rng/atr=1.09 | ORB=no_break(E=1.30541\u2265L=1.30309) | Resistance=touches_1<2 | PinBarS=wick_0.5<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30011-0.00011) | TrendBk=no_break(L=1.30011) | CntTrend=no_extreme(RSI=75.3) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:21:07",
+      "pair": "EUR_USD",
+      "reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "buy_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "sell_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:21:07",
+      "pair": "GBP_USD",
+      "reason": "BUY: ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=UP body=0.40 rng/atr=1.09 | ORB=body_0.40<0.40 | Support=no_touch(L=1.30428 C=1.30541 S=1.29786) | PinBarB=body_0.40>0.35 | EngulfB=no_pattern | Inside=no_pattern | TrendBk=adx_22.3<28 | Pullback=ema_3.91xATR>0.3 | MomentumB=rsi_75.3\u2209[45-65] | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541) || SELL: ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=DOWN body=0.40 rng/atr=1.09 | ORB=no_break(E=1.30541\u2265L=1.30309) | Resistance=touches_1<2 | PinBarS=wick_0.5<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30011-0.00011) | TrendBk=no_break(L=1.30011) | CntTrend=no_extreme(RSI=75.3) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "buy_reason": "ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=UP body=0.40 rng/atr=1.09 | ORB=body_0.40<0.40 | Support=no_touch(L=1.30428 C=1.30541 S=1.29786) | PinBarB=body_0.40>0.35 | EngulfB=no_pattern | Inside=no_pattern | TrendBk=adx_22.3<28 | Pullback=ema_3.91xATR>0.3 | MomentumB=rsi_75.3\u2209[45-65] | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "sell_reason": "ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=DOWN body=0.40 rng/atr=1.09 | ORB=no_break(E=1.30541\u2265L=1.30309) | Resistance=touches_1<2 | PinBarS=wick_0.5<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30011-0.00011) | TrendBk=no_break(L=1.30011) | CntTrend=no_extreme(RSI=75.3) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:21:37",
+      "pair": "EUR_USD",
+      "reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "buy_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "sell_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:21:37",
+      "pair": "GBP_USD",
+      "reason": "BUY: ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=UP body=0.40 rng/atr=1.09 | ORB=body_0.40<0.40 | Support=no_touch(L=1.30428 C=1.30541 S=1.29786) | PinBarB=body_0.40>0.35 | EngulfB=no_pattern | Inside=no_pattern | TrendBk=adx_22.3<28 | Pullback=ema_3.91xATR>0.3 | MomentumB=rsi_75.3\u2209[45-65] | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541) || SELL: ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=DOWN body=0.40 rng/atr=1.09 | ORB=no_break(E=1.30541\u2265L=1.30309) | Resistance=touches_1<2 | PinBarS=wick_0.5<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30011-0.00011) | TrendBk=no_break(L=1.30011) | CntTrend=no_extreme(RSI=75.3) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "buy_reason": "ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=UP body=0.40 rng/atr=1.09 | ORB=body_0.40<0.40 | Support=no_touch(L=1.30428 C=1.30541 S=1.29786) | PinBarB=body_0.40>0.35 | EngulfB=no_pattern | Inside=no_pattern | TrendBk=adx_22.3<28 | Pullback=ema_3.91xATR>0.3 | MomentumB=rsi_75.3\u2209[45-65] | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "sell_reason": "ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=DOWN body=0.40 rng/atr=1.09 | ORB=no_break(E=1.30541\u2265L=1.30309) | Resistance=touches_1<2 | PinBarS=wick_0.5<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30011-0.00011) | TrendBk=no_break(L=1.30011) | CntTrend=no_extreme(RSI=75.3) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:22:07",
+      "pair": "EUR_USD",
+      "reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "buy_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "sell_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:22:07",
+      "pair": "GBP_USD",
+      "reason": "BUY: ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=UP body=0.40 rng/atr=1.09 | ORB=body_0.40<0.40 | Support=no_touch(L=1.30428 C=1.30541 S=1.29786) | PinBarB=body_0.40>0.35 | EngulfB=no_pattern | Inside=no_pattern | TrendBk=adx_22.3<28 | Pullback=ema_3.91xATR>0.3 | MomentumB=rsi_75.3\u2209[45-65] | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541) || SELL: ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=DOWN body=0.40 rng/atr=1.09 | ORB=no_break(E=1.30541\u2265L=1.30309) | Resistance=touches_1<2 | PinBarS=wick_0.5<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30011-0.00011) | TrendBk=no_break(L=1.30011) | CntTrend=no_extreme(RSI=75.3) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "buy_reason": "ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=UP body=0.40 rng/atr=1.09 | ORB=body_0.40<0.40 | Support=no_touch(L=1.30428 C=1.30541 S=1.29786) | PinBarB=body_0.40>0.35 | EngulfB=no_pattern | Inside=no_pattern | TrendBk=adx_22.3<28 | Pullback=ema_3.91xATR>0.3 | MomentumB=rsi_75.3\u2209[45-65] | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "sell_reason": "ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=DOWN body=0.40 rng/atr=1.09 | ORB=no_break(E=1.30541\u2265L=1.30309) | Resistance=touches_1<2 | PinBarS=wick_0.5<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30011-0.00011) | TrendBk=no_break(L=1.30011) | CntTrend=no_extreme(RSI=75.3) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:22:37",
+      "pair": "EUR_USD",
+      "reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "buy_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "sell_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:22:37",
+      "pair": "GBP_USD",
+      "reason": "BUY: ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=UP body=0.40 rng/atr=1.09 | ORB=body_0.40<0.40 | Support=no_touch(L=1.30428 C=1.30541 S=1.29786) | PinBarB=body_0.40>0.35 | EngulfB=no_pattern | Inside=no_pattern | TrendBk=adx_22.3<28 | Pullback=ema_3.91xATR>0.3 | MomentumB=rsi_75.3\u2209[45-65] | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541) || SELL: ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=DOWN body=0.40 rng/atr=1.09 | ORB=no_break(E=1.30541\u2265L=1.30309) | Resistance=touches_1<2 | PinBarS=wick_0.5<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30011-0.00011) | TrendBk=no_break(L=1.30011) | CntTrend=no_extreme(RSI=75.3) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "buy_reason": "ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=UP body=0.40 rng/atr=1.09 | ORB=body_0.40<0.40 | Support=no_touch(L=1.30428 C=1.30541 S=1.29786) | PinBarB=body_0.40>0.35 | EngulfB=no_pattern | Inside=no_pattern | TrendBk=adx_22.3<28 | Pullback=ema_3.91xATR>0.3 | MomentumB=rsi_75.3\u2209[45-65] | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "sell_reason": "ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=DOWN body=0.40 rng/atr=1.09 | ORB=no_break(E=1.30541\u2265L=1.30309) | Resistance=touches_1<2 | PinBarS=wick_0.5<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30011-0.00011) | TrendBk=no_break(L=1.30011) | CntTrend=no_extreme(RSI=75.3) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:23:08",
+      "pair": "EUR_USD",
+      "reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "buy_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "sell_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:23:08",
+      "pair": "GBP_USD",
+      "reason": "BUY: ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=UP body=0.40 rng/atr=1.09 | ORB=body_0.40<0.40 | Support=no_touch(L=1.30428 C=1.30541 S=1.29786) | PinBarB=body_0.40>0.35 | EngulfB=no_pattern | Inside=no_pattern | TrendBk=adx_22.3<28 | Pullback=ema_3.91xATR>0.3 | MomentumB=rsi_75.3\u2209[45-65] | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541) || SELL: ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=DOWN body=0.40 rng/atr=1.09 | ORB=no_break(E=1.30541\u2265L=1.30309) | Resistance=touches_1<2 | PinBarS=wick_0.5<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30011-0.00011) | TrendBk=no_break(L=1.30011) | CntTrend=no_extreme(RSI=75.3) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "buy_reason": "ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=UP body=0.40 rng/atr=1.09 | ORB=body_0.40<0.40 | Support=no_touch(L=1.30428 C=1.30541 S=1.29786) | PinBarB=body_0.40>0.35 | EngulfB=no_pattern | Inside=no_pattern | TrendBk=adx_22.3<28 | Pullback=ema_3.91xATR>0.3 | MomentumB=rsi_75.3\u2209[45-65] | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "sell_reason": "ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=DOWN body=0.40 rng/atr=1.09 | ORB=no_break(E=1.30541\u2265L=1.30309) | Resistance=touches_1<2 | PinBarS=wick_0.5<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30011-0.00011) | TrendBk=no_break(L=1.30011) | CntTrend=no_extreme(RSI=75.3) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:23:38",
+      "pair": "EUR_USD",
+      "reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "buy_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "sell_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:23:38",
+      "pair": "GBP_USD",
+      "reason": "BUY: ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=UP body=0.40 rng/atr=1.09 | ORB=body_0.40<0.40 | Support=no_touch(L=1.30428 C=1.30541 S=1.29786) | PinBarB=body_0.40>0.35 | EngulfB=no_pattern | Inside=no_pattern | TrendBk=adx_22.3<28 | Pullback=ema_3.91xATR>0.3 | MomentumB=rsi_75.3\u2209[45-65] | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541) || SELL: ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=DOWN body=0.40 rng/atr=1.09 | ORB=no_break(E=1.30541\u2265L=1.30309) | Resistance=touches_1<2 | PinBarS=wick_0.5<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30011-0.00011) | TrendBk=no_break(L=1.30011) | CntTrend=no_extreme(RSI=75.3) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "buy_reason": "ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=UP body=0.40 rng/atr=1.09 | ORB=body_0.40<0.40 | Support=no_touch(L=1.30428 C=1.30541 S=1.29786) | PinBarB=body_0.40>0.35 | EngulfB=no_pattern | Inside=no_pattern | TrendBk=adx_22.3<28 | Pullback=ema_3.91xATR>0.3 | MomentumB=rsi_75.3\u2209[45-65] | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "sell_reason": "ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=DOWN body=0.40 rng/atr=1.09 | ORB=no_break(E=1.30541\u2265L=1.30309) | Resistance=touches_1<2 | PinBarS=wick_0.5<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30011-0.00011) | TrendBk=no_break(L=1.30011) | CntTrend=no_extreme(RSI=75.3) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:24:08",
+      "pair": "EUR_USD",
+      "reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "buy_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "sell_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:24:08",
+      "pair": "GBP_USD",
+      "reason": "BUY: ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=UP body=0.40 rng/atr=1.09 | ORB=body_0.40<0.40 | Support=no_touch(L=1.30428 C=1.30541 S=1.29786) | PinBarB=body_0.40>0.35 | EngulfB=no_pattern | Inside=no_pattern | TrendBk=adx_22.3<28 | Pullback=ema_3.91xATR>0.3 | MomentumB=rsi_75.3\u2209[45-65] | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541) || SELL: ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=DOWN body=0.40 rng/atr=1.09 | ORB=no_break(E=1.30541\u2265L=1.30309) | Resistance=touches_1<2 | PinBarS=wick_0.5<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30011-0.00011) | TrendBk=no_break(L=1.30011) | CntTrend=no_extreme(RSI=75.3) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "buy_reason": "ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=UP body=0.40 rng/atr=1.09 | ORB=body_0.40<0.40 | Support=no_touch(L=1.30428 C=1.30541 S=1.29786) | PinBarB=body_0.40>0.35 | EngulfB=no_pattern | Inside=no_pattern | TrendBk=adx_22.3<28 | Pullback=ema_3.91xATR>0.3 | MomentumB=rsi_75.3\u2209[45-65] | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "sell_reason": "ADX=22.3(\u226513) MACD=0.00120/0.00066 RSI=75.3 Trend=DOWN body=0.40 rng/atr=1.09 | ORB=no_break(E=1.30541\u2265L=1.30309) | Resistance=touches_1<2 | PinBarS=wick_0.5<2.5 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30011-0.00011) | TrendBk=no_break(L=1.30011) | CntTrend=no_extreme(RSI=75.3) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30096, EMA200=1.30187, Price=1.30541)",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "09:24:39",
       "pair": "EUR_USD",
       "reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
       "buy_reason": "Filtered: ORB[BUY=no_signal / SELL=no_signal] | Support[BUY=no_signal / SELL=no_signal] | Resistance[BUY=no_signal / SELL=matched_blocked(MACD,H1)] | Pin Bar[BUY=no_signal / SELL=no_signal] | Engulfing[BUY=no_signal / SELL=no_signal] | Inside Bar[BUY=no_signal / SELL=no_signal] | Breakout[BUY=matched_blocked(H1) / SELL=no_signal] | Trend Breakout[BUY=no_signal / SELL=no_signal] | Counter Trend Breakout[BUY=no_signal / SELL=no_signal] | Pullback[BUY=no_signal / SELL=no_signal] | Momentum[BUY=no_signal / SELL=no_signal]",
