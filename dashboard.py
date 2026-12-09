@@ -249,6 +249,8 @@ def fetch_status():
             data["blocked_pairs"] = []
             data["active_pairs"] = ["EUR_USD", "GBP_USD"]
             data["next_news_event"] = None
+            data["today_news_events"] = []
+            data["active_news_pauses"] = []
             data["bot_status"] = "stopped"
     except (ValueError, TypeError):
         pass
@@ -705,6 +707,7 @@ def render_dashboard():
     # Elle indique : devise, heure, impact, paires concernees, taille appliquee, et cutoff = news_time - 7 min.
     # Elle ne veut PAS dire "toute la journee a 50%" : le downsizing ne s'applique qu'aux trades ouverts
     # entre 07:00 et news_time - 7 min, sur la ou les paires concernees uniquement.
+    # Le downsizing est reserve aux evenements programmes entre 07:00 et 11:00 ET.
     next_news = data.get("next_news_event")
     if isinstance(next_news, dict):
         news_title = next_news.get("title", "")
@@ -713,7 +716,12 @@ def render_dashboard():
         news_currency = next_news.get("currency", "")
         news_pairs = next_news.get("pairs", [])
         if news_title:
-            if news_currency:
+            try:
+                event_hour, event_minute = [int(part) for part in str(news_time).split(":")[:2]]
+                downsize_eligible = (event_hour < 11) or (event_hour == 11 and event_minute == 0)
+            except (ValueError, TypeError):
+                downsize_eligible = False
+            if downsize_eligible and news_currency:
                 if news_currency in ("EUR", "GBP", "USD"):
                     if news_pairs:
                         news_factor = news_size_factor_from_impact(news_impact)
@@ -727,50 +735,34 @@ def render_dashboard():
                                 downsize_html,
                                 unsafe_allow_html=True
                             )
-    # ---------- Banniere PAUSE news (fenetre sans nouvelle position) ----------
-    # Fenetre bot : de news_time - 7 min a news_time + 10 min, sur les paires concernees uniquement.
-    # Un trade deja ouvert n'est PAS ferme par la pause. Une news d'une devise non liee ne bloque pas une paire.
-    if pause_until > now_mtl.timestamp():
-        resume_time = datetime.fromtimestamp(
-            pause_until,
-            MONTREAL_TZ
-        ).strftime('%H:%M')
-        news_event = data.get("next_news_event", {})
+    # ---------- Banniere PAUSE News : toutes les fenetres actives du jour ----------
+    # Le calendrier complet est publie dans status.json. Le dashboard calcule
+    # les fenetres localement, meme si le bot a termine son execution avant une news.
+    today_news_events = data.get("today_news_events", [])
+    if not isinstance(today_news_events, list):
+        today_news_events = []
+    now_ts = now_mtl.timestamp()
+    for news_event in today_news_events:
         if not isinstance(news_event, dict):
-            news_event = {}
-        event_title = news_event.get("title", "")
-        event_time = news_event.get("time", "")
-        event_currency = news_event.get("currency", "")
-        event_impact = news_event.get("impact", "")
-        blocked_pairs = data.get("blocked_pairs", [])
-        active_pairs = data.get("active_pairs", [])
-        if blocked_pairs:
-            if active_pairs:
-                blocked_str = ", ".join(blocked_pairs)
-                active_str = ", ".join(active_pairs)
-                if event_title:
-                    if event_currency:
-                        banner_text = f"\U0001F4C5 {event_title} ({event_currency} - {event_impact}) at {event_time} - No new position on {blocked_str} until {resume_time} (Active pairs: {active_str}) - Open trades are NOT closed"
-                    else:
-                        banner_text = f"\U0001F4C5 {event_title} at {event_time} - No new position on {blocked_str} until {resume_time} (Active pairs: {active_str}) - Open trades are NOT closed"
-                else:
-                    banner_text = f"\U0001F4C5 High-impact news detected - No new position on {blocked_str} until {resume_time} - Open trades are NOT closed"
-            else:
-                blocked_str = ", ".join(blocked_pairs)
-                if event_title:
-                    if event_currency:
-                        banner_text = f"\U0001F4C5 {event_title} ({event_currency} - {event_impact}) at {event_time} - No new position on {blocked_str} until {resume_time} - Open trades are NOT closed"
-                    else:
-                        banner_text = f"\U0001F4C5 {event_title} at {event_time} - No new position on {blocked_str} until {resume_time} - Open trades are NOT closed"
-                else:
-                    banner_text = f"\U0001F4C5 High-impact news detected - No new position on {blocked_str} until {resume_time} - Open trades are NOT closed"
-        else:
-            banner_text = f"\U0001F4C5 High-impact news detected - No new position until {resume_time} - Open trades are NOT closed"
-        banner_html = f'<div class="news-pause-banner">{banner_text}</div>'
-        st.markdown(
-            banner_html,
-            unsafe_allow_html=True
+            continue
+        pause_start = safe_float(news_event.get("pause_start"), 0.0)
+        pause_until_ts = safe_float(news_event.get("pause_until"), 0.0)
+        if not (pause_start <= now_ts < pause_until_ts):
+            continue
+        event_title = _escape_html(news_event.get("title", "News"))
+        pause_end = _escape_html(news_event.get("pause_end_time", ""))
+        blocked_pairs = news_event.get("blocked_pairs", [])
+        if not isinstance(blocked_pairs, list):
+            blocked_pairs = []
+        blocked_text = _escape_html(", ".join(str(pair) for pair in blocked_pairs))
+        if not blocked_text:
+            continue
+        banner_text = (
+            f"⏸ News pause - {event_title} ongoing until "
+            f"{pause_end}. Blocked pairs: {blocked_text}."
         )
+        banner_html = f'<div class="news-pause-banner">{banner_text}</div>'
+        st.markdown(banner_html, unsafe_allow_html=True)
     st.markdown(
         '<div class="session-metrics">',
         unsafe_allow_html=True
