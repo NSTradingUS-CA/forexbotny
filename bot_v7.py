@@ -245,6 +245,7 @@ daily_start_balance = None
 _current_blocked_pairs = []
 _current_active_pairs = []
 _current_news_event = None
+_current_news_pause_events = []
 CLOSED_TRADES_FILE = 'closed_trades.json'
 REJECTED_FILE = 'rejected_signals.json'
 PAUSE_FILE = 'pause_state.json'
@@ -258,6 +259,8 @@ _last_closed_trades_data = None
 _candle_cache = {}
 _last_news_block_message_sent = False
 _last_news_pause_event = None
+_news_pause_notifications_sent = set()
+_news_pause_lift_notifications_sent = set()
 _last_reminder_minute = None
 _critical_alert_sent = False
 _regime_adverse_streak = 0
@@ -788,6 +791,12 @@ def get_news_position_size_info(pair, current_time):
     current_time = _news_localize(current_time)
     info = {'factor': 1.0, 'impact': None, 'currency': None, 'event': None, 'reason': 'Position size normal - No relevant news', 'note': ''}
     pair_events = get_news_events_for_pair(pair, current_time)
+    # Downsizing applies only to relevant events scheduled within 07:00-11:00 ET.
+    # Later events still trigger their own news pause, but cannot reduce morning trade size.
+    trading_end = current_time.replace(
+        hour=TRADING_HOURS_END, minute=0, second=0, microsecond=0
+    )
+    pair_events = [event for event in pair_events if event['time'] <= trading_end]
     if not pair_events:
         return info
     if is_news_no_trade_window(pair, current_time):
@@ -844,7 +853,12 @@ def build_startup_news_section(news_status):
         if index > 0:
             lines.append('')
         lines.append(f"• {item['title']} at {item['time_str']} ({item['date_str']})")
-        lines.append(f"<i>{item['pct']}% size ({item['impact']} impact) rule will apply if trade opened on {item['pairs_str']} before {item['cutoff_str']} today.</i>")
+        if item['time'].hour < TRADING_HOURS_END or (
+            item['time'].hour == TRADING_HOURS_END and item['time'].minute == 0
+        ):
+            lines.append(f"<i>{item['pct']}% size ({item['impact']} impact) rule may apply to {item['pairs_str']} trades opened before {item['cutoff_str']} today.</i>")
+        else:
+            lines.append("<i>News pause only. No position-size downsizing: event is outside the 07:00-11:00 trading window.</i>")
     return '\n'.join(lines)
 
 def get_status_next_news_event(now):
@@ -883,34 +897,104 @@ def log_news_trade_kept_running(now):
             send_telegram_message(f"▶️ <b>Trade kept running</b> - {pair} trade, {event['currency']} news: {event['title']} at {event['time'].strftime('%H:%M')} - currency not involved.")
 
 def check_and_block_news(now):
-    global _current_blocked_pairs, _current_active_pairs, _current_news_event
+    global _current_blocked_pairs, _current_active_pairs, _current_news_event, _current_news_pause_events
     in_window = []
     for event in get_high_impact_news():
         window_start = event['time'] - timedelta(minutes=NEWS_BLOCK_PRE_MINUTES)
         window_end = event['time'] + timedelta(minutes=NEWS_BLOCK_POST_MINUTES)
         if window_start <= now <= window_end:
             in_window.append(event)
+
     if in_window:
         blocked_set = set()
+        active_pause_events = []
         for event in in_window:
-            for p in event['pairs']:
-                blocked_set.add(p)
+            event_pairs = [p for p in PAIRS if p in event.get('pairs', [])]
+            blocked_set.update(event_pairs)
+            active_pause_events.append({
+                'title': event['title'],
+                'time': event['time'],
+                'currency': event['currency'],
+                'impact': event['impact'],
+                'pairs': event_pairs,
+                'pause_until': event['time'] + timedelta(minutes=NEWS_BLOCK_POST_MINUTES)
+            })
+
         blocked_pairs = [p for p in PAIRS if p in blocked_set]
         primary_event = min(in_window, key=lambda e: e['time'])
-        pause_end_ts = max(e['time'] + timedelta(minutes=NEWS_BLOCK_POST_MINUTES) for e in in_window).timestamp()
+        pause_end_ts = max(item['pause_until'].timestamp() for item in active_pause_events)
         if get_pause_until() < pause_end_ts:
             set_pause_until(pause_end_ts)
+
         _current_blocked_pairs = blocked_pairs
         _current_active_pairs = [p for p in PAIRS if p not in blocked_pairs]
         _current_news_event = primary_event
+        _current_news_pause_events = active_pause_events
         return (True, primary_event, primary_event['time'] - now, blocked_pairs)
-    if get_pause_until() > 0 and now.timestamp() >= get_pause_until():
+
+    if get_pause_until() > 0:
+        # The active event list is authoritative. Clear any stale persisted
+        # timestamp as soon as no news pause window is active.
         set_pause_until(0)
-        live_log('News pause lifted - pause_until reached', force=True)
+        live_log('News pause lifted - no active news pause window', force=True)
+
     _current_blocked_pairs = []
     _current_active_pairs = list(PAIRS)
     _current_news_event = None
+    _current_news_pause_events = []
     return (False, None, None, [])
+
+
+def send_news_pause_lifecycle_notifications(now):
+    """Send one Telegram message when each news pause starts and one when it ends."""
+    now = _news_localize(now)
+    for event in get_high_impact_news():
+        event_time = _news_localize(event.get('time'))
+        pause_start = event_time - timedelta(minutes=NEWS_BLOCK_PRE_MINUTES)
+        pause_end = event_time + timedelta(minutes=NEWS_BLOCK_POST_MINUTES)
+        event_key = (
+            event_time.isoformat(),
+            str(event.get('currency', '')).upper(),
+            str(event.get('title', ''))
+        )
+        pairs = [pair for pair in PAIRS if pair in event.get('pairs', [])]
+        pairs_text = ', '.join(pairs) if pairs else 'None'
+
+        # Start notification: once, as soon as the event's pause window is active.
+        if pause_start <= now <= pause_end and event_key not in _news_pause_notifications_sent:
+            _news_pause_notifications_sent.add(event_key)
+            other_pairs = [pair for pair in PAIRS if pair not in pairs]
+            if other_pairs:
+                availability_text = 'Other pair(s) remain tradable.'
+            else:
+                availability_text = 'No other pair(s) remain tradable.'
+            start_message = (
+                f"⏸ News pause - {event['title']} at {event_time.strftime('%H:%M')}\n"
+                f"Blocked pairs: {pairs_text}. {availability_text}"
+            )
+            send_telegram_message(start_message)
+            live_log(
+                f"News pause started - {event['title']} at {event_time.strftime('%H:%M')}; "
+                f"blocked {pairs_text}; until {pause_end.strftime('%H:%M')}",
+                force=True
+            )
+
+        # Lift notification: once per event, after its own pause window ends.
+        if (now > pause_end
+                and event_key in _news_pause_notifications_sent
+                and event_key not in _news_pause_lift_notifications_sent):
+            _news_pause_lift_notifications_sent.add(event_key)
+            resume_message = (
+                f"✅ News pause lifted - {event['title']} at {pause_end.strftime('%H:%M')}\n"
+                f"Trading resumed for {pairs_text}."
+            )
+            send_telegram_message(resume_message)
+            live_log(
+                f"News pause lifted - {event['title']} at {pause_end.strftime('%H:%M')}; "
+                f"trading resumed for {pairs_text}",
+                force=True
+            )
+
 
 def cleanup_if_new_day(data, today_str, label):
     if data.get('last_cleanup') != today_str:
@@ -1053,6 +1137,33 @@ def save_status_json(force=False):
     now = datetime.now(tz)
     status = {'time': now.strftime('%Y-%m-%d %H:%M:%S'), 'bot_status': BOT_STATUS, 'version': 'V4-recalibre', 'setup_score_thresholds': SETUP_SCORE_THRESHOLDS, 'setup_priority': SETUP_PRIORITY, 'news_policy': 'downsizing at entry only - no News Partial / Full Close', 'session': {'trades_today': trades_today, 'max_trades': MAX_TRADES_PER_DAY, 'start': f'{TRADING_HOURS_START:02d}:00', 'end': f'{TRADING_HOURS_END:02d}:00'}, 'active_trade': None, 'next_news_event': None, 'strategy': 'H1 Multi-Setup V4 - priority scan, per-setup thresholds, BE 0.75R, trailing ATR after TP1 only', 'max_risk_per_trade_percent': max(RISK_PULLBACK, RISK_BREAKOUT, RISK_PINBAR, RISK_INSIDE_BAR, RISK_SUPPORT_RESISTANCE, RISK_MOMENTUM_CONTINU, RISK_ENGULFING, RISK_ORB, RISK_TREND_BREAKOUT, RISK_COUNTER_TREND_BREAKOUT), 'daily_loss_limit_percent': DAILY_LOSS_LIMIT_PERCENT, 'blocked_pairs': _current_blocked_pairs, 'active_pairs': _current_active_pairs}
     status['next_news_event'] = get_status_next_news_event(now)
+    status['today_news_events'] = [
+        {
+            'title': event['title'],
+            'event_time': event['time'].strftime('%H:%M'),
+            'event_timestamp': event['time'].timestamp(),
+            'pause_start': (event['time'] - timedelta(minutes=NEWS_BLOCK_PRE_MINUTES)).timestamp(),
+            'pause_until': (event['time'] + timedelta(minutes=NEWS_BLOCK_POST_MINUTES)).timestamp(),
+            'pause_end_time': (event['time'] + timedelta(minutes=NEWS_BLOCK_POST_MINUTES)).strftime('%I:%M %p').lstrip('0'),
+            'currency': event['currency'],
+            'impact': event['impact'].title(),
+            'blocked_pairs': list(event['pairs'])
+        }
+        for event in get_high_impact_news()
+        if event['time'].date() == now.date()
+    ]
+    status['active_news_pauses'] = [
+        {
+            'title': event['title'],
+            'event_time': event['time'].strftime('%H:%M'),
+            'pause_until': event['pause_until'].timestamp(),
+            'pause_end_time': event['pause_until'].strftime('%I:%M %p').lstrip('0'),
+            'currency': event['currency'],
+            'impact': event['impact'].title(),
+            'blocked_pairs': list(event['pairs'])
+        }
+        for event in _current_news_pause_events
+    ]
     if active_trade:
         pair = active_trade['pair']
         try:
@@ -2442,13 +2553,12 @@ def main():
                 live_log(f'Bot stopped - {shutdown_reason}', force=True)
                 break
 
+            # Telegram lifecycle notifications are event-specific: one message
+            # at each pause start and a separate message at each pause end.
+            send_news_pause_lifecycle_notifications(now)
             (blocked, news_event, time_until, blocked_pairs) = check_and_block_news(now)
             if blocked and news_event is not None:
-                _last_news_pause_event = {'title': news_event['title'], 'time_str': news_event['time'].strftime('%H:%M'), 'pairs': list(blocked_pairs)}
-                if not _last_news_block_message_sent:
-                    send_telegram_message(f"\u23F8 <b>News pause</b> - {news_event['title']} at {news_event['time'].strftime('%H:%M')}\nBlocked pairs: {', '.join(blocked_pairs)}. Other pair(s) remain tradable.")
-                    _last_news_block_message_sent = True
-                    live_log(f"News pause {news_event['title']} blocked {', '.join(blocked_pairs)}", force=True)
+                _last_news_block_message_sent = True
                 if active_trade is not None:
                     log_news_trade_kept_running(now)
                     manage_active_trade()
@@ -2457,15 +2567,7 @@ def main():
                 time.sleep(20)
                 continue
             else:
-                if _last_news_block_message_sent:
-                    _last_news_block_message_sent = False
-                    resume_title = _last_news_pause_event.get('title', 'News') if _last_news_pause_event else 'News'
-                    resume_time = _last_news_pause_event.get('time_str', '') if _last_news_pause_event else ''
-                    resume_pairs = _last_news_pause_event.get('pairs', []) if _last_news_pause_event else []
-                    resume_pairs_str = ', '.join(resume_pairs) if resume_pairs else 'EUR_USD, GBP_USD'
-                    send_telegram_message(f"✅ <b>News pause lifted</b> - {resume_title} at {resume_time}\nTrading resumed for {resume_pairs_str}.")
-                    live_log(f"News pause lifted - Trading resumed for {resume_pairs_str} after {resume_title}", force=True)
-                    _last_news_pause_event = None
+                _last_news_block_message_sent = False
 
             if active_trade is not None:
                 manage_active_trade()
