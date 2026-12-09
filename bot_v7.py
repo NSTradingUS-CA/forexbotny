@@ -2541,7 +2541,7 @@ def main():
             elif ((now.hour > SHUTDOWN_1205_HOUR or
                    (now.hour == SHUTDOWN_1205_HOUR and now.minute >= SHUTDOWN_1205_MINUTE))
                   and active_trade is None):
-                shutdown_reason = f"end-of-session (no active trade) at {now.strftime('%H:%M')}"
+                shutdown_reason = f"End of session (no active trade) at {now.strftime('%H:%M')}"
             elif active_trade is None and forced_close_happened:
                 shutdown_reason = "post forced-close (16:55-16:57)"
 
