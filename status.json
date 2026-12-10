@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-09 12:03:36",
+  "time": "2026-12-10 06:30:53",
   "bot_status": "running",
   "version": "V4-recalibre",
   "setup_score_thresholds": {
@@ -37,8 +37,8 @@
   },
   "active_trade": null,
   "next_news_event": {
-    "title": "FOMC Rate Decision / Powell Press Conference",
-    "time": "14:00",
+    "title": "US CPI / Core CPI",
+    "time": "08:30",
     "impact": "High",
     "currency": "USD",
     "pairs": [
@@ -53,5 +53,36 @@
   "active_pairs": [
     "EUR_USD",
     "GBP_USD"
-  ]
+  ],
+  "today_news_events": [
+    {
+      "title": "US CPI / Core CPI",
+      "event_time": "08:30",
+      "event_timestamp": 1796909400.0,
+      "pause_start": 1796908980.0,
+      "pause_until": 1796910000.0,
+      "pause_end_time": "8:40 AM",
+      "currency": "USD",
+      "impact": "High",
+      "blocked_pairs": [
+        "EUR_USD",
+        "GBP_USD"
+      ]
+    },
+    {
+      "title": "Weekly Unemployment Claims",
+      "event_time": "08:30",
+      "event_timestamp": 1796909400.0,
+      "pause_start": 1796908980.0,
+      "pause_until": 1796910000.0,
+      "pause_end_time": "8:40 AM",
+      "currency": "USD",
+      "impact": "Medium",
+      "blocked_pairs": [
+        "EUR_USD",
+        "GBP_USD"
+      ]
+    }
+  ],
+  "active_news_pauses": []
 }
