@@ -368,6 +368,186 @@
       "sell_reason": "ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=DOWN body=0.91 rng/atr=1.15 | ORB=no_range | Resistance=no_touch(H=1.08756 C=1.08611 R=1.08978) | PinBarS=body_0.91>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.08452-0.00013) | TrendBk=no_break(L=1.08138) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
       "score": 0,
       "setup_type": null
+    },
+    {
+      "time": "07:10:49",
+      "pair": "GBP_USD",
+      "reason": "BUY: ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=UP body=0.94 rng/atr=1.46 | ORB=no_range | Support=no_touch(L=1.30165 C=1.30167 S=1.29711) | PinBarB=wick_1.0<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.30541+0.00013) | TrendBk=no_break(H=1.30629) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167) || SELL: ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=DOWN body=0.94 rng/atr=1.46 | ORB=no_range | Resistance=no_touch(H=1.30353 C=1.30167 R=1.30629) | PinBarS=body_0.94>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30070-0.00013) | TrendBk=no_break(L=1.29711) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "buy_reason": "ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=UP body=0.94 rng/atr=1.46 | ORB=no_range | Support=no_touch(L=1.30165 C=1.30167 S=1.29711) | PinBarB=wick_1.0<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.30541+0.00013) | TrendBk=no_break(H=1.30629) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "sell_reason": "ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=DOWN body=0.94 rng/atr=1.46 | ORB=no_range | Resistance=no_touch(H=1.30353 C=1.30167 R=1.30629) | PinBarS=body_0.94>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30070-0.00013) | TrendBk=no_break(L=1.29711) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:11:22",
+      "pair": "EUR_USD",
+      "reason": "BUY: ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=UP body=0.91 rng/atr=1.15 | ORB=no_range | Support=touches_1<2 | PinBarB=wick_0.9<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.08978+0.00013) | TrendBk=no_break(H=1.08978) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611) || SELL: ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=DOWN body=0.91 rng/atr=1.15 | ORB=no_range | Resistance=no_touch(H=1.08756 C=1.08611 R=1.08978) | PinBarS=body_0.91>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.08452-0.00013) | TrendBk=no_break(L=1.08138) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "buy_reason": "ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=UP body=0.91 rng/atr=1.15 | ORB=no_range | Support=touches_1<2 | PinBarB=wick_0.9<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.08978+0.00013) | TrendBk=no_break(H=1.08978) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "sell_reason": "ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=DOWN body=0.91 rng/atr=1.15 | ORB=no_range | Resistance=no_touch(H=1.08756 C=1.08611 R=1.08978) | PinBarS=body_0.91>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.08452-0.00013) | TrendBk=no_break(L=1.08138) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:11:22",
+      "pair": "GBP_USD",
+      "reason": "BUY: ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=UP body=0.94 rng/atr=1.46 | ORB=no_range | Support=no_touch(L=1.30165 C=1.30167 S=1.29711) | PinBarB=wick_1.0<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.30541+0.00013) | TrendBk=no_break(H=1.30629) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167) || SELL: ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=DOWN body=0.94 rng/atr=1.46 | ORB=no_range | Resistance=no_touch(H=1.30353 C=1.30167 R=1.30629) | PinBarS=body_0.94>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30070-0.00013) | TrendBk=no_break(L=1.29711) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "buy_reason": "ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=UP body=0.94 rng/atr=1.46 | ORB=no_range | Support=no_touch(L=1.30165 C=1.30167 S=1.29711) | PinBarB=wick_1.0<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.30541+0.00013) | TrendBk=no_break(H=1.30629) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "sell_reason": "ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=DOWN body=0.94 rng/atr=1.46 | ORB=no_range | Resistance=no_touch(H=1.30353 C=1.30167 R=1.30629) | PinBarS=body_0.94>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30070-0.00013) | TrendBk=no_break(L=1.29711) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:11:52",
+      "pair": "EUR_USD",
+      "reason": "BUY: ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=UP body=0.91 rng/atr=1.15 | ORB=no_range | Support=touches_1<2 | PinBarB=wick_0.9<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.08978+0.00013) | TrendBk=no_break(H=1.08978) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611) || SELL: ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=DOWN body=0.91 rng/atr=1.15 | ORB=no_range | Resistance=no_touch(H=1.08756 C=1.08611 R=1.08978) | PinBarS=body_0.91>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.08452-0.00013) | TrendBk=no_break(L=1.08138) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "buy_reason": "ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=UP body=0.91 rng/atr=1.15 | ORB=no_range | Support=touches_1<2 | PinBarB=wick_0.9<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.08978+0.00013) | TrendBk=no_break(H=1.08978) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "sell_reason": "ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=DOWN body=0.91 rng/atr=1.15 | ORB=no_range | Resistance=no_touch(H=1.08756 C=1.08611 R=1.08978) | PinBarS=body_0.91>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.08452-0.00013) | TrendBk=no_break(L=1.08138) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:11:52",
+      "pair": "GBP_USD",
+      "reason": "BUY: ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=UP body=0.94 rng/atr=1.46 | ORB=no_range | Support=no_touch(L=1.30165 C=1.30167 S=1.29711) | PinBarB=wick_1.0<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.30541+0.00013) | TrendBk=no_break(H=1.30629) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167) || SELL: ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=DOWN body=0.94 rng/atr=1.46 | ORB=no_range | Resistance=no_touch(H=1.30353 C=1.30167 R=1.30629) | PinBarS=body_0.94>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30070-0.00013) | TrendBk=no_break(L=1.29711) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "buy_reason": "ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=UP body=0.94 rng/atr=1.46 | ORB=no_range | Support=no_touch(L=1.30165 C=1.30167 S=1.29711) | PinBarB=wick_1.0<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.30541+0.00013) | TrendBk=no_break(H=1.30629) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "sell_reason": "ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=DOWN body=0.94 rng/atr=1.46 | ORB=no_range | Resistance=no_touch(H=1.30353 C=1.30167 R=1.30629) | PinBarS=body_0.94>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30070-0.00013) | TrendBk=no_break(L=1.29711) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:12:25",
+      "pair": "EUR_USD",
+      "reason": "BUY: ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=UP body=0.91 rng/atr=1.15 | ORB=no_range | Support=touches_1<2 | PinBarB=wick_0.9<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.08978+0.00013) | TrendBk=no_break(H=1.08978) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611) || SELL: ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=DOWN body=0.91 rng/atr=1.15 | ORB=no_range | Resistance=no_touch(H=1.08756 C=1.08611 R=1.08978) | PinBarS=body_0.91>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.08452-0.00013) | TrendBk=no_break(L=1.08138) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "buy_reason": "ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=UP body=0.91 rng/atr=1.15 | ORB=no_range | Support=touches_1<2 | PinBarB=wick_0.9<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.08978+0.00013) | TrendBk=no_break(H=1.08978) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "sell_reason": "ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=DOWN body=0.91 rng/atr=1.15 | ORB=no_range | Resistance=no_touch(H=1.08756 C=1.08611 R=1.08978) | PinBarS=body_0.91>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.08452-0.00013) | TrendBk=no_break(L=1.08138) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:12:25",
+      "pair": "GBP_USD",
+      "reason": "BUY: ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=UP body=0.94 rng/atr=1.46 | ORB=no_range | Support=no_touch(L=1.30165 C=1.30167 S=1.29711) | PinBarB=wick_1.0<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.30541+0.00013) | TrendBk=no_break(H=1.30629) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167) || SELL: ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=DOWN body=0.94 rng/atr=1.46 | ORB=no_range | Resistance=no_touch(H=1.30353 C=1.30167 R=1.30629) | PinBarS=body_0.94>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30070-0.00013) | TrendBk=no_break(L=1.29711) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "buy_reason": "ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=UP body=0.94 rng/atr=1.46 | ORB=no_range | Support=no_touch(L=1.30165 C=1.30167 S=1.29711) | PinBarB=wick_1.0<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.30541+0.00013) | TrendBk=no_break(H=1.30629) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "sell_reason": "ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=DOWN body=0.94 rng/atr=1.46 | ORB=no_range | Resistance=no_touch(H=1.30353 C=1.30167 R=1.30629) | PinBarS=body_0.94>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30070-0.00013) | TrendBk=no_break(L=1.29711) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:12:56",
+      "pair": "EUR_USD",
+      "reason": "BUY: ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=UP body=0.91 rng/atr=1.15 | ORB=no_range | Support=touches_1<2 | PinBarB=wick_0.9<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.08978+0.00013) | TrendBk=no_break(H=1.08978) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611) || SELL: ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=DOWN body=0.91 rng/atr=1.15 | ORB=no_range | Resistance=no_touch(H=1.08756 C=1.08611 R=1.08978) | PinBarS=body_0.91>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.08452-0.00013) | TrendBk=no_break(L=1.08138) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "buy_reason": "ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=UP body=0.91 rng/atr=1.15 | ORB=no_range | Support=touches_1<2 | PinBarB=wick_0.9<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.08978+0.00013) | TrendBk=no_break(H=1.08978) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "sell_reason": "ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=DOWN body=0.91 rng/atr=1.15 | ORB=no_range | Resistance=no_touch(H=1.08756 C=1.08611 R=1.08978) | PinBarS=body_0.91>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.08452-0.00013) | TrendBk=no_break(L=1.08138) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:12:56",
+      "pair": "GBP_USD",
+      "reason": "BUY: ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=UP body=0.94 rng/atr=1.46 | ORB=no_range | Support=no_touch(L=1.30165 C=1.30167 S=1.29711) | PinBarB=wick_1.0<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.30541+0.00013) | TrendBk=no_break(H=1.30629) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167) || SELL: ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=DOWN body=0.94 rng/atr=1.46 | ORB=no_range | Resistance=no_touch(H=1.30353 C=1.30167 R=1.30629) | PinBarS=body_0.94>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30070-0.00013) | TrendBk=no_break(L=1.29711) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "buy_reason": "ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=UP body=0.94 rng/atr=1.46 | ORB=no_range | Support=no_touch(L=1.30165 C=1.30167 S=1.29711) | PinBarB=wick_1.0<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.30541+0.00013) | TrendBk=no_break(H=1.30629) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "sell_reason": "ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=DOWN body=0.94 rng/atr=1.46 | ORB=no_range | Resistance=no_touch(H=1.30353 C=1.30167 R=1.30629) | PinBarS=body_0.94>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30070-0.00013) | TrendBk=no_break(L=1.29711) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:13:27",
+      "pair": "EUR_USD",
+      "reason": "BUY: ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=UP body=0.91 rng/atr=1.15 | ORB=no_range | Support=touches_1<2 | PinBarB=wick_0.9<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.08978+0.00013) | TrendBk=no_break(H=1.08978) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611) || SELL: ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=DOWN body=0.91 rng/atr=1.15 | ORB=no_range | Resistance=no_touch(H=1.08756 C=1.08611 R=1.08978) | PinBarS=body_0.91>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.08452-0.00013) | TrendBk=no_break(L=1.08138) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "buy_reason": "ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=UP body=0.91 rng/atr=1.15 | ORB=no_range | Support=touches_1<2 | PinBarB=wick_0.9<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.08978+0.00013) | TrendBk=no_break(H=1.08978) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "sell_reason": "ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=DOWN body=0.91 rng/atr=1.15 | ORB=no_range | Resistance=no_touch(H=1.08756 C=1.08611 R=1.08978) | PinBarS=body_0.91>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.08452-0.00013) | TrendBk=no_break(L=1.08138) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:13:27",
+      "pair": "GBP_USD",
+      "reason": "BUY: ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=UP body=0.94 rng/atr=1.46 | ORB=no_range | Support=no_touch(L=1.30165 C=1.30167 S=1.29711) | PinBarB=wick_1.0<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.30541+0.00013) | TrendBk=no_break(H=1.30629) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167) || SELL: ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=DOWN body=0.94 rng/atr=1.46 | ORB=no_range | Resistance=no_touch(H=1.30353 C=1.30167 R=1.30629) | PinBarS=body_0.94>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30070-0.00013) | TrendBk=no_break(L=1.29711) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "buy_reason": "ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=UP body=0.94 rng/atr=1.46 | ORB=no_range | Support=no_touch(L=1.30165 C=1.30167 S=1.29711) | PinBarB=wick_1.0<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.30541+0.00013) | TrendBk=no_break(H=1.30629) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "sell_reason": "ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=DOWN body=0.94 rng/atr=1.46 | ORB=no_range | Resistance=no_touch(H=1.30353 C=1.30167 R=1.30629) | PinBarS=body_0.94>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30070-0.00013) | TrendBk=no_break(L=1.29711) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:13:57",
+      "pair": "EUR_USD",
+      "reason": "BUY: ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=UP body=0.91 rng/atr=1.15 | ORB=no_range | Support=touches_1<2 | PinBarB=wick_0.9<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.08978+0.00013) | TrendBk=no_break(H=1.08978) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611) || SELL: ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=DOWN body=0.91 rng/atr=1.15 | ORB=no_range | Resistance=no_touch(H=1.08756 C=1.08611 R=1.08978) | PinBarS=body_0.91>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.08452-0.00013) | TrendBk=no_break(L=1.08138) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "buy_reason": "ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=UP body=0.91 rng/atr=1.15 | ORB=no_range | Support=touches_1<2 | PinBarB=wick_0.9<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.08978+0.00013) | TrendBk=no_break(H=1.08978) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "sell_reason": "ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=DOWN body=0.91 rng/atr=1.15 | ORB=no_range | Resistance=no_touch(H=1.08756 C=1.08611 R=1.08978) | PinBarS=body_0.91>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.08452-0.00013) | TrendBk=no_break(L=1.08138) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:13:57",
+      "pair": "GBP_USD",
+      "reason": "BUY: ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=UP body=0.94 rng/atr=1.46 | ORB=no_range | Support=no_touch(L=1.30165 C=1.30167 S=1.29711) | PinBarB=wick_1.0<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.30541+0.00013) | TrendBk=no_break(H=1.30629) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167) || SELL: ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=DOWN body=0.94 rng/atr=1.46 | ORB=no_range | Resistance=no_touch(H=1.30353 C=1.30167 R=1.30629) | PinBarS=body_0.94>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30070-0.00013) | TrendBk=no_break(L=1.29711) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "buy_reason": "ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=UP body=0.94 rng/atr=1.46 | ORB=no_range | Support=no_touch(L=1.30165 C=1.30167 S=1.29711) | PinBarB=wick_1.0<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.30541+0.00013) | TrendBk=no_break(H=1.30629) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "sell_reason": "ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=DOWN body=0.94 rng/atr=1.46 | ORB=no_range | Resistance=no_touch(H=1.30353 C=1.30167 R=1.30629) | PinBarS=body_0.94>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30070-0.00013) | TrendBk=no_break(L=1.29711) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:14:28",
+      "pair": "EUR_USD",
+      "reason": "BUY: ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=UP body=0.91 rng/atr=1.15 | ORB=no_range | Support=touches_1<2 | PinBarB=wick_0.9<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.08978+0.00013) | TrendBk=no_break(H=1.08978) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611) || SELL: ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=DOWN body=0.91 rng/atr=1.15 | ORB=no_range | Resistance=no_touch(H=1.08756 C=1.08611 R=1.08978) | PinBarS=body_0.91>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.08452-0.00013) | TrendBk=no_break(L=1.08138) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "buy_reason": "ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=UP body=0.91 rng/atr=1.15 | ORB=no_range | Support=touches_1<2 | PinBarB=wick_0.9<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.08978+0.00013) | TrendBk=no_break(H=1.08978) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "sell_reason": "ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=DOWN body=0.91 rng/atr=1.15 | ORB=no_range | Resistance=no_touch(H=1.08756 C=1.08611 R=1.08978) | PinBarS=body_0.91>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.08452-0.00013) | TrendBk=no_break(L=1.08138) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:14:28",
+      "pair": "GBP_USD",
+      "reason": "BUY: ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=UP body=0.94 rng/atr=1.46 | ORB=no_range | Support=no_touch(L=1.30165 C=1.30167 S=1.29711) | PinBarB=wick_1.0<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.30541+0.00013) | TrendBk=no_break(H=1.30629) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167) || SELL: ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=DOWN body=0.94 rng/atr=1.46 | ORB=no_range | Resistance=no_touch(H=1.30353 C=1.30167 R=1.30629) | PinBarS=body_0.94>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30070-0.00013) | TrendBk=no_break(L=1.29711) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "buy_reason": "ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=UP body=0.94 rng/atr=1.46 | ORB=no_range | Support=no_touch(L=1.30165 C=1.30167 S=1.29711) | PinBarB=wick_1.0<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.30541+0.00013) | TrendBk=no_break(H=1.30629) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "sell_reason": "ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=DOWN body=0.94 rng/atr=1.46 | ORB=no_range | Resistance=no_touch(H=1.30353 C=1.30167 R=1.30629) | PinBarS=body_0.94>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30070-0.00013) | TrendBk=no_break(L=1.29711) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:14:59",
+      "pair": "EUR_USD",
+      "reason": "BUY: ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=UP body=0.91 rng/atr=1.15 | ORB=no_range | Support=touches_1<2 | PinBarB=wick_0.9<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.08978+0.00013) | TrendBk=no_break(H=1.08978) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611) || SELL: ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=DOWN body=0.91 rng/atr=1.15 | ORB=no_range | Resistance=no_touch(H=1.08756 C=1.08611 R=1.08978) | PinBarS=body_0.91>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.08452-0.00013) | TrendBk=no_break(L=1.08138) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "buy_reason": "ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=UP body=0.91 rng/atr=1.15 | ORB=no_range | Support=touches_1<2 | PinBarB=wick_0.9<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.08978+0.00013) | TrendBk=no_break(H=1.08978) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "sell_reason": "ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=DOWN body=0.91 rng/atr=1.15 | ORB=no_range | Resistance=no_touch(H=1.08756 C=1.08611 R=1.08978) | PinBarS=body_0.91>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.08452-0.00013) | TrendBk=no_break(L=1.08138) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:14:59",
+      "pair": "GBP_USD",
+      "reason": "BUY: ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=UP body=0.94 rng/atr=1.46 | ORB=no_range | Support=no_touch(L=1.30165 C=1.30167 S=1.29711) | PinBarB=wick_1.0<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.30541+0.00013) | TrendBk=no_break(H=1.30629) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167) || SELL: ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=DOWN body=0.94 rng/atr=1.46 | ORB=no_range | Resistance=no_touch(H=1.30353 C=1.30167 R=1.30629) | PinBarS=body_0.94>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30070-0.00013) | TrendBk=no_break(L=1.29711) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "buy_reason": "ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=UP body=0.94 rng/atr=1.46 | ORB=no_range | Support=no_touch(L=1.30165 C=1.30167 S=1.29711) | PinBarB=wick_1.0<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.30541+0.00013) | TrendBk=no_break(H=1.30629) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "sell_reason": "ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=DOWN body=0.94 rng/atr=1.46 | ORB=no_range | Resistance=no_touch(H=1.30353 C=1.30167 R=1.30629) | PinBarS=body_0.94>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30070-0.00013) | TrendBk=no_break(L=1.29711) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:15:30",
+      "pair": "EUR_USD",
+      "reason": "BUY: ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=UP body=0.91 rng/atr=1.15 | ORB=no_range | Support=touches_1<2 | PinBarB=wick_0.9<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.08978+0.00013) | TrendBk=no_break(H=1.08978) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611) || SELL: ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=DOWN body=0.91 rng/atr=1.15 | ORB=no_range | Resistance=no_touch(H=1.08756 C=1.08611 R=1.08978) | PinBarS=body_0.91>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.08452-0.00013) | TrendBk=no_break(L=1.08138) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "buy_reason": "ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=UP body=0.91 rng/atr=1.15 | ORB=no_range | Support=touches_1<2 | PinBarB=wick_0.9<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.08978+0.00013) | TrendBk=no_break(H=1.08978) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "sell_reason": "ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=DOWN body=0.91 rng/atr=1.15 | ORB=no_range | Resistance=no_touch(H=1.08756 C=1.08611 R=1.08978) | PinBarS=body_0.91>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.08452-0.00013) | TrendBk=no_break(L=1.08138) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:15:30",
+      "pair": "GBP_USD",
+      "reason": "BUY: ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=UP body=0.94 rng/atr=1.46 | ORB=no_range | Support=no_touch(L=1.30165 C=1.30167 S=1.29711) | PinBarB=wick_1.0<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.30541+0.00013) | TrendBk=no_break(H=1.30629) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167) || SELL: ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=DOWN body=0.94 rng/atr=1.46 | ORB=no_range | Resistance=no_touch(H=1.30353 C=1.30167 R=1.30629) | PinBarS=body_0.94>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30070-0.00013) | TrendBk=no_break(L=1.29711) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "buy_reason": "ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=UP body=0.94 rng/atr=1.46 | ORB=no_range | Support=no_touch(L=1.30165 C=1.30167 S=1.29711) | PinBarB=wick_1.0<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.30541+0.00013) | TrendBk=no_break(H=1.30629) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "sell_reason": "ADX=50.0(\u226513) MACD=-0.00053/-0.00029 RSI=39.8 Trend=DOWN body=0.94 rng/atr=1.46 | ORB=no_range | Resistance=no_touch(H=1.30353 C=1.30167 R=1.30629) | PinBarS=body_0.94>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.30070-0.00013) | TrendBk=no_break(L=1.29711) | CntTrend=no_extreme(RSI=39.8) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.30259, EMA200=1.30200, Price=1.30167)",
+      "score": 0,
+      "setup_type": null
+    },
+    {
+      "time": "07:16:02",
+      "pair": "EUR_USD",
+      "reason": "BUY: ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=UP body=0.91 rng/atr=1.15 | ORB=no_range | Support=touches_1<2 | PinBarB=wick_0.9<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.08978+0.00013) | TrendBk=no_break(H=1.08978) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611) || SELL: ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=DOWN body=0.91 rng/atr=1.15 | ORB=no_range | Resistance=no_touch(H=1.08756 C=1.08611 R=1.08978) | PinBarS=body_0.91>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.08452-0.00013) | TrendBk=no_break(L=1.08138) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "buy_reason": "ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=UP body=0.91 rng/atr=1.15 | ORB=no_range | Support=touches_1<2 | PinBarB=wick_0.9<2.5 | EngulfB=no_pattern | Inside=no_pattern | BreakoutB=no_break(H=1.08978+0.00013) | TrendBk=no_break(H=1.08978) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "sell_reason": "ADX=53.1(\u226516) MACD=-0.00053/-0.00030 RSI=43.1 Trend=DOWN body=0.91 rng/atr=1.15 | ORB=no_range | Resistance=no_touch(H=1.08756 C=1.08611 R=1.08978) | PinBarS=body_0.91>0.35 | EngulfS=no_pattern | Inside=no_pattern | BreakoutS=no_break(L=1.08452-0.00013) | TrendBk=no_break(L=1.08138) | CntTrend=no_extreme(RSI=43.1) | ...+2 | H1 gate: H1 BUY=BLOCKED / SELL=BLOCKED (EMA50=1.08702, EMA200=1.08696, Price=1.08611)",
+      "score": 0,
+      "setup_type": null
     }
   ],
   "last_cleanup": "2026-12-10"
