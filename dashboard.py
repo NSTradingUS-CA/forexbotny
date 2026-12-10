@@ -68,16 +68,6 @@ st.markdown(
         margin: 0.5rem 0;
         border-radius: 5px;
     }
-    .news-downsize-banner {
-        background-color: #6f42c1;
-        color: white;
-        text-align: center;
-        font-weight: bold;
-        font-size: 1rem;
-        padding: 0.6rem;
-        margin: 0.5rem 0;
-        border-radius: 5px;
-    }
     .footer {
         position: fixed;
         left: 0;
@@ -701,40 +691,6 @@ def render_dashboard():
         bot_is_running = False
     else:
         bot_is_running = check_bot_running()
-    # ---------- Banniere DOWNSIZE (nouvelle logique) ----------
-    # On lit UNIQUEMENT next_news_event du bot. On ne lit PLUS news_day_half_size.
-    # La banniere ne s'affiche que s'il y a une news EUR / GBP / USD avec des paires concernees.
-    # Elle indique : devise, heure, impact, paires concernees, taille appliquee, et cutoff = news_time - 7 min.
-    # Elle ne veut PAS dire "toute la journee a 50%" : le downsizing ne s'applique qu'aux trades ouverts
-    # entre 07:00 et news_time - 7 min, sur la ou les paires concernees uniquement.
-    # Le downsizing est reserve aux evenements programmes entre 07:00 et 11:00 ET.
-    next_news = data.get("next_news_event")
-    if isinstance(next_news, dict):
-        news_title = next_news.get("title", "")
-        news_time = next_news.get("time", "")
-        news_impact = next_news.get("impact", "")
-        news_currency = next_news.get("currency", "")
-        news_pairs = next_news.get("pairs", [])
-        if news_title:
-            try:
-                event_hour, event_minute = [int(part) for part in str(news_time).split(":")[:2]]
-                downsize_eligible = (event_hour < 11) or (event_hour == 11 and event_minute == 0)
-            except (ValueError, TypeError):
-                downsize_eligible = False
-            if downsize_eligible and news_currency:
-                if news_currency in ("EUR", "GBP", "USD"):
-                    if news_pairs:
-                        news_factor = news_size_factor_from_impact(news_impact)
-                        if news_factor < 1.0:
-                            news_pct = int(round(news_factor * 100))
-                            cutoff_str = news_downsize_cutoff_str(news_time)
-                            pairs_str = ", ".join(news_pairs)
-                            downsize_text = f"\U0001F4C9 DOWNSIZE {news_pct}% size ({news_impact} impact) - {news_currency} news: {news_title} at {news_time} - {pairs_str} trades opened before {cutoff_str} today"
-                            downsize_html = f'<div class="news-downsize-banner">{downsize_text}</div>'
-                            st.markdown(
-                                downsize_html,
-                                unsafe_allow_html=True
-                            )
     # ---------- Banniere PAUSE News : toutes les fenetres actives du jour ----------
     # Le calendrier complet est publie dans status.json. Le dashboard calcule
     # les fenetres localement, meme si le bot a termine son execution avant une news.
