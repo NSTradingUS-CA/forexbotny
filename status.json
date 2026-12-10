@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-10 08:19:39",
+  "time": "2026-12-10 08:24:39",
   "bot_status": "running",
   "version": "V4-recalibre",
   "setup_score_thresholds": {
@@ -49,11 +49,11 @@
   "strategy": "H1 Multi-Setup V4 - priority scan, per-setup thresholds, BE 0.75R, trailing ATR after TP1 only",
   "max_risk_per_trade_percent": 0.6,
   "daily_loss_limit_percent": 2.0,
-  "blocked_pairs": [],
-  "active_pairs": [
+  "blocked_pairs": [
     "EUR_USD",
     "GBP_USD"
   ],
+  "active_pairs": [],
   "today_news_events": [
     {
       "title": "US CPI / Core CPI",
@@ -84,5 +84,30 @@
       ]
     }
   ],
-  "active_news_pauses": []
+  "active_news_pauses": [
+    {
+      "title": "US CPI / Core CPI",
+      "event_time": "08:30",
+      "pause_until": 1796910000.0,
+      "pause_end_time": "8:40 AM",
+      "currency": "USD",
+      "impact": "High",
+      "blocked_pairs": [
+        "EUR_USD",
+        "GBP_USD"
+      ]
+    },
+    {
+      "title": "Weekly Unemployment Claims",
+      "event_time": "08:30",
+      "pause_until": 1796910000.0,
+      "pause_end_time": "8:40 AM",
+      "currency": "USD",
+      "impact": "Medium",
+      "blocked_pairs": [
+        "EUR_USD",
+        "GBP_USD"
+      ]
+    }
+  ]
 }
