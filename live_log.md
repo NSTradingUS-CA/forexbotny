@@ -1,8 +1,9 @@
 # Live Log - Forex Sniper
 
-Session of 2026-12-10 - Updated 08:40:07 ET - Bot: running
+Session of 2026-12-10 - Updated 08:40:09 ET - Bot: running
 
 - `06:30:50` Bot V4 started
 - `08:23:14` News pause started - US CPI / Core CPI at 08:30; blocked EUR_USD, GBP_USD; until 08:40
 - `08:23:16` News pause started - Weekly Unemployment Claims at 08:30; blocked EUR_USD, GBP_USD; until 08:40
 - `08:40:07` News pause lifted - US CPI / Core CPI at 08:40; trading resumed for EUR_USD, GBP_USD
+- `08:40:09` News pause lifted - Weekly Unemployment Claims at 08:40; trading resumed for EUR_USD, GBP_USD
