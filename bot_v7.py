@@ -2313,29 +2313,131 @@ def place_trade(pair, price, sl, tp, direction, setup_type, risk_pct, reason, df
             _oanda_order_alert(pair, detail)
             return False
 
-        tp1_order_id = None
+        # Re-anchor the planned protection levels to OANDA's confirmed MARKET fill.
+        # The original stop distance, TP1 R multiple and TP2 reward distance are
+        # preserved; only their absolute prices move with the actual entry.
+        fill_price_raw = _obj_get(fill_tx, 'price')
+        if fill_price_raw is None:
+            fill_price_raw = _obj_get(opened_trade, 'price')
         try:
-            tp1_units_signed = -tp1_units if direction == 'buy' else tp1_units
-            tp1_body = {'order': {'type': 'LIMIT', 'instrument': pair, 'units': str(tp1_units_signed), 'price': f'{tp1_price:.5f}', 'timeInForce': 'GTC', 'positionFill': 'REDUCE_ONLY'}}
-            tp1_resp = ctx.order.create(ACCOUNT_ID, data=tp1_body)
-            tp1_create_tx = _obj_get(getattr(tp1_resp, 'body', {}) or {}, 'orderCreateTransaction')
-            tp1_order_id = _obj_get(tp1_create_tx, 'id') if tp1_create_tx is not None else None
-        except Exception as e:
-            print(f'TP1 limit creation failed: {e}')
-            _oanda_order_alert(pair, f'TP1 LIMIT creation failed after confirmed entry: {type(e).__name__}: {e}')
+            fill_price = float(fill_price_raw)
+        except (TypeError, ValueError):
+            fill_price = 0.0
+        if not (fill_price > 0):
+            _execution_uncertain = True
+            detail = f'Confirmed OANDA fill has no valid execution price; trade_id={trade_id}; fill={str(fill_tx)[:500]}'
+            live_log(f'🚨 {pair} {detail}', force=True)
+            _oanda_order_alert(pair, detail)
+            return False
+
+        planned_sl_distance = sl_distance
+        planned_tp2_distance = abs(tp2_price - entry)
+        if direction == 'buy':
+            reanchored_sl = round(fill_price - planned_sl_distance, 5)
+            reanchored_tp1 = round(fill_price + planned_sl_distance * TP1_R_MULT, 5)
+            reanchored_tp2 = round(fill_price + planned_tp2_distance, 5)
+        else:
+            reanchored_sl = round(fill_price + planned_sl_distance, 5)
+            reanchored_tp1 = round(fill_price - planned_sl_distance * TP1_R_MULT, 5)
+            reanchored_tp2 = round(fill_price - planned_tp2_distance, 5)
+
+        # OANDA already created SL/TP2 with the MARKET order. Replace both
+        # dependent orders on the confirmed Trade so the server-side protection
+        # matches the actual fill, and verify OANDA confirms both replacements.
+        protection_reanchored = False
+        immediate_protective_fill = False
+        protection_body = {
+            'stopLoss': {'price': f'{reanchored_sl:.5f}', 'timeInForce': 'GTC'},
+            'takeProfit': {'price': f'{reanchored_tp2:.5f}', 'timeInForce': 'GTC'}
+        }
+        protection_url = f'https://{OANDA_URL}/v3/accounts/{ACCOUNT_ID}/trades/{trade_id}/orders'
+        try:
+            protection_resp = _oanda_http_retry('PUT', protection_url, protection_body)
+            if protection_resp is not None and protection_resp.status_code == 200:
+                protection_result = protection_resp.json()
+                sl_confirmed = bool(
+                    protection_result.get('stopLossOrderTransaction')
+                    or protection_result.get('stopLossOrderFillTransaction')
+                )
+                tp2_confirmed = bool(
+                    protection_result.get('takeProfitOrderTransaction')
+                    or protection_result.get('takeProfitOrderFillTransaction')
+                )
+                protection_reanchored = sl_confirmed and tp2_confirmed
+                immediate_protective_fill = bool(
+                    protection_result.get('stopLossOrderFillTransaction')
+                    or protection_result.get('takeProfitOrderFillTransaction')
+                )
+        except Exception as protection_error:
+            print(f'Post-fill SL/TP re-anchoring failed: {protection_error}')
+
+        if protection_reanchored:
+            sl = reanchored_sl
+            tp1_price = reanchored_tp1
+            tp2_price = reanchored_tp2
+            sl_distance = abs(fill_price - sl)
+            live_log(
+                f'🛡 Post-fill protection re-anchored {pair}: fill={fill_price:.5f} '
+                f'SL={sl:.5f} TP1={tp1_price:.5f} TP2={tp2_price:.5f} '
+                f'(planned SL distance preserved: {sl_distance / pip_size:.1f}p)',
+                force=True
+            )
+        else:
+            # Keep the original OANDA-attached SL/TP2 if their replacement was
+            # not positively confirmed. Track the actual fill and actual SL risk;
+            # do not pretend that the planned stop distance was preserved.
+            _execution_uncertain = True
+            sl_distance = abs(fill_price - sl)
+            if sl_distance <= 0:
+                detail = f'Post-fill protection update failed and existing SL is invalid; trade_id={trade_id}, fill={fill_price:.5f}, SL={sl:.5f}'
+                live_log(f'🚨 {pair} {detail}', force=True)
+                _oanda_order_alert(pair, detail)
+                return False
+            tp1_price = (
+                round(fill_price + sl_distance * TP1_R_MULT, 5)
+                if direction == 'buy'
+                else round(fill_price - sl_distance * TP1_R_MULT, 5)
+            )
+            detail = (
+                f'Post-fill SL/TP2 replacement was not confirmed by OANDA; '
+                f'keeping original attached protection. Trade {trade_id}, fill={fill_price:.5f}, '
+                f'actual SL distance={sl_distance / pip_size:.1f}p. New entries blocked.'
+            )
+            live_log(f'🚨 {pair} {detail}', force=True)
+            _oanda_order_alert(pair, detail)
+
+        tp1_order_id = None
+        if not immediate_protective_fill:
+            try:
+                tp1_units_signed = -tp1_units if direction == 'buy' else tp1_units
+                tp1_body = {'order': {'type': 'LIMIT', 'instrument': pair, 'units': str(tp1_units_signed), 'price': f'{tp1_price:.5f}', 'timeInForce': 'GTC', 'positionFill': 'REDUCE_ONLY'}}
+                tp1_resp = ctx.order.create(ACCOUNT_ID, data=tp1_body)
+                tp1_create_tx = _obj_get(getattr(tp1_resp, 'body', {}) or {}, 'orderCreateTransaction')
+                tp1_order_id = _obj_get(tp1_create_tx, 'id') if tp1_create_tx is not None else None
+                if tp1_order_id is None:
+                    _execution_uncertain = True
+                    _oanda_order_alert(pair, f'TP1 LIMIT response did not contain orderCreateTransaction.id after confirmed entry {trade_id}.')
+            except Exception as e:
+                print(f'TP1 limit creation failed: {e}')
+                _execution_uncertain = True
+                _oanda_order_alert(pair, f'TP1 LIMIT creation failed after confirmed entry: {type(e).__name__}: {e}')
 
         atr_val = float(df.iloc[-1]['atr']) if pd.notna(df.iloc[-1]['atr']) else 0.0
-        active_trade = {'trade_id': str(trade_id), 'tp1_order_id': tp1_order_id, 'pair': pair, 'units': units_signed, 'initial_units': abs(units_signed), 'entry_price': entry, 'sl': sl, 'tp1': tp1_price, 'tp2': tp2_price, 'tp2_initial': tp2_price, 'tp2_initial_locked': False, 'tp': tp2_price, 'direction': direction, 'setup_type': setup_type, 'risk_percent': base_risk_pct, 'base_risk_percent': base_risk_pct, 'adjusted_risk_percent': adjusted_risk_pct, 'news_factor': factor, 'news_impact': news_info.get('impact'), 'news_currency': news_info.get('currency'), 'initial_risk': sl_distance, 'be_triggered': False, 'tp1_hit': False, 'tp2_widened': False, 'peak_profit_pips': 0.0, 'last_peak_time': now.isoformat(), 'time_lock_done': False, 'regime_adverse_handled': False, 'checkpoint_sent': False, 'opened_at': now.isoformat(), 'atr': atr_val, 'quality_score': None, 'early_secure_done': False, 'early_widen_done': False, 'phase': 0, 'trailing_active': False}
+        active_trade = {'trade_id': str(trade_id), 'tp1_order_id': tp1_order_id, 'pair': pair, 'units': units_signed, 'initial_units': abs(units_signed), 'entry_price': fill_price, 'sl': sl, 'tp1': tp1_price, 'tp2': tp2_price, 'tp2_initial': tp2_price, 'tp2_initial_locked': False, 'tp': tp2_price, 'direction': direction, 'setup_type': setup_type, 'risk_percent': base_risk_pct, 'base_risk_percent': base_risk_pct, 'adjusted_risk_percent': adjusted_risk_pct, 'news_factor': factor, 'news_impact': news_info.get('impact'), 'news_currency': news_info.get('currency'), 'initial_risk': sl_distance, 'be_triggered': False, 'tp1_hit': False, 'tp2_widened': False, 'peak_profit_pips': 0.0, 'last_peak_time': now.isoformat(), 'time_lock_done': False, 'regime_adverse_handled': False, 'checkpoint_sent': False, 'opened_at': now.isoformat(), 'atr': atr_val, 'quality_score': None, 'early_secure_done': False, 'early_widen_done': False, 'phase': 0, 'trailing_active': False}
         trades_today += 1
         last_close_time = None
-        live_log(f"Trade opened: {pair} {direction} {setup_type} @ {entry:.5f} SL {sl:.5f} TP1 {tp1_price:.5f} TP2 {tp2_price:.5f} units {units} (normal {normal_units} x factor {factor:.2f}) base risk {base_risk_pct:.3f}% / effective risk {adjusted_risk_pct:.3f}% - {reason}", force=True)
-        slippage_pips_calc = abs(entry - signal_price) / pip_size
-        rr_ratio_calc = abs(tp2_price - entry) / sl_distance if sl_distance > 0 else 0.0
-        msg = f"✅ <b>Trade opened ({trades_today}/{MAX_TRADES_PER_DAY})</b>\nPair: {pair}\nSetup: {setup_type.upper()}\nType: {direction.upper()}\nBase risk: {base_risk_pct:.3f}%\nEffective risk after news sizing: {adjusted_risk_pct:.3f}%\nVolume: {units} units ({int(factor*100)}% of normal size)\nEntry: {entry:.5f} (slippage {slippage_pips_calc:.1f}p)\nSpread: {spread_pips:.2f} pips\nInitial SL (Fixed): {sl:.5f} — Phase 0, trailing OFF\nTP1: {tp1_price:.5f} ({TP1_R_MULT:.2f}R, {TP_PARTIAL_RATIO:.0%}) - Server-side Limit\nTP2: {tp2_price:.5f} ({rr_ratio_calc:.1f}R)\nR/R: 1:{rr_ratio_calc:.1f}\nTime: {datetime.now(tz).strftime('%Y-%m-%d %H:%M:%S')}"
+        live_log(f"Trade opened: {pair} {direction} {setup_type} @ {fill_price:.5f} SL {sl:.5f} TP1 {tp1_price:.5f} TP2 {tp2_price:.5f} units {units} (normal {normal_units} x factor {factor:.2f}) base risk {base_risk_pct:.3f}% / effective risk {adjusted_risk_pct:.3f}% - {reason}", force=True)
+        slippage_pips_calc = abs(fill_price - signal_price) / pip_size
+        rr_ratio_calc = abs(tp2_price - fill_price) / sl_distance if sl_distance > 0 else 0.0
+        msg = f"✅ <b>Trade opened ({trades_today}/{MAX_TRADES_PER_DAY})</b>\nPair: {pair}\nSetup: {setup_type.upper()}\nType: {direction.upper()}\nBase risk: {base_risk_pct:.3f}%\nEffective risk after news sizing: {adjusted_risk_pct:.3f}%\nVolume: {units} units ({int(factor*100)}% of normal size)\nEntry: {fill_price:.5f} (slippage {slippage_pips_calc:.1f}p)\nSpread: {spread_pips:.2f} pips\nInitial SL (Fixed): {sl:.5f} — Phase 0, trailing OFF\nTP1: {tp1_price:.5f} ({TP1_R_MULT:.2f}R, {TP_PARTIAL_RATIO:.0%}) - Server-side Limit\nTP2: {tp2_price:.5f} ({rr_ratio_calc:.1f}R)\nR/R: 1:{rr_ratio_calc:.1f}\nTime: {datetime.now(tz).strftime('%Y-%m-%d %H:%M:%S')}"
         if news_info.get('note'):
             msg += f"\n📰 {news_info['note']}"
         send_telegram_message(msg)
         save_status_json(force=True)
+        if immediate_protective_fill:
+            live_log(f'⚠ {pair} a protective order filled immediately during post-fill re-anchoring; synchronizing trade state.', force=True)
+            check_closed_trade()
+            save_status_json(force=True)
         return True
     except Exception as e:
         print(f'place_trade error: {e}')
