@@ -84,6 +84,7 @@ for _idx, _name in enumerate(SETUP_PRIORITY):
     SETUP_PRIORITY_INDEX[_name] = _idx
 ORB_MIN_PIPS = 10
 ORB_MAX_PIPS = 38
+ORB_STOP_BUFFER_PIPS = 1.0  # Stop is placed beyond the opposite ORB boundary.
 PINBAR_MIN_WICK_RATIO = 2.5
 PINBAR_MAX_BODY_RATIO = 0.35
 PINBAR_MIN_RANGE_ATR = 0.6
@@ -219,21 +220,34 @@ _live_log_buffer = []
 _last_live_push = None
 LIVE_LOG_PUSH_INTERVAL = 60
 
+# OANDA v20 uses poll_timeout for ordinary REST requests (not `timeout`).
+# The SDK passes this value directly to requests.Session.request(timeout=...).
+OANDA_POLL_TIMEOUT_SECONDS = 8
 try:
-    ctx = v20.Context(OANDA_URL, token=API_KEY, timeout=8.0)
-    print('✅ v20 Context: timeout=8.0 applied (SDK up-to-date)')
+    ctx = v20.Context(
+        OANDA_URL,
+        token=API_KEY,
+        poll_timeout=OANDA_POLL_TIMEOUT_SECONDS
+    )
 except TypeError:
+    # Compatibility path for older SDK builds that expose the setter instead.
     ctx = v20.Context(OANDA_URL, token=API_KEY)
-    print('⚠ v20 Context does not accept timeout kwarg — checking supported timeout setter')
-try:
-    _timeout_setter = getattr(ctx, 'set_timeout', None)
-    if callable(_timeout_setter):
-        _timeout_setter(8)
-        print('✅ v20 Context set_timeout(8) applied')
+    _poll_timeout_setter = getattr(ctx, 'set_poll_timeout', None)
+    if callable(_poll_timeout_setter):
+        _poll_timeout_setter(OANDA_POLL_TIMEOUT_SECONDS)
+    elif hasattr(ctx, 'poll_timeout'):
+        ctx.poll_timeout = OANDA_POLL_TIMEOUT_SECONDS
     else:
-        print('ℹ v20 Context has no set_timeout(); configured HTTP timeout remains SDK-dependent')
-except Exception as _timeout_error:
-    print(f'⚠ Could not apply v20 set_timeout(8): {_timeout_error}')
+        raise RuntimeError(
+            'Installed OANDA v20 SDK cannot configure poll_timeout; refusing to run with an unknown HTTP timeout'
+        )
+
+_effective_poll_timeout = getattr(ctx, 'poll_timeout', None)
+if _effective_poll_timeout is None or float(_effective_poll_timeout) != float(OANDA_POLL_TIMEOUT_SECONDS):
+    raise RuntimeError(
+        f'OANDA poll_timeout verification failed: expected {OANDA_POLL_TIMEOUT_SECONDS}s, got {_effective_poll_timeout!r}'
+    )
+print(f'✅ OANDA v20 REST poll_timeout verified: {_effective_poll_timeout}s')
 
 trades_today = 0
 last_trade_date = None
@@ -1516,12 +1530,42 @@ def get_daily_loss_status(balance):
     loss_pct = max(0.0, -total_loss / balance * 100) if balance > 0 else 0.0
     return (loss_pct, loss_pct >= DAILY_LOSS_LIMIT_PERCENT)
 
-def setup_stop_and_target(df, direction, entry, pair_config, setup_type='unknown'):
+def orb_stop_details(direction, entry, orb_high, orb_low):
+    """Return an ORB invalidation stop beyond the opposite edge of the opening range."""
+    if orb_high is None or orb_low is None:
+        return (None, None, 'opening range unavailable')
+    try:
+        orb_high = float(orb_high)
+        orb_low = float(orb_low)
+        entry = float(entry)
+    except (TypeError, ValueError):
+        return (None, None, 'opening range or entry is not numeric')
+    if not all(map(lambda x: pd.notna(x), (orb_high, orb_low, entry))) or orb_high <= orb_low:
+        return (None, None, 'opening range boundaries invalid')
+
+    # A BUY breakout is invalidated below the range low; a SELL breakdown
+    # is invalidated above the range high. This is ORB-specific and avoids
+    # using the unrelated generic 2x-ATR/three-candle structure stop.
+    buffer = ORB_STOP_BUFFER_PIPS * 0.0001
+    sl = (orb_low - buffer) if direction == 'buy' else (orb_high + buffer)
+    if direction == 'buy' and sl >= entry:
+        return (sl, None, 'BUY entry is not above the protective ORB stop')
+    if direction == 'sell' and sl <= entry:
+        return (sl, None, 'SELL entry is not below the protective ORB stop')
+    sl_pips = abs(entry - sl) / 0.0001
+    return (sl, sl_pips, None)
+
+def setup_stop_and_target(df, direction, entry, pair_config, setup_type='unknown', orb_high=None, orb_low=None):
     last = df.iloc[-1]
     atr = float(last['atr']) if pd.notna(last['atr']) else 0.0
     atr_mult = pair_config.get('ATR_MULTIPLIER', 2.0)
     max_sl = SETUP_MAX_SL_PIPS.get(setup_type, MAX_SL_PIPS_DEFAULT)
-    if direction == 'buy':
+
+    if setup_type == 'ORB':
+        sl, sl_pips, orb_error = orb_stop_details(direction, entry, orb_high, orb_low)
+        if orb_error or sl_pips is None:
+            return None
+    elif direction == 'buy':
         if setup_type == 'Breakout':
             sl = entry - atr * 1.15
         else:
@@ -1539,9 +1583,8 @@ def setup_stop_and_target(df, direction, entry, pair_config, setup_type='unknown
         if sl <= entry + 0.0008:
             return None
         sl_pips = (sl - entry) / 0.0001
-    if sl_pips < MIN_SL_PIPS:
-        return None
-    if sl_pips > max_sl:
+
+    if sl_pips < MIN_SL_PIPS or sl_pips > max_sl:
         return None
     rr_key = {'Pullback': 'pullback', 'Engulfing': 'engulfing', 'Pin Bar': 'pinbar', 'Inside Bar': 'insidebar', 'Support': 'sr', 'Resistance': 'sr', 'Momentum': 'momentum', 'ORB': 'orb', 'Breakout': 'breakout', 'Trend Breakout': 'trendbreakout', 'Counter Trend Breakout': 'countertrendbreakout'}.get(setup_type, 'pullback')
     rr = SETUP_RR.get(rr_key, 2.0)
@@ -1594,7 +1637,14 @@ def compute_quality_score(df, setup_type, instrument):
         score += 5
     entry = float(c['c'])
     direction = 'buy' if float(c['c']) > float(c['o']) else 'sell'
-    levels = setup_stop_and_target(df, direction, entry, PAIR_CONFIG.get(instrument, {}), setup_type)
+    if setup_type == 'ORB':
+        score_orb_high, score_orb_low = get_orb_for_pair(instrument)
+    else:
+        score_orb_high, score_orb_low = (None, None)
+    levels = setup_stop_and_target(
+        df, direction, entry, PAIR_CONFIG.get(instrument, {}), setup_type,
+        orb_high=score_orb_high, orb_low=score_orb_low
+    )
     if levels is not None:
         sl_pips = levels[2]
         if sl_pips <= 15:
@@ -2119,9 +2169,24 @@ def check_signal(df, instrument):
                 break
     if best['setup_type'] == 'Counter Trend Breakout' and count_counter_trend_today() >= MAX_COUNTER_TREND_PER_DAY:
         return (False, None, None, None, None, None, None, None, best['score'], f"CntTrend max {MAX_COUNTER_TREND_PER_DAY}/day (count={count_counter_trend_today()})")
-    levels = setup_stop_and_target(df, best['direction'], entry, PAIR_CONFIG[instrument], best['setup_type'])
+    levels = setup_stop_and_target(
+        df, best['direction'], entry, PAIR_CONFIG[instrument], best['setup_type'],
+        orb_high=orb_high, orb_low=orb_low
+    )
     if levels is None:
-        return (False, None, None, None, None, None, None, None, best['score'], f"{best['setup_type']} SL out of range (max {SETUP_MAX_SL_PIPS.get(best['setup_type'], MAX_SL_PIPS_DEFAULT)}p)")
+        if best['setup_type'] == 'ORB':
+            orb_sl, orb_sl_pips, orb_error = orb_stop_details(best['direction'], entry, orb_high, orb_low)
+            if orb_error:
+                reject_detail = f'ORB stop unavailable: {orb_error}'
+            elif orb_sl_pips is not None and orb_sl_pips < MIN_SL_PIPS:
+                reject_detail = f'ORB stop too tight: {orb_sl_pips:.1f}p < {MIN_SL_PIPS}p (SL={orb_sl:.5f})'
+            elif orb_sl_pips is not None and orb_sl_pips > SETUP_MAX_SL_PIPS['ORB']:
+                reject_detail = f'ORB range-invalidation SL too wide: {orb_sl_pips:.1f}p > {SETUP_MAX_SL_PIPS["ORB"]}p (entry={entry:.5f}, SL={orb_sl:.5f}, ORH={float(orb_high):.5f}, ORL={float(orb_low):.5f})'
+            else:
+                reject_detail = f'ORB stop invalid (entry={entry:.5f}, SL={orb_sl:.5f}, distance={orb_sl_pips})'
+        else:
+            reject_detail = f"{best['setup_type']} SL out of range (max {SETUP_MAX_SL_PIPS.get(best['setup_type'], MAX_SL_PIPS_DEFAULT)}p)"
+        return (False, None, None, None, None, None, None, None, best['score'], reject_detail)
     (sl, tp, sl_pips, rr) = levels
     risk_map = {'Pullback': RISK_PULLBACK, 'Breakout': RISK_BREAKOUT, 'Pin Bar': RISK_PINBAR, 'Inside Bar': RISK_INSIDE_BAR, 'Support': RISK_SUPPORT_RESISTANCE, 'Resistance': RISK_SUPPORT_RESISTANCE, 'Momentum': RISK_MOMENTUM_CONTINU, 'Engulfing': RISK_ENGULFING, 'ORB': RISK_ORB, 'Trend Breakout': RISK_TREND_BREAKOUT, 'Counter Trend Breakout': RISK_COUNTER_TREND_BREAKOUT}
     base_risk = risk_map.get(best['setup_type'], 0.5)
@@ -2728,7 +2793,7 @@ def main():
                 pair_forced = active_trade['pair']
                 if close_full_position_market():
                     forced_close_happened = True
-                    send_telegram_message(f"🔒 <b>Trade closed (forced, end of session)</b>\nPair: {pair_forced}\nP&L before close: {pnl_forced_before_close:+.2f} CAD\nReason: End of session")
+                    send_telegram_message(f"🔒 <b>Trade closed (Forced, End of session)</b>\nPair: {pair_forced}\nP&L before close: {pnl_forced_before_close:+.2f} CAD\nReason: End of session")
                     live_log(f"Forced close 16:{now.minute:02d} {pair_forced} P&L {pnl_forced_before_close:+.2f} CAD", force=True)
                     time.sleep(2)
                     check_closed_trade()
@@ -2760,7 +2825,7 @@ def main():
             elif ((now.hour > SHUTDOWN_1205_HOUR or
                    (now.hour == SHUTDOWN_1205_HOUR and now.minute >= SHUTDOWN_1205_MINUTE))
                   and active_trade is None):
-                shutdown_reason = f"end-of-session (no active trade) at {now.strftime('%H:%M')}"
+                shutdown_reason = f"End of session (no active trade) at {now.strftime('%H:%M')}"
             elif active_trade is None and forced_close_happened:
                 shutdown_reason = "post forced-close (16:55-16:57)"
 
