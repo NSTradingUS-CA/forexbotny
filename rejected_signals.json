@@ -1,186 +1,6 @@
 {
   "signals": [
     {
-      "time": "10:11:31",
-      "pair": "GBP_USD",
-      "reason": "ORB SL out of range (max 45p)",
-      "buy_reason": "ORB SL out of range (max 45p)",
-      "sell_reason": "ORB SL out of range (max 45p)",
-      "score": 62.40209693121841,
-      "setup_type": null
-    },
-    {
-      "time": "10:12:04",
-      "pair": "EUR_USD",
-      "reason": "ORB SL out of range (max 45p)",
-      "buy_reason": "ORB SL out of range (max 45p)",
-      "sell_reason": "ORB SL out of range (max 45p)",
-      "score": 65.13425856402516,
-      "setup_type": null
-    },
-    {
-      "time": "10:12:04",
-      "pair": "GBP_USD",
-      "reason": "ORB SL out of range (max 45p)",
-      "buy_reason": "ORB SL out of range (max 45p)",
-      "sell_reason": "ORB SL out of range (max 45p)",
-      "score": 62.40209693121841,
-      "setup_type": null
-    },
-    {
-      "time": "10:12:34",
-      "pair": "EUR_USD",
-      "reason": "ORB SL out of range (max 45p)",
-      "buy_reason": "ORB SL out of range (max 45p)",
-      "sell_reason": "ORB SL out of range (max 45p)",
-      "score": 65.13425856402516,
-      "setup_type": null
-    },
-    {
-      "time": "10:12:34",
-      "pair": "GBP_USD",
-      "reason": "ORB SL out of range (max 45p)",
-      "buy_reason": "ORB SL out of range (max 45p)",
-      "sell_reason": "ORB SL out of range (max 45p)",
-      "score": 62.40209693121841,
-      "setup_type": null
-    },
-    {
-      "time": "10:13:06",
-      "pair": "EUR_USD",
-      "reason": "ORB SL out of range (max 45p)",
-      "buy_reason": "ORB SL out of range (max 45p)",
-      "sell_reason": "ORB SL out of range (max 45p)",
-      "score": 65.13425856402516,
-      "setup_type": null
-    },
-    {
-      "time": "10:13:06",
-      "pair": "GBP_USD",
-      "reason": "ORB SL out of range (max 45p)",
-      "buy_reason": "ORB SL out of range (max 45p)",
-      "sell_reason": "ORB SL out of range (max 45p)",
-      "score": 62.40209693121841,
-      "setup_type": null
-    },
-    {
-      "time": "10:13:37",
-      "pair": "EUR_USD",
-      "reason": "ORB SL out of range (max 45p)",
-      "buy_reason": "ORB SL out of range (max 45p)",
-      "sell_reason": "ORB SL out of range (max 45p)",
-      "score": 65.13425856402516,
-      "setup_type": null
-    },
-    {
-      "time": "10:13:37",
-      "pair": "GBP_USD",
-      "reason": "ORB SL out of range (max 45p)",
-      "buy_reason": "ORB SL out of range (max 45p)",
-      "sell_reason": "ORB SL out of range (max 45p)",
-      "score": 62.40209693121841,
-      "setup_type": null
-    },
-    {
-      "time": "10:14:09",
-      "pair": "EUR_USD",
-      "reason": "ORB SL out of range (max 45p)",
-      "buy_reason": "ORB SL out of range (max 45p)",
-      "sell_reason": "ORB SL out of range (max 45p)",
-      "score": 65.13425856402516,
-      "setup_type": null
-    },
-    {
-      "time": "10:14:09",
-      "pair": "GBP_USD",
-      "reason": "ORB SL out of range (max 45p)",
-      "buy_reason": "ORB SL out of range (max 45p)",
-      "sell_reason": "ORB SL out of range (max 45p)",
-      "score": 62.40209693121841,
-      "setup_type": null
-    },
-    {
-      "time": "10:14:39",
-      "pair": "EUR_USD",
-      "reason": "ORB SL out of range (max 45p)",
-      "buy_reason": "ORB SL out of range (max 45p)",
-      "sell_reason": "ORB SL out of range (max 45p)",
-      "score": 65.13425856402516,
-      "setup_type": null
-    },
-    {
-      "time": "10:14:39",
-      "pair": "GBP_USD",
-      "reason": "ORB SL out of range (max 45p)",
-      "buy_reason": "ORB SL out of range (max 45p)",
-      "sell_reason": "ORB SL out of range (max 45p)",
-      "score": 62.40209693121841,
-      "setup_type": null
-    },
-    {
-      "time": "10:15:11",
-      "pair": "EUR_USD",
-      "reason": "ORB SL out of range (max 45p)",
-      "buy_reason": "ORB SL out of range (max 45p)",
-      "sell_reason": "ORB SL out of range (max 45p)",
-      "score": 65.13425856402516,
-      "setup_type": null
-    },
-    {
-      "time": "10:15:11",
-      "pair": "GBP_USD",
-      "reason": "ORB SL out of range (max 45p)",
-      "buy_reason": "ORB SL out of range (max 45p)",
-      "sell_reason": "ORB SL out of range (max 45p)",
-      "score": 62.40209693121841,
-      "setup_type": null
-    },
-    {
-      "time": "10:15:42",
-      "pair": "EUR_USD",
-      "reason": "ORB SL out of range (max 45p)",
-      "buy_reason": "ORB SL out of range (max 45p)",
-      "sell_reason": "ORB SL out of range (max 45p)",
-      "score": 65.13425856402516,
-      "setup_type": null
-    },
-    {
-      "time": "10:15:42",
-      "pair": "GBP_USD",
-      "reason": "ORB SL out of range (max 45p)",
-      "buy_reason": "ORB SL out of range (max 45p)",
-      "sell_reason": "ORB SL out of range (max 45p)",
-      "score": 62.40209693121841,
-      "setup_type": null
-    },
-    {
-      "time": "10:16:14",
-      "pair": "EUR_USD",
-      "reason": "ORB SL out of range (max 45p)",
-      "buy_reason": "ORB SL out of range (max 45p)",
-      "sell_reason": "ORB SL out of range (max 45p)",
-      "score": 65.13425856402516,
-      "setup_type": null
-    },
-    {
-      "time": "10:16:14",
-      "pair": "GBP_USD",
-      "reason": "ORB SL out of range (max 45p)",
-      "buy_reason": "ORB SL out of range (max 45p)",
-      "sell_reason": "ORB SL out of range (max 45p)",
-      "score": 62.40209693121841,
-      "setup_type": null
-    },
-    {
-      "time": "10:16:45",
-      "pair": "EUR_USD",
-      "reason": "ORB SL out of range (max 45p)",
-      "buy_reason": "ORB SL out of range (max 45p)",
-      "sell_reason": "ORB SL out of range (max 45p)",
-      "score": 65.13425856402516,
-      "setup_type": null
-    },
-    {
       "time": "10:16:45",
       "pair": "GBP_USD",
       "reason": "ORB SL out of range (max 45p)",
@@ -893,6 +713,186 @@
     },
     {
       "time": "10:37:49",
+      "pair": "EUR_USD",
+      "reason": "ORB SL out of range (max 45p)",
+      "buy_reason": "ORB SL out of range (max 45p)",
+      "sell_reason": "ORB SL out of range (max 45p)",
+      "score": 65.13425856402516,
+      "setup_type": null
+    },
+    {
+      "time": "10:37:49",
+      "pair": "GBP_USD",
+      "reason": "ORB SL out of range (max 45p)",
+      "buy_reason": "ORB SL out of range (max 45p)",
+      "sell_reason": "ORB SL out of range (max 45p)",
+      "score": 62.40209693121841,
+      "setup_type": null
+    },
+    {
+      "time": "10:38:22",
+      "pair": "EUR_USD",
+      "reason": "ORB SL out of range (max 45p)",
+      "buy_reason": "ORB SL out of range (max 45p)",
+      "sell_reason": "ORB SL out of range (max 45p)",
+      "score": 65.13425856402516,
+      "setup_type": null
+    },
+    {
+      "time": "10:38:22",
+      "pair": "GBP_USD",
+      "reason": "ORB SL out of range (max 45p)",
+      "buy_reason": "ORB SL out of range (max 45p)",
+      "sell_reason": "ORB SL out of range (max 45p)",
+      "score": 62.40209693121841,
+      "setup_type": null
+    },
+    {
+      "time": "10:38:52",
+      "pair": "EUR_USD",
+      "reason": "ORB SL out of range (max 45p)",
+      "buy_reason": "ORB SL out of range (max 45p)",
+      "sell_reason": "ORB SL out of range (max 45p)",
+      "score": 65.13425856402516,
+      "setup_type": null
+    },
+    {
+      "time": "10:38:52",
+      "pair": "GBP_USD",
+      "reason": "ORB SL out of range (max 45p)",
+      "buy_reason": "ORB SL out of range (max 45p)",
+      "sell_reason": "ORB SL out of range (max 45p)",
+      "score": 62.40209693121841,
+      "setup_type": null
+    },
+    {
+      "time": "10:39:24",
+      "pair": "EUR_USD",
+      "reason": "ORB SL out of range (max 45p)",
+      "buy_reason": "ORB SL out of range (max 45p)",
+      "sell_reason": "ORB SL out of range (max 45p)",
+      "score": 65.13425856402516,
+      "setup_type": null
+    },
+    {
+      "time": "10:39:24",
+      "pair": "GBP_USD",
+      "reason": "ORB SL out of range (max 45p)",
+      "buy_reason": "ORB SL out of range (max 45p)",
+      "sell_reason": "ORB SL out of range (max 45p)",
+      "score": 62.40209693121841,
+      "setup_type": null
+    },
+    {
+      "time": "10:39:55",
+      "pair": "EUR_USD",
+      "reason": "ORB SL out of range (max 45p)",
+      "buy_reason": "ORB SL out of range (max 45p)",
+      "sell_reason": "ORB SL out of range (max 45p)",
+      "score": 65.13425856402516,
+      "setup_type": null
+    },
+    {
+      "time": "10:39:55",
+      "pair": "GBP_USD",
+      "reason": "ORB SL out of range (max 45p)",
+      "buy_reason": "ORB SL out of range (max 45p)",
+      "sell_reason": "ORB SL out of range (max 45p)",
+      "score": 62.40209693121841,
+      "setup_type": null
+    },
+    {
+      "time": "10:40:26",
+      "pair": "EUR_USD",
+      "reason": "ORB SL out of range (max 45p)",
+      "buy_reason": "ORB SL out of range (max 45p)",
+      "sell_reason": "ORB SL out of range (max 45p)",
+      "score": 65.13425856402516,
+      "setup_type": null
+    },
+    {
+      "time": "10:40:26",
+      "pair": "GBP_USD",
+      "reason": "ORB SL out of range (max 45p)",
+      "buy_reason": "ORB SL out of range (max 45p)",
+      "sell_reason": "ORB SL out of range (max 45p)",
+      "score": 62.40209693121841,
+      "setup_type": null
+    },
+    {
+      "time": "10:40:57",
+      "pair": "EUR_USD",
+      "reason": "ORB SL out of range (max 45p)",
+      "buy_reason": "ORB SL out of range (max 45p)",
+      "sell_reason": "ORB SL out of range (max 45p)",
+      "score": 65.13425856402516,
+      "setup_type": null
+    },
+    {
+      "time": "10:40:57",
+      "pair": "GBP_USD",
+      "reason": "ORB SL out of range (max 45p)",
+      "buy_reason": "ORB SL out of range (max 45p)",
+      "sell_reason": "ORB SL out of range (max 45p)",
+      "score": 62.40209693121841,
+      "setup_type": null
+    },
+    {
+      "time": "10:41:28",
+      "pair": "EUR_USD",
+      "reason": "ORB SL out of range (max 45p)",
+      "buy_reason": "ORB SL out of range (max 45p)",
+      "sell_reason": "ORB SL out of range (max 45p)",
+      "score": 65.13425856402516,
+      "setup_type": null
+    },
+    {
+      "time": "10:41:28",
+      "pair": "GBP_USD",
+      "reason": "ORB SL out of range (max 45p)",
+      "buy_reason": "ORB SL out of range (max 45p)",
+      "sell_reason": "ORB SL out of range (max 45p)",
+      "score": 62.40209693121841,
+      "setup_type": null
+    },
+    {
+      "time": "10:41:59",
+      "pair": "EUR_USD",
+      "reason": "ORB SL out of range (max 45p)",
+      "buy_reason": "ORB SL out of range (max 45p)",
+      "sell_reason": "ORB SL out of range (max 45p)",
+      "score": 65.13425856402516,
+      "setup_type": null
+    },
+    {
+      "time": "10:41:59",
+      "pair": "GBP_USD",
+      "reason": "ORB SL out of range (max 45p)",
+      "buy_reason": "ORB SL out of range (max 45p)",
+      "sell_reason": "ORB SL out of range (max 45p)",
+      "score": 62.40209693121841,
+      "setup_type": null
+    },
+    {
+      "time": "10:42:30",
+      "pair": "EUR_USD",
+      "reason": "ORB SL out of range (max 45p)",
+      "buy_reason": "ORB SL out of range (max 45p)",
+      "sell_reason": "ORB SL out of range (max 45p)",
+      "score": 65.13425856402516,
+      "setup_type": null
+    },
+    {
+      "time": "10:42:30",
+      "pair": "GBP_USD",
+      "reason": "ORB SL out of range (max 45p)",
+      "buy_reason": "ORB SL out of range (max 45p)",
+      "sell_reason": "ORB SL out of range (max 45p)",
+      "score": 62.40209693121841,
+      "setup_type": null
+    },
+    {
+      "time": "10:43:02",
       "pair": "EUR_USD",
       "reason": "ORB SL out of range (max 45p)",
       "buy_reason": "ORB SL out of range (max 45p)",
