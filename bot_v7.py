@@ -1728,8 +1728,12 @@ def _build_rejection_diagnostic(df, instrument, c, prev, prev2, sup, res, sup_to
 
     # Pin Bar
     body_abs = abs(float(c['c']) - float(c['o']))
-    wick_buy_num = max(0.0, float(c['o']) - float(c['l']))
-    wick_sell_num = max(0.0, float(c['h']) - float(c['o']))
+    open_price = float(c['o'])
+    close_price = float(c['c'])
+    low = float(c['l'])
+    high = float(c['h'])
+    wick_buy_num = max(0.0, min(open_price, close_price) - low)
+    wick_sell_num = max(0.0, high - max(open_price, close_price))
     wick_r_b = _pinbar_wick_body_ratio(wick_buy_num, body_abs)
     wick_r_s = _pinbar_wick_body_ratio(wick_sell_num, body_abs)
     close_pos = (float(c['c']) - float(c['l'])) / rng if rng > 0 else 0.5
@@ -1912,8 +1916,12 @@ def check_signal(df, instrument):
         if h1_down and res_touches >= SR_MIN_TOUCHES and float(c['h']) >= res * 0.999 and float(c['c']) < res and body_r2 >= 0.35:
             add('Resistance', 'sell', 'Resistance 2-touches rejection')
     body_abs = abs(float(c['c']) - float(c['o']))
-    wick_buy_num = max(0.0, float(c['o']) - float(c['l']))
-    wick_sell_num = max(0.0, float(c['h']) - float(c['o']))
+    open_price = float(c['o'])
+    close_price = float(c['c'])
+    low = float(c['l'])
+    high = float(c['h'])
+    wick_buy_num = max(0.0, min(open_price, close_price) - low)
+    wick_sell_num = max(0.0, high - max(open_price, close_price))
     wick_r_b = _pinbar_wick_body_ratio(wick_buy_num, body_abs)
     wick_r_s = _pinbar_wick_body_ratio(wick_sell_num, body_abs)
     body_ratio_c = float(c['body_ratio']) if pd.notna(c['body_ratio']) else 1.0
