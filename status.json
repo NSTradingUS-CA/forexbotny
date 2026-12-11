@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-11 09:49:31",
+  "time": "2026-12-11 09:55:00",
   "bot_status": "running",
   "version": "V4-recalibre",
   "setup_score_thresholds": {
@@ -38,7 +38,7 @@
   "active_trade": null,
   "next_news_event": {
     "title": "Fed Chair Powell / Fed Member Speech",
-    "time": "09:40",
+    "time": "14:00",
     "impact": "Medium",
     "currency": "USD",
     "pairs": [
@@ -49,11 +49,11 @@
   "strategy": "H1 Multi-Setup V4 - priority scan, per-setup thresholds, BE 0.75R, trailing ATR after TP1 only",
   "max_risk_per_trade_percent": 0.6,
   "daily_loss_limit_percent": 2.0,
-  "blocked_pairs": [
+  "blocked_pairs": [],
+  "active_pairs": [
     "EUR_USD",
     "GBP_USD"
   ],
-  "active_pairs": [],
   "today_news_events": [
     {
       "title": "Fed Chair Powell / Fed Member Speech",
@@ -98,18 +98,5 @@
       ]
     }
   ],
-  "active_news_pauses": [
-    {
-      "title": "Fed Chair Powell / Fed Member Speech",
-      "event_time": "09:40",
-      "pause_until": 1797000600.0,
-      "pause_end_time": "9:50 AM",
-      "currency": "USD",
-      "impact": "Medium",
-      "blocked_pairs": [
-        "EUR_USD",
-        "GBP_USD"
-      ]
-    }
-  ]
+  "active_news_pauses": []
 }
