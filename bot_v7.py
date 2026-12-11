@@ -224,7 +224,16 @@ try:
     print('✅ v20 Context: timeout=8.0 applied (SDK up-to-date)')
 except TypeError:
     ctx = v20.Context(OANDA_URL, token=API_KEY)
-    print('⚠ v20 Context does not accept timeout kwarg — using default (retry + circuit breaker still active)')
+    print('⚠ v20 Context does not accept timeout kwarg — checking supported timeout setter')
+try:
+    _timeout_setter = getattr(ctx, 'set_timeout', None)
+    if callable(_timeout_setter):
+        _timeout_setter(8)
+        print('✅ v20 Context set_timeout(8) applied')
+    else:
+        print('ℹ v20 Context has no set_timeout(); configured HTTP timeout remains SDK-dependent')
+except Exception as _timeout_error:
+    print(f'⚠ Could not apply v20 set_timeout(8): {_timeout_error}')
 
 trades_today = 0
 last_trade_date = None
@@ -268,6 +277,8 @@ _news_kept_logged = set()
 _last_news_block_event_key = None
 
 _oanda_consecutive_failures = 0
+_last_oanda_order_alert_at = {}
+_execution_uncertain = False
 _oanda_api_down_until = None
 OANDA_CIRCUIT_BREAKER_THRESHOLD = 3
 OANDA_CIRCUIT_BREAKER_COOLDOWN_SECONDS = 300
@@ -1400,17 +1411,57 @@ def compute_macd(df, fast=12, slow=26, signal=9):
     df['macd_hist'] = df['macd_line'] - df['macd_signal']
     return df
 
+def _obj_get(obj, key, default=None):
+    """Read a field from either an SDK model object or a dictionary."""
+    if isinstance(obj, dict):
+        return obj.get(key, default)
+    return getattr(obj, key, default)
+
+def _oanda_order_alert(pair, message, interval_seconds=300):
+    """Rate-limit repeated order diagnostics per pair and message category."""
+    key = (pair, message.split(':', 1)[0][:60])
+    now_ts = time.time()
+    previous = _last_oanda_order_alert_at.get(key, 0)
+    if now_ts - previous >= interval_seconds:
+        _last_oanda_order_alert_at[key] = now_ts
+        try:
+            send_telegram_message(f'🚨 <b>OANDA order issue — {pair}</b>\n{message[:700]}')
+        except Exception as alert_error:
+            print(f'OANDA alert delivery failed: {alert_error}')
+
+def _format_oanda_order_error(body):
+    """Extract reject/error details without assuming one SDK response shape."""
+    reject = _obj_get(body, 'orderRejectTransaction')
+    code = _obj_get(body, 'errorCode')
+    message = _obj_get(body, 'errorMessage')
+    reason = _obj_get(reject, 'rejectReason') if reject is not None else None
+    txid = _obj_get(reject, 'id') if reject is not None else None
+    parts = []
+    if reason: parts.append(f'rejectReason={reason}')
+    if code: parts.append(f'errorCode={code}')
+    if message: parts.append(f'errorMessage={message}')
+    if txid: parts.append(f'rejectTransactionID={txid}')
+    if not parts:
+        parts.append(f'response={str(body)[:500]}')
+    return ' | '.join(parts)
+
 def _build_candles_df(instrument, count, granularity):
     params = {'count': count, 'granularity': granularity, 'price': 'M'}
+    fetch_started = time.time()
     response = retry_api_call(ctx.instrument.candles, instrument, **params)
     candles = response.body['candles']
+    fetch_elapsed = time.time() - fetch_started
     rows = []
     for c in candles:
         if c.complete:
             rows.append({'time': pd.to_datetime(c.time), 'o': float(c.mid.o), 'h': float(c.mid.h), 'l': float(c.mid.l), 'c': float(c.mid.c), 'volume': int(c.volume)})
     df = pd.DataFrame(rows)
     if df.empty:
+        live_log(f'⚠ OANDA candles {instrument} {granularity}: API returned no completed candles (fetch {fetch_elapsed:.1f}s)')
         return df
+    last_candle_time = pd.to_datetime(df.iloc[-1]['time'], utc=True)
+    candle_age = (datetime.now(pytz.UTC) - last_candle_time.to_pydatetime()).total_seconds()
+    live_log(f'📡 OANDA candles {instrument} {granularity}: source=API price=M completed={len(df)} last={last_candle_time.isoformat()} age={candle_age:.0f}s fetch={fetch_elapsed:.1f}s')
     df['ema50'] = df['c'].ewm(span=50, adjust=False).mean()
     df['ema200'] = df['c'].ewm(span=200, adjust=False).mean()
     df['atr'] = (df['h'] - df['l']).rolling(ATR_PERIOD).mean()
@@ -1432,8 +1483,15 @@ def get_candles(instrument, count=300, granularity=EXECUTION_GRANULARITY):
     now = datetime.now(tz)
     cache_key = (instrument, granularity, count)
     if cache_key in _candle_cache and (now - _candle_cache[cache_key]['time']).total_seconds() < CANDLE_CACHE_TTL_SECONDS:
-        return _candle_cache[cache_key]['df']
+        cache_age = (now - _candle_cache[cache_key]['time']).total_seconds()
+        cached_df = _candle_cache[cache_key]['df']
+        candle_time = pd.to_datetime(cached_df.iloc[-1]['time'], utc=True).isoformat() if not cached_df.empty else 'none'
+        live_log(f'📦 Candle cache {instrument} {granularity}: cache_age={cache_age:.0f}s last_candle={candle_time}')
+        return cached_df
+    # Important: API errors propagate. Never silently substitute an expired/stale cache.
     df = _build_candles_df(instrument, count, granularity)
+    if df.empty:
+        raise RuntimeError(f'OANDA returned no completed candles for {instrument} {granularity}; scan aborted for this pair')
     _candle_cache[cache_key] = {'time': now, 'df': df}
     return df
 
@@ -2108,9 +2166,12 @@ def check_closed_trade():
     return
 
 def place_trade(pair, price, sl, tp, direction, setup_type, risk_pct, reason, df, balance):
-    global active_trade, trades_today, last_close_time, late_shutdown_required, trade_opened_during_window_today
+    global active_trade, trades_today, last_close_time, late_shutdown_required, trade_opened_during_window_today, _execution_uncertain
     if active_trade is not None:
         print('Active trade exists, skipping new trade')
+        return False
+    if _execution_uncertain:
+        print('OANDA execution state remains uncertain; new entries blocked until process restart/reconciliation to prevent duplicates')
         return False
     if setup_type == 'Counter Trend Breakout' and count_counter_trend_today() >= MAX_COUNTER_TREND_PER_DAY:
         print('Counter Trend max 1 per day - skipped')
@@ -2120,29 +2181,45 @@ def place_trade(pair, price, sl, tp, direction, setup_type, risk_pct, reason, df
         print('News no-trade window - skipped')
         return False
     try:
-        resp_price = ctx.pricing.get(ACCOUNT_ID, instruments=pair)
+        resp_price = retry_api_call(ctx.pricing.get, ACCOUNT_ID, instruments=pair)
         pi = resp_price.body['prices'][0]
         bid = float(pi.bids[0].price)
         ask = float(pi.asks[0].price)
         spread = ask - bid
+        pip_size = 0.0001
+        spread_pips = spread / pip_size
         current_spread_ok = is_spread_ok(pair, spread)
+        live_log(f'💱 {pair} quote bid={bid:.5f} ask={ask:.5f} spread={spread_pips:.2f}p', force=True)
         if not current_spread_ok:
-            print(f'High spread {spread:.5f} - skip trade')
-            rejected_signals.append({'pair': pair, 'setup': setup_type, 'direction': direction, 'reason': f'High spread {spread:.5f}', 'buy_reason': f'High spread {spread:.5f}', 'sell_reason': f'High spread {spread:.5f}', 'price': price, 'time': now.strftime('%Y-%m-%d %H:%M:%S')})
+            print(f'High spread {spread:.5f} ({spread_pips:.2f}p) - skip trade')
+            rejected_signals.append({'pair': pair, 'setup': setup_type, 'direction': direction, 'reason': f'High spread {spread_pips:.2f} pips', 'buy_reason': f'High spread {spread_pips:.2f} pips', 'sell_reason': f'High spread {spread_pips:.2f} pips', 'price': price, 'time': now.strftime('%Y-%m-%d %H:%M:%S')})
             save_rejected_to_file()
             return False
+
+        # Signal levels are calculated from the signal candle's mid close.
+        # Translate SL/TP by the same entry delta to preserve the strategy's
+        # original stop distance and reward/risk ratio at the executable bid/ask.
         entry = ask if direction == 'buy' else bid
+        signal_price = float(price)
+        entry_delta = entry - signal_price
+        sl = float(sl) + entry_delta
+        tp = float(tp) + entry_delta
         sl_distance = abs(entry - sl)
-        if sl_distance <= 0:
-            print('Invalid SL distance')
+        if sl_distance <= 0 or (direction == 'buy' and sl >= bid) or (direction == 'sell' and sl <= ask):
+            detail = f'Invalid attached SL after executable-price adjustment: entry={entry:.5f} bid={bid:.5f} ask={ask:.5f} SL={sl:.5f}'
+            live_log(f'⛔ {pair} {detail}', force=True)
+            _oanda_order_alert(pair, detail)
             return False
+        if (direction == 'buy' and tp <= entry) or (direction == 'sell' and tp >= entry):
+            detail = f'Invalid TP after executable-price adjustment: entry={entry:.5f} TP={tp:.5f}'
+            live_log(f'⛔ {pair} {detail}', force=True)
+            _oanda_order_alert(pair, detail)
+            return False
+
         news_info = get_news_position_size_info(pair, now)
         factor = news_info.get('factor', 1.0)
         base_risk_pct = risk_pct
         adjusted_risk_pct = base_risk_pct
-        # OANDA balances are denominated in the account's actual currency.
-        # EUR_USD and GBP_USD have USD as quote currency: a 1-unit position
-        # loses sl_distance USD if price reaches its stop.
         account_risk = float(balance) * (float(base_risk_pct) / 100.0)
         account_currency = get_account_currency()
         if account_currency == 'CAD':
@@ -2163,8 +2240,6 @@ def place_trade(pair, price, sl, tp, direction, setup_type, risk_pct, reason, df
         if account_risk <= 0 or risk_per_unit_account <= 0:
             print('Invalid account risk or per-unit stop risk - skip trade')
             return False
-
-        # This returns OANDA base-currency units, not standard lots.
         normal_units = int(account_risk // risk_per_unit_account)
         factor = float(factor)
         if not (0 < factor <= 1):
@@ -2176,8 +2251,6 @@ def place_trade(pair, price, sl, tp, direction, setup_type, risk_pct, reason, df
             print(f'Units {units} too small (minimum strategy size: 1000 units) - skip')
             return False
 
-        # Preserve the strategy's 1,000-unit minimum. OANDA accepts integer
-        # units for these FX instruments; TP1 is one-third of the live size.
         units_signed = units if direction == 'buy' else -units
         tp1_price = entry + sl_distance * TP1_R_MULT if direction == 'buy' else entry - sl_distance * TP1_R_MULT
         tp2_price = tp
@@ -2185,38 +2258,66 @@ def place_trade(pair, price, sl, tp, direction, setup_type, risk_pct, reason, df
         if tp1_units <= 0 or tp1_units >= units:
             print(f'Invalid TP1 partial size ({tp1_units}) for position {units} - skip trade')
             return False
+
         order_body = {'order': {'type': 'MARKET', 'instrument': pair, 'units': str(units_signed), 'stopLossOnFill': {'price': f'{sl:.5f}', 'timeInForce': 'GTC'}, 'takeProfitOnFill': {'price': f'{tp2_price:.5f}', 'timeInForce': 'GTC'}, 'positionFill': 'DEFAULT'}}
-        resp = ctx.order.create(ACCOUNT_ID, data=order_body)
-        order_resp = resp.body.get('orderFillTransaction', None) or resp.body.get('orderCreateTransaction', None)
-        if order_resp is None:
-            print('Order failed - no fill')
+        # Do not blindly retry a MARKET order: a network timeout may occur after
+        # OANDA accepted it. An ambiguous result is quarantined for reconciliation.
+        try:
+            resp = ctx.order.create(ACCOUNT_ID, data=order_body)
+        except Exception as order_error:
+            error_body = _obj_get(order_error, 'body')
+            if error_body is not None and _obj_get(error_body, 'orderRejectTransaction') is not None:
+                detail = f'OANDA rejected MARKET order: {_format_oanda_order_error(error_body)}'
+            else:
+                _execution_uncertain = True
+                detail = f'MARKET submission outcome uncertain; no automatic resend. {type(order_error).__name__}: {order_error}'
+                if error_body is not None:
+                    detail += f' | response={str(error_body)[:500]}'
+            live_log(f'🚨 {pair} {detail}', force=True)
+            _oanda_order_alert(pair, detail)
             return False
-        trade_id = getattr(order_resp, 'tradeOpened', None)
-        if trade_id is not None:
-            trade_id = getattr(trade_id, 'tradeID', None)
+
+        body = getattr(resp, 'body', {}) or {}
+        fill_tx = _obj_get(body, 'orderFillTransaction')
+        reject_tx = _obj_get(body, 'orderRejectTransaction')
+        create_tx = _obj_get(body, 'orderCreateTransaction')
+        if reject_tx is not None or fill_tx is None:
+            detail = _format_oanda_order_error(body) if reject_tx is not None else f'No orderFillTransaction; createTransaction={str(create_tx)[:350]}; response={str(body)[:500]}'
+            live_log(f'❌ OANDA MARKET order not confirmed for {pair}: {detail}', force=True)
+            _oanda_order_alert(pair, detail)
+            return False
+
+        opened_trade = _obj_get(fill_tx, 'tradeOpened')
+        trade_id = _obj_get(opened_trade, 'tradeID') if opened_trade is not None else None
         if trade_id is None:
-            tr = retry_api_call(ctx.trade.list, ACCOUNT_ID, instrument=pair, state='OPEN', count=5)
-            trade_id = tr.body['trades'][0].id if tr.body.get('trades') else None
+            # Never attach an arbitrary first open trade on the same instrument.
+            detail = f'Fill transaction received but tradeOpened.tradeID is missing; fill={str(fill_tx)[:500]}'
+            _execution_uncertain = True
+            live_log(f'🚨 {pair} {detail}', force=True)
+            _oanda_order_alert(pair, detail)
+            return False
+
         tp1_order_id = None
         try:
             tp1_units_signed = -tp1_units if direction == 'buy' else tp1_units
             tp1_body = {'order': {'type': 'LIMIT', 'instrument': pair, 'units': str(tp1_units_signed), 'price': f'{tp1_price:.5f}', 'timeInForce': 'GTC', 'positionFill': 'REDUCE_ONLY'}}
             tp1_resp = ctx.order.create(ACCOUNT_ID, data=tp1_body)
-            tp1_order_id = getattr(tp1_resp.body.get('orderCreateTransaction', None), 'id', None)
-            if tp1_order_id is None:
-                tp1_order_id = tp1_resp.body.get('orderCreateTransaction', {}).get('id') if isinstance(tp1_resp.body.get('orderCreateTransaction'), dict) else None
+            tp1_create_tx = _obj_get(getattr(tp1_resp, 'body', {}) or {}, 'orderCreateTransaction')
+            tp1_order_id = _obj_get(tp1_create_tx, 'id') if tp1_create_tx is not None else None
         except Exception as e:
             print(f'TP1 limit creation failed: {e}')
+            _oanda_order_alert(pair, f'TP1 LIMIT creation failed after confirmed entry: {type(e).__name__}: {e}')
+
         atr_val = float(df.iloc[-1]['atr']) if pd.notna(df.iloc[-1]['atr']) else 0.0
         active_trade = {'trade_id': str(trade_id), 'tp1_order_id': tp1_order_id, 'pair': pair, 'units': units_signed, 'initial_units': abs(units_signed), 'entry_price': entry, 'sl': sl, 'tp1': tp1_price, 'tp2': tp2_price, 'tp2_initial': tp2_price, 'tp2_initial_locked': False, 'tp': tp2_price, 'direction': direction, 'setup_type': setup_type, 'risk_percent': base_risk_pct, 'base_risk_percent': base_risk_pct, 'adjusted_risk_percent': adjusted_risk_pct, 'news_factor': factor, 'news_impact': news_info.get('impact'), 'news_currency': news_info.get('currency'), 'initial_risk': sl_distance, 'be_triggered': False, 'tp1_hit': False, 'tp2_widened': False, 'peak_profit_pips': 0.0, 'last_peak_time': now.isoformat(), 'time_lock_done': False, 'regime_adverse_handled': False, 'checkpoint_sent': False, 'opened_at': now.isoformat(), 'atr': atr_val, 'quality_score': None, 'early_secure_done': False, 'early_widen_done': False, 'phase': 0, 'trailing_active': False}
         trades_today += 1
         last_close_time = None
         live_log(f"Trade opened: {pair} {direction} {setup_type} @ {entry:.5f} SL {sl:.5f} TP1 {tp1_price:.5f} TP2 {tp2_price:.5f} units {units} (normal {normal_units} x factor {factor:.2f}) base risk {base_risk_pct:.3f}% / effective risk {adjusted_risk_pct:.3f}% - {reason}", force=True)
-        slippage_pips_calc = abs(entry - price) / 0.0001
+        slippage_pips_calc = abs(entry - signal_price) / pip_size
         rr_ratio_calc = abs(tp2_price - entry) / sl_distance if sl_distance > 0 else 0.0
-        msg = f"✅ <b>Trade opened ({trades_today}/{MAX_TRADES_PER_DAY})</b>\nPair: {pair}\nSetup: {setup_type.upper()}\nType: {direction.upper()}\nBase risk: {base_risk_pct:.3f}%\nEffective risk after news sizing: {adjusted_risk_pct:.3f}%\nVolume: {units} units ({int(factor*100)}% of normal size)\nEntry: {entry:.5f} (slippage {slippage_pips_calc:.1f}p)\nInitial SL (Fixed): {sl:.5f} — Phase 0, trailing OFF\nTP1: {tp1_price:.5f} ({TP1_R_MULT:.2f}R, {TP_PARTIAL_RATIO:.0%}) - Server-side Limit\nTP2: {tp2_price:.5f} ({rr_ratio_calc:.1f}R)\nR/R: 1:{rr_ratio_calc:.1f}\nTime: {datetime.now(tz).strftime('%Y-%m-%d %H:%M:%S')}"
+        msg = f"✅ <b>Trade opened ({trades_today}/{MAX_TRADES_PER_DAY})</b>\nPair: {pair}\nSetup: {setup_type.upper()}\nType: {direction.upper()}\nBase risk: {base_risk_pct:.3f}%\nEffective risk after news sizing: {adjusted_risk_pct:.3f}%\nVolume: {units} units ({int(factor*100)}% of normal size)\nEntry: {entry:.5f} (slippage {slippage_pips_calc:.1f}p)\nSpread: {spread_pips:.2f} pips\nInitial SL (Fixed): {sl:.5f} — Phase 0, trailing OFF\nTP1: {tp1_price:.5f} ({TP1_R_MULT:.2f}R, {TP_PARTIAL_RATIO:.0%}) - Server-side Limit\nTP2: {tp2_price:.5f} ({rr_ratio_calc:.1f}R)\nR/R: 1:{rr_ratio_calc:.1f}\nTime: {datetime.now(tz).strftime('%Y-%m-%d %H:%M:%S')}"
         if news_info.get('note'):
-            msg += f"\n\U0001F4F0 {news_info['note']}"
+            msg += f"\n📰 {news_info['note']}"
         send_telegram_message(msg)
         save_status_json(force=True)
         return True
@@ -2541,7 +2642,7 @@ def main():
             elif ((now.hour > SHUTDOWN_1205_HOUR or
                    (now.hour == SHUTDOWN_1205_HOUR and now.minute >= SHUTDOWN_1205_MINUTE))
                   and active_trade is None):
-                shutdown_reason = f"End of session (no active trade) at {now.strftime('%H:%M')}"
+                shutdown_reason = f"end-of-session (no active trade) at {now.strftime('%H:%M')}"
             elif active_trade is None and forced_close_happened:
                 shutdown_reason = "post forced-close (16:55-16:57)"
 
