@@ -1551,7 +1551,15 @@ def setup_stop_and_target(df, direction, entry, pair_config, setup_type='unknown
         tp = entry - sl_pips * 0.0001 * rr
     return (sl, tp, sl_pips, rr)
 
-def compute_quality_score(df, setup_type):
+def _pinbar_wick_body_ratio(wick, body):
+    wick = max(0.0, float(wick))
+    body = max(0.0, float(body))
+    if body == 0.0:
+        return float('inf') if wick > 0.0 else 0.0
+    return wick / body
+
+
+def compute_quality_score(df, setup_type, instrument):
     c = df.iloc[-1]
     prev = df.iloc[-2] if len(df) >= 2 else c
     score = 0.0
@@ -1586,7 +1594,7 @@ def compute_quality_score(df, setup_type):
         score += 5
     entry = float(c['c'])
     direction = 'buy' if float(c['c']) > float(c['o']) else 'sell'
-    levels = setup_stop_and_target(df, direction, entry, PAIR_CONFIG.get('EUR_USD', {}), setup_type)
+    levels = setup_stop_and_target(df, direction, entry, PAIR_CONFIG.get(instrument, {}), setup_type)
     if levels is not None:
         sl_pips = levels[2]
         if sl_pips <= 15:
@@ -1719,12 +1727,11 @@ def _build_rejection_diagnostic(df, instrument, c, prev, prev2, sup, res, sup_to
                 items.append(f"Resistance=body_{body_r:.2f}<0.35")
 
     # Pin Bar
-    wick_buy_num = float(c['o']) - float(c['l'])
-    wick_buy_den = float(c['h']) - float(c['c'])
-    wick_sell_num = float(c['h']) - float(c['o'])
-    wick_sell_den = float(c['c']) - float(c['l'])
-    wick_r_b = (wick_buy_num / wick_buy_den) if wick_buy_den > 0 else 0
-    wick_r_s = (wick_sell_num / wick_sell_den) if wick_sell_den > 0 else 0
+    body_abs = abs(float(c['c']) - float(c['o']))
+    wick_buy_num = max(0.0, float(c['o']) - float(c['l']))
+    wick_sell_num = max(0.0, float(c['h']) - float(c['o']))
+    wick_r_b = _pinbar_wick_body_ratio(wick_buy_num, body_abs)
+    wick_r_s = _pinbar_wick_body_ratio(wick_sell_num, body_abs)
     close_pos = (float(c['c']) - float(c['l'])) / rng if rng > 0 else 0.5
     if h1_up:
         if wick_r_b < PINBAR_MIN_WICK_RATIO:
@@ -1904,14 +1911,15 @@ def check_signal(df, instrument):
             add('Support', 'buy', 'Support 2-touches rejection')
         if h1_down and res_touches >= SR_MIN_TOUCHES and float(c['h']) >= res * 0.999 and float(c['c']) < res and body_r2 >= 0.35:
             add('Resistance', 'sell', 'Resistance 2-touches rejection')
-    wick_buy_num = float(c['o']) - float(c['l'])
-    wick_buy_den = float(c['h']) - float(c['c'])
-    wick_sell_num = float(c['h']) - float(c['o'])
-    wick_sell_den = float(c['c']) - float(c['l'])
+    body_abs = abs(float(c['c']) - float(c['o']))
+    wick_buy_num = max(0.0, float(c['o']) - float(c['l']))
+    wick_sell_num = max(0.0, float(c['h']) - float(c['o']))
+    wick_r_b = _pinbar_wick_body_ratio(wick_buy_num, body_abs)
+    wick_r_s = _pinbar_wick_body_ratio(wick_sell_num, body_abs)
     body_ratio_c = float(c['body_ratio']) if pd.notna(c['body_ratio']) else 1.0
     range_c = float(c['range']) if pd.notna(c['range']) else 0.0
     close_pos = (float(c['c']) - float(c['l'])) / range_c if range_c > 0 else 0.5
-    if h1_up and wick_buy_den > 0 and (wick_buy_num / wick_buy_den) >= PINBAR_MIN_WICK_RATIO and body_ratio_c <= PINBAR_MAX_BODY_RATIO and range_c >= PINBAR_MIN_RANGE_ATR * atr and close_pos >= 0.66:
+    if h1_up and wick_r_b >= PINBAR_MIN_WICK_RATIO and body_ratio_c <= PINBAR_MAX_BODY_RATIO and range_c >= PINBAR_MIN_RANGE_ATR * atr and close_pos >= 0.66:
         touches_level = False
         if sup is not None and abs(float(c['l']) - sup) <= max(0.0002, sup * 0.0015):
             touches_level = True
@@ -1919,7 +1927,7 @@ def check_signal(df, instrument):
             touches_level = True
         if touches_level:
             add('Pin Bar', 'buy', 'Pin Bar rejection on S/R or EMA50')
-    if h1_down and wick_sell_den > 0 and (wick_sell_num / wick_sell_den) >= PINBAR_MIN_WICK_RATIO and body_ratio_c <= PINBAR_MAX_BODY_RATIO and range_c >= PINBAR_MIN_RANGE_ATR * atr and close_pos <= 0.33:
+    if h1_down and wick_r_s >= PINBAR_MIN_WICK_RATIO and body_ratio_c <= PINBAR_MAX_BODY_RATIO and range_c >= PINBAR_MIN_RANGE_ATR * atr and close_pos <= 0.33:
         touches_level = False
         if res is not None and abs(float(c['h']) - res) <= max(0.0002, res * 0.0015):
             touches_level = True
@@ -1987,10 +1995,10 @@ def check_signal(df, instrument):
             add('Counter Trend Breakout', 'sell', 'Counter Trend on S/R or RSI extreme')
     dist_ema_atr = abs(float(c['c']) - float(c['ema50'])) / atr if atr > 0 else 999
     if h1_up and dist_ema_atr <= PULLBACK_MAX_DIST_EMA_ATR:
-        if wick_buy_den > 0 and (wick_buy_num / wick_buy_den) >= PINBAR_MIN_WICK_RATIO and float(c['c']) > float(c['o']):
+        if wick_r_b >= PINBAR_MIN_WICK_RATIO and float(c['c']) > float(c['o']):
             add('Pullback', 'buy', 'Pullback to EMA50 + Pin Bar')
     if h1_down and dist_ema_atr <= PULLBACK_MAX_DIST_EMA_ATR:
-        if wick_sell_den > 0 and (wick_sell_num / wick_sell_den) >= PINBAR_MIN_WICK_RATIO and float(c['c']) < float(c['o']):
+        if wick_r_s >= PINBAR_MIN_WICK_RATIO and float(c['c']) < float(c['o']):
             add('Pullback', 'sell', 'Pullback to EMA50 + Pin Bar')
     if len(df) >= 4:
         mom_high = df['h'].tail(4).iloc[:-1].max()
@@ -2072,7 +2080,7 @@ def check_signal(df, instrument):
         return (False, None, None, None, None, None, None, None, 0, f"Filtered: {diag_str}")
     scored = []
     for s in filtered:
-        sc = compute_quality_score(df, s['setup_type'])
+        sc = compute_quality_score(df, s['setup_type'], instrument)
         scored.append({'setup_type': s['setup_type'], 'direction': s['direction'], 'reason': s['reason'], 'score': sc})
     scored_sorted = sorted(scored, key=lambda x: SETUP_PRIORITY_INDEX.get(x['setup_type'], 99))
     best = None
