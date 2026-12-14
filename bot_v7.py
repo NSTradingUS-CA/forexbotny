@@ -353,6 +353,18 @@ def _oanda_http_retry(method, url, json_body=None, max_attempts=3):
     _oanda_mark_failure()
     return None
 
+def _oanda_update_trade_order(trade_id, payload, label='trade order update'):
+    """Return True only when OANDA confirms the trade-order modification."""
+    url = f'https://{OANDA_URL}/v3/accounts/{ACCOUNT_ID}/trades/{trade_id}/orders'
+    resp = _oanda_http_retry('PUT', url, payload)
+    if resp is None or getattr(resp, 'status_code', None) != 200:
+        status = getattr(resp, 'status_code', None) if resp is not None else 'no response'
+        body = getattr(resp, 'text', '')[:500] if resp is not None else ''
+        print(f'❌ OANDA {label} not confirmed (HTTP {status}): {body}')
+        return False
+    return True
+
+
 def _extract_attr(obj, key, default=None):
     if obj is None:
         return default
@@ -1602,7 +1614,7 @@ def _pinbar_wick_body_ratio(wick, body):
     return wick / body
 
 
-def compute_quality_score(df, setup_type, instrument):
+def compute_quality_score(df, setup_type, instrument, direction):
     c = df.iloc[-1]
     prev = df.iloc[-2] if len(df) >= 2 else c
     score = 0.0
@@ -1636,7 +1648,9 @@ def compute_quality_score(df, setup_type, instrument):
     else:
         score += 5
     entry = float(c['c'])
-    direction = 'buy' if float(c['c']) > float(c['o']) else 'sell'
+    direction = str(direction).lower()
+    if direction not in ('buy', 'sell'):
+        raise ValueError(f'Invalid signal direction for quality score: {direction!r}')
     if setup_type == 'ORB':
         score_orb_high, score_orb_low = get_orb_for_pair(instrument)
     else:
@@ -1720,8 +1734,14 @@ def get_orb_for_pair(pair):
         today = now.date()
         df15['time_tz'] = df15['time'].dt.tz_convert(tz) if df15['time'].dt.tz is not None else pd.to_datetime(df15['time']).dt.tz_localize('UTC').dt.tz_convert(tz)
         mask = (df15['time_tz'].dt.date == today) & (df15['time_tz'].dt.hour == 7)
-        orb_df = df15[mask]
-        if len(orb_df) < 3:
+        orb_df = df15[mask].copy()
+        expected_times = {
+            datetime.combine(today, datetime.min.time()).replace(hour=7, minute=minute)
+            for minute in (0, 15, 30, 45)
+        }
+        actual_times = set(orb_df['time_tz'].dt.tz_localize(None).dt.to_pydatetime())
+        if len(orb_df) != 4 or actual_times != expected_times:
+            print(f'ORB {pair}: Opening Range incomplete ({len(orb_df)}/4 complete M15 candles); will retry.')
             return (None, None)
         orb_high = float(orb_df['h'].max())
         orb_low = float(orb_df['l'].min())
@@ -2138,7 +2158,7 @@ def check_signal(df, instrument):
         return (False, None, None, None, None, None, None, None, 0, f"Filtered: {diag_str}")
     scored = []
     for s in filtered:
-        sc = compute_quality_score(df, s['setup_type'], instrument)
+        sc = compute_quality_score(df, s['setup_type'], instrument, s['direction'])
         scored.append({'setup_type': s['setup_type'], 'direction': s['direction'], 'reason': s['reason'], 'score': sc})
     scored_sorted = sorted(scored, key=lambda x: SETUP_PRIORITY_INDEX.get(x['setup_type'], 99))
     best = None
@@ -2571,13 +2591,18 @@ def manage_active_trade():
     if not active_trade.get('early_secure_done') and r_mult >= EARLY_SECURE_R:
         be_price = entry + EARLY_SECURE_BE_OFFSET_PIPS * 0.0001 if direction == 'buy' else entry - EARLY_SECURE_BE_OFFSET_PIPS * 0.0001
         try:
-            _oanda_http_retry('PUT', f'https://{OANDA_URL}/v3/accounts/{ACCOUNT_ID}/trades/{active_trade["trade_id"]}/orders', {'stopLoss': {'price': f'{be_price:.5f}', 'timeInForce': 'GTC'}})
-            active_trade['sl'] = be_price
-            active_trade['be_triggered'] = True
-            active_trade['early_secure_done'] = True
-            active_trade['phase'] = max(active_trade.get('phase', 0), 1)
-            live_log(f"Early Secure 0.70R -> BE+2 {pair} @ {be_price:.5f}", force=True)
-            send_telegram_message(f"🛡 <b>Early Secure (Phase 1)</b> · {pair} {direction.upper()}\nProfit {r_mult:.2f}R ({profit_pips:.1f}p). SL -> BE+{EARLY_SECURE_BE_OFFSET_PIPS:.0f}p.")
+            confirmed = _oanda_update_trade_order(
+                active_trade['trade_id'],
+                {'stopLoss': {'price': f'{be_price:.5f}', 'timeInForce': 'GTC'}},
+                'Early Secure Stop Loss'
+            )
+            if confirmed:
+                active_trade['sl'] = be_price
+                active_trade['be_triggered'] = True
+                active_trade['early_secure_done'] = True
+                active_trade['phase'] = max(active_trade.get('phase', 0), 1)
+                live_log(f"Early Secure 0.70R -> BE+2 {pair} @ {be_price:.5f}", force=True)
+                send_telegram_message(f"🛡 <b>Early Secure (Phase 1)</b> · {pair} {direction.upper()}\nProfit {r_mult:.2f}R ({profit_pips:.1f}p). SL -> BE+{EARLY_SECURE_BE_OFFSET_PIPS:.0f}p.")
         except Exception as e:
             print(f'Early Secure failed: {e}')
     if not active_trade.get('tp1_hit') and active_trade.get('tp1_order_id'):
@@ -2596,10 +2621,17 @@ def manage_active_trade():
         if r_mult >= TP2_WIDEN_TRIGGER:
             tp2_initial_val = active_trade.get('tp2_initial', tp2)
             new_tp2 = entry + (tp2 - entry) * TP2_WIDEN_FACTOR if direction == 'buy' else entry - (entry - tp2) * TP2_WIDEN_FACTOR
-            active_trade['tp2'] = new_tp2
-            active_trade['tp2_widened'] = True
-            live_log(f'TP2 widened x{TP2_WIDEN_FACTOR} {pair} TP2 at opening {tp2_initial_val:.5f} -> New TP2 {new_tp2:.5f}', force=True)
-            send_telegram_message(f"🔁 <b>TP2 widened</b> · {pair} x{TP2_WIDEN_FACTOR}\nTP2 at opening {tp2_initial_val:.5f} -> New TP2 {new_tp2:.5f} ({active_trade.get('setup_type')})")
+            confirmed = _oanda_update_trade_order(
+                active_trade['trade_id'],
+                {'takeProfit': {'price': f'{new_tp2:.5f}', 'timeInForce': 'GTC'}},
+                'TP2 widening'
+            )
+            if confirmed:
+                active_trade['tp2'] = new_tp2
+                active_trade['tp'] = new_tp2
+                active_trade['tp2_widened'] = True
+                live_log(f'TP2 widened x{TP2_WIDEN_FACTOR} {pair} TP2 at opening {tp2_initial_val:.5f} -> New TP2 {new_tp2:.5f}', force=True)
+                send_telegram_message(f"🔁 <b>TP2 widened</b> · {pair} x{TP2_WIDEN_FACTOR}\nTP2 at opening {tp2_initial_val:.5f} -> New TP2 {new_tp2:.5f} ({active_trade.get('setup_type')})")
     if now.hour == CHECKPOINT_HOUR and now.minute == CHECKPOINT_MINUTE and not active_trade.get('checkpoint_sent'):
         active_trade['checkpoint_sent'] = True
         phase = active_trade.get('phase', 0)
@@ -2612,33 +2644,40 @@ def manage_active_trade():
             if last_peak.tzinfo is None:
                 last_peak = tz.localize(last_peak)
             if (now - last_peak).total_seconds() / 60 >= STAGNATION_MINUTES:
-                active_trade['stagnation_done'] = True
                 be_price_stag = entry + EARLY_SECURE_BE_OFFSET_PIPS * 0.0001 if direction == 'buy' else entry - EARLY_SECURE_BE_OFFSET_PIPS * 0.0001
                 try:
-                    _oanda_http_retry('PUT', f'https://{OANDA_URL}/v3/accounts/{ACCOUNT_ID}/trades/{active_trade["trade_id"]}/orders', {'stopLoss': {'price': f'{be_price_stag:.5f}', 'timeInForce': 'GTC'}})
-                    active_trade['sl'] = be_price_stag
+                    confirmed = _oanda_update_trade_order(
+                        active_trade['trade_id'],
+                        {'stopLoss': {'price': f'{be_price_stag:.5f}', 'timeInForce': 'GTC'}},
+                        'Stagnation Lock Stop Loss'
+                    )
+                    if confirmed:
+                        active_trade['sl'] = be_price_stag
+                        active_trade['stagnation_done'] = True
+                        send_telegram_message(f"🔒 <b>Stagnation Lock</b> · {pair} {direction.upper()}\nPrice stagnant {STAGNATION_MINUTES}m. Trailing Stop -> <b>Breakeven</b>.")
+                        live_log(f'🔒 Stagnation Lock (Phase 3) : TS -> BE sur {pair}', force=True)
                 except Exception as e:
                     print(f'Stagnation Lock SL failed: {e}')
-                send_telegram_message(f"🔒 <b>Stagnation Lock</b> · {pair} {direction.upper()}\nPrice stagnant {STAGNATION_MINUTES}m. Trailing Stop -> <b>Breakeven</b>.")
-                live_log(f'🔒 Stagnation Lock (Phase 3) : TS -> BE sur {pair}', force=True)
     if active_trade.get('tp1_hit'):
         atr_val = active_trade.get('atr') or 0.0
         if atr_val > 0:
             trail_dist = max(TRAILING_ATR_MULT * atr_val, TRAILING_MIN_PIPS * 0.0001)
-            if r_mult >= EARLY_WIDEN_R and not active_trade.get('early_widen_done'):
+            early_widen_triggered = r_mult >= EARLY_WIDEN_R and not active_trade.get('early_widen_done')
+            if early_widen_triggered:
                 trail_dist = max(EARLY_WIDEN_ATR_MULT * atr_val, TRAILING_MIN_PIPS * 0.0001)
-                active_trade['early_widen_done'] = True
             new_sl = current_price - trail_dist if direction == 'buy' else current_price + trail_dist
-            if direction == 'buy' and new_sl > sl and new_sl < current_price:
+            should_update_sl = (direction == 'buy' and new_sl > sl and new_sl < current_price) or (direction == 'sell' and new_sl < sl and new_sl > current_price)
+            if should_update_sl:
                 try:
-                    _oanda_http_retry('PUT', f'https://{OANDA_URL}/v3/accounts/{ACCOUNT_ID}/trades/{active_trade["trade_id"]}/orders', {'stopLoss': {'price': f'{new_sl:.5f}', 'timeInForce': 'GTC'}})
-                    active_trade['sl'] = new_sl
-                except Exception as e:
-                    print(f'Trailing failed: {e}')
-            if direction == 'sell' and new_sl < sl and new_sl > current_price:
-                try:
-                    _oanda_http_retry('PUT', f'https://{OANDA_URL}/v3/accounts/{ACCOUNT_ID}/trades/{active_trade["trade_id"]}/orders', {'stopLoss': {'price': f'{new_sl:.5f}', 'timeInForce': 'GTC'}})
-                    active_trade['sl'] = new_sl
+                    confirmed = _oanda_update_trade_order(
+                        active_trade['trade_id'],
+                        {'stopLoss': {'price': f'{new_sl:.5f}', 'timeInForce': 'GTC'}},
+                        'ATR Trailing Stop Loss'
+                    )
+                    if confirmed:
+                        active_trade['sl'] = new_sl
+                        if early_widen_triggered:
+                            active_trade['early_widen_done'] = True
                 except Exception as e:
                     print(f'Trailing failed: {e}')
     if not active_trade.get('time_lock_done'):
@@ -2793,7 +2832,7 @@ def main():
                 pair_forced = active_trade['pair']
                 if close_full_position_market():
                     forced_close_happened = True
-                    send_telegram_message(f"🔒 <b>Trade closed (Forced, End of session)</b>\nPair: {pair_forced}\nP&L before close: {pnl_forced_before_close:+.2f} CAD\nReason: End of session")
+                    send_telegram_message(f"🔒 <b>Trade closed (forced, end of session)</b>\nPair: {pair_forced}\nP&L before close: {pnl_forced_before_close:+.2f} CAD\nReason: End of session")
                     live_log(f"Forced close 16:{now.minute:02d} {pair_forced} P&L {pnl_forced_before_close:+.2f} CAD", force=True)
                     time.sleep(2)
                     check_closed_trade()
@@ -2825,7 +2864,7 @@ def main():
             elif ((now.hour > SHUTDOWN_1205_HOUR or
                    (now.hour == SHUTDOWN_1205_HOUR and now.minute >= SHUTDOWN_1205_MINUTE))
                   and active_trade is None):
-                shutdown_reason = f"End of session (no active trade) at {now.strftime('%H:%M')}"
+                shutdown_reason = f"end-of-session (no active trade) at {now.strftime('%H:%M')}"
             elif active_trade is None and forced_close_happened:
                 shutdown_reason = "post forced-close (16:55-16:57)"
 
