@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-11 12:03:46",
+  "time": "2026-12-14 06:30:53",
   "bot_status": "running",
   "version": "V4-recalibre",
   "setup_score_thresholds": {
@@ -38,7 +38,7 @@
   "active_trade": null,
   "next_news_event": {
     "title": "Fed Chair Powell / Fed Member Speech",
-    "time": "14:00",
+    "time": "08:30",
     "impact": "Medium",
     "currency": "USD",
     "pairs": [
@@ -57,39 +57,11 @@
   "today_news_events": [
     {
       "title": "Fed Chair Powell / Fed Member Speech",
-      "event_time": "09:40",
-      "event_timestamp": 1797000000.0,
-      "pause_start": 1796999580.0,
-      "pause_until": 1797000600.0,
-      "pause_end_time": "9:50 AM",
-      "currency": "USD",
-      "impact": "Medium",
-      "blocked_pairs": [
-        "EUR_USD",
-        "GBP_USD"
-      ]
-    },
-    {
-      "title": "Fed Chair Powell / Fed Member Speech",
-      "event_time": "14:00",
-      "event_timestamp": 1797015600.0,
-      "pause_start": 1797015180.0,
-      "pause_until": 1797016200.0,
-      "pause_end_time": "2:10 PM",
-      "currency": "USD",
-      "impact": "Medium",
-      "blocked_pairs": [
-        "EUR_USD",
-        "GBP_USD"
-      ]
-    },
-    {
-      "title": "Fed Chair Powell / Fed Member Speech",
-      "event_time": "14:15",
-      "event_timestamp": 1797016500.0,
-      "pause_start": 1797016080.0,
-      "pause_until": 1797017100.0,
-      "pause_end_time": "2:25 PM",
+      "event_time": "08:30",
+      "event_timestamp": 1797255000.0,
+      "pause_start": 1797254580.0,
+      "pause_until": 1797255600.0,
+      "pause_end_time": "8:40 AM",
       "currency": "USD",
       "impact": "Medium",
       "blocked_pairs": [
