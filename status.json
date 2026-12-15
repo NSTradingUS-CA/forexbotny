@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-14 12:04:27",
+  "time": "2026-12-15 06:30:55",
   "bot_status": "running",
   "version": "V4-recalibre",
   "setup_score_thresholds": {
@@ -36,7 +36,16 @@
     "end": "11:00"
   },
   "active_trade": null,
-  "next_news_event": null,
+  "next_news_event": {
+    "title": "Fed Chair Powell / Fed Member Speech",
+    "time": "07:00",
+    "impact": "Medium",
+    "currency": "USD",
+    "pairs": [
+      "EUR_USD",
+      "GBP_USD"
+    ]
+  },
   "strategy": "H1 Multi-Setup V4 - priority scan, per-setup thresholds, BE 0.75R, trailing ATR after TP1 only",
   "max_risk_per_trade_percent": 0.6,
   "daily_loss_limit_percent": 2.0,
@@ -48,11 +57,67 @@
   "today_news_events": [
     {
       "title": "Fed Chair Powell / Fed Member Speech",
+      "event_time": "07:00",
+      "event_timestamp": 1797336000.0,
+      "pause_start": 1797335580.0,
+      "pause_until": 1797336600.0,
+      "pause_end_time": "7:10 AM",
+      "currency": "USD",
+      "impact": "Medium",
+      "blocked_pairs": [
+        "EUR_USD",
+        "GBP_USD"
+      ]
+    },
+    {
+      "title": "ADP Employment",
+      "event_time": "08:15",
+      "event_timestamp": 1797340500.0,
+      "pause_start": 1797340080.0,
+      "pause_until": 1797341100.0,
+      "pause_end_time": "8:25 AM",
+      "currency": "USD",
+      "impact": "Medium",
+      "blocked_pairs": [
+        "EUR_USD",
+        "GBP_USD"
+      ]
+    },
+    {
+      "title": "US PPI",
       "event_time": "08:30",
-      "event_timestamp": 1797255000.0,
-      "pause_start": 1797254580.0,
-      "pause_until": 1797255600.0,
+      "event_timestamp": 1797341400.0,
+      "pause_start": 1797340980.0,
+      "pause_until": 1797342000.0,
       "pause_end_time": "8:40 AM",
+      "currency": "USD",
+      "impact": "Medium",
+      "blocked_pairs": [
+        "EUR_USD",
+        "GBP_USD"
+      ]
+    },
+    {
+      "title": "Fed Chair Powell / Fed Member Speech",
+      "event_time": "10:00",
+      "event_timestamp": 1797346800.0,
+      "pause_start": 1797346380.0,
+      "pause_until": 1797347400.0,
+      "pause_end_time": "10:10 AM",
+      "currency": "USD",
+      "impact": "Medium",
+      "blocked_pairs": [
+        "EUR_USD",
+        "GBP_USD"
+      ]
+    },
+    {
+      "title": "Fed Chair Powell / Fed Member Speech",
+      "event_time": "13:15",
+      "event_timestamp": 1797358500.0,
+      "pause_start": 1797358080.0,
+      "pause_until": 1797359100.0,
+      "pause_end_time": "1:25 PM",
       "currency": "USD",
       "impact": "Medium",
       "blocked_pairs": [
