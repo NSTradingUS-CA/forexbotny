@@ -1,6 +1,6 @@
 # Live Log - Forex Sniper
 
-Session of 2026-12-15 - Updated 08:25:02 ET - Bot: running
+Session of 2026-12-15 - Updated 08:40:07 ET - Bot: running
 
 - `06:30:54` Bot V4 started
 - `06:53:06` News pause started - Fed Chair Powell / Fed Member Speech at 07:00; blocked EUR_USD, GBP_USD; until 07:10
@@ -227,3 +227,4 @@ Session of 2026-12-15 - Updated 08:25:02 ET - Bot: running
 - `08:08:12` News pause started - ADP Employment at 08:15; blocked EUR_USD, GBP_USD; until 08:25
 - `08:23:18` News pause started - US PPI at 08:30; blocked EUR_USD, GBP_USD; until 08:40
 - `08:25:02` News pause lifted - ADP Employment at 08:25; trading resumed for EUR_USD, GBP_USD
+- `08:40:07` News pause lifted - US PPI at 08:40; trading resumed for EUR_USD, GBP_USD
