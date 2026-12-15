@@ -1,6 +1,6 @@
 # Live Log - Forex Sniper
 
-Session of 2026-12-15 - Updated 07:11:29 ET - Bot: running
+Session of 2026-12-15 - Updated 07:12:33 ET - Bot: running
 
 - `06:30:54` Bot V4 started
 - `06:53:06` News pause started - Fed Chair Powell / Fed Member Speech at 07:00; blocked EUR_USD, GBP_USD; until 07:10
@@ -11,3 +11,7 @@ Session of 2026-12-15 - Updated 07:11:29 ET - Bot: running
 - `07:10:57` 📦 Candle cache EUR_USD H1: cache_age=32s last_candle=2026-12-15T11:00:00+00:00
 - `07:10:57` 📦 Candle cache GBP_USD H1: cache_age=30s last_candle=2026-12-15T11:00:00+00:00
 - `07:11:29` 📦 Candle cache EUR_USD H1: cache_age=64s last_candle=2026-12-15T11:00:00+00:00
+- `07:11:30` 📦 Candle cache GBP_USD H1: cache_age=64s last_candle=2026-12-15T11:00:00+00:00
+- `07:12:00` 📦 Candle cache EUR_USD H1: cache_age=95s last_candle=2026-12-15T11:00:00+00:00
+- `07:12:01` 📦 Candle cache GBP_USD H1: cache_age=95s last_candle=2026-12-15T11:00:00+00:00
+- `07:12:33` 📡 OANDA candles EUR_USD H1: source=API price=M completed=299 last=2026-12-15T11:00:00+00:00 age=4354s fetch=0.1s
