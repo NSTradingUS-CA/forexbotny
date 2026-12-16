@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-15 12:01:16",
+  "time": "2026-12-16 06:30:53",
   "bot_status": "running",
   "version": "V4-recalibre",
   "setup_score_thresholds": {
@@ -37,8 +37,8 @@
   },
   "active_trade": null,
   "next_news_event": {
-    "title": "Fed Chair Powell / Fed Member Speech",
-    "time": "13:15",
+    "title": "US Retail Sales",
+    "time": "08:30",
     "impact": "Medium",
     "currency": "USD",
     "pairs": [
@@ -56,39 +56,11 @@
   ],
   "today_news_events": [
     {
-      "title": "Fed Chair Powell / Fed Member Speech",
-      "event_time": "07:00",
-      "event_timestamp": 1797336000.0,
-      "pause_start": 1797335580.0,
-      "pause_until": 1797336600.0,
-      "pause_end_time": "7:10 AM",
-      "currency": "USD",
-      "impact": "Medium",
-      "blocked_pairs": [
-        "EUR_USD",
-        "GBP_USD"
-      ]
-    },
-    {
-      "title": "ADP Employment",
-      "event_time": "08:15",
-      "event_timestamp": 1797340500.0,
-      "pause_start": 1797340080.0,
-      "pause_until": 1797341100.0,
-      "pause_end_time": "8:25 AM",
-      "currency": "USD",
-      "impact": "Medium",
-      "blocked_pairs": [
-        "EUR_USD",
-        "GBP_USD"
-      ]
-    },
-    {
-      "title": "US PPI",
+      "title": "US Retail Sales",
       "event_time": "08:30",
-      "event_timestamp": 1797341400.0,
-      "pause_start": 1797340980.0,
-      "pause_until": 1797342000.0,
+      "event_timestamp": 1797427800.0,
+      "pause_start": 1797427380.0,
+      "pause_until": 1797428400.0,
       "pause_end_time": "8:40 AM",
       "currency": "USD",
       "impact": "Medium",
@@ -99,11 +71,11 @@
     },
     {
       "title": "Fed Chair Powell / Fed Member Speech",
-      "event_time": "10:00",
-      "event_timestamp": 1797346800.0,
-      "pause_start": 1797346380.0,
-      "pause_until": 1797347400.0,
-      "pause_end_time": "10:10 AM",
+      "event_time": "09:00",
+      "event_timestamp": 1797429600.0,
+      "pause_start": 1797429180.0,
+      "pause_until": 1797430200.0,
+      "pause_end_time": "9:10 AM",
       "currency": "USD",
       "impact": "Medium",
       "blocked_pairs": [
@@ -112,12 +84,12 @@
       ]
     },
     {
-      "title": "Fed Chair Powell / Fed Member Speech",
-      "event_time": "13:15",
-      "event_timestamp": 1797358500.0,
-      "pause_start": 1797358080.0,
-      "pause_until": 1797359100.0,
-      "pause_end_time": "1:25 PM",
+      "title": "US Manufacturing / Services PMI",
+      "event_time": "09:45",
+      "event_timestamp": 1797432300.0,
+      "pause_start": 1797431880.0,
+      "pause_until": 1797432900.0,
+      "pause_end_time": "9:55 AM",
       "currency": "USD",
       "impact": "Medium",
       "blocked_pairs": [
