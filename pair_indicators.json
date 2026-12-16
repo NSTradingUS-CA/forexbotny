@@ -12,5 +12,19 @@
     "ema_orientation": "bearish",
     "macd_signal": "bearish",
     "last_signal": null
+  },
+  "GBP_USD": {
+    "price": 1.27632,
+    "spread": 0.00017000000000000348,
+    "adx": 49.953258815332035,
+    "plus_di": 9.40104020553834,
+    "minus_di": 36.4507599598937,
+    "ema50": 1.2832687619564362,
+    "ema200": 1.2922108773501415,
+    "rsi": 29.055512059254482,
+    "atr": 0.0016071428571428387,
+    "ema_orientation": "bearish",
+    "macd_signal": "bearish",
+    "last_signal": null
   }
 }
