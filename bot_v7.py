@@ -42,9 +42,9 @@ SHUTDOWN_1205_HOUR = 12
 SHUTDOWN_1205_MINUTE = 5
 RELAY_TAKEOVER_HOUR = 12
 RELAY_TAKEOVER_MINUTE = 31
-FORCED_CLOSE_START_HOUR = 16
-FORCED_CLOSE_START_MINUTE = 55
-FORCED_CLOSE_END_MINUTE = 57
+Forced_CLOSE_START_HOUR = 16
+Forced_CLOSE_START_MINUTE = 55
+Forced_CLOSE_END_MINUTE = 57
 SHUTDOWN_1705_HOUR = 17
 SHUTDOWN_1705_MINUTE = 5
 TIMEZONE = 'America/Toronto'
@@ -262,7 +262,7 @@ SPREAD_WINDOW = 5
 closed_trades_today = []
 rejected_signals = []
 late_shutdown_required = False
-forced_close_happened = False
+Forced_close_happened = False
 trade_opened_during_window_today = False
 daily_start_balance = None
 _current_blocked_pairs = []
@@ -2756,7 +2756,7 @@ def _health_check_oanda():
         return False
 
 def main():
-    global trades_today, last_trade_date, last_close_time, late_shutdown_required, trade_opened_during_window_today, daily_start_balance, BOT_STATUS, active_trade, _last_news_block_message_sent, _critical_alert_sent, _last_news_pause_event, _last_reminder_minute, forced_close_happened
+    global trades_today, last_trade_date, last_close_time, late_shutdown_required, trade_opened_during_window_today, daily_start_balance, BOT_STATUS, active_trade, _last_news_block_message_sent, _critical_alert_sent, _last_news_pause_event, _last_reminder_minute, Forced_close_happened
     print('Forex Sniper V4 recalibre starting...')
     load_closed_trades_from_file()
     load_rejected_from_file()
@@ -2818,7 +2818,7 @@ def main():
                 closed_trades_today.clear()
                 rejected_signals.clear()
                 late_shutdown_required = False
-                forced_close_happened = False
+                Forced_close_happened = False
                 trade_opened_during_window_today = False
                 daily_start_balance = None
                 try:
@@ -2827,18 +2827,18 @@ def main():
                 except Exception:
                     pass
 
-            if active_trade is not None and now.hour == FORCED_CLOSE_START_HOUR and FORCED_CLOSE_START_MINUTE <= now.minute <= FORCED_CLOSE_END_MINUTE:
-                pnl_forced_before_close = get_oanda_unrealized_pl_cad(active_trade['trade_id'])
-                pair_forced = active_trade['pair']
+            if active_trade is not None and now.hour == Forced_CLOSE_START_HOUR and Forced_CLOSE_START_MINUTE <= now.minute <= Forced_CLOSE_END_MINUTE:
+                pnl_Forced_before_close = get_oanda_unrealized_pl_cad(active_trade['trade_id'])
+                pair_Forced = active_trade['pair']
                 if close_full_position_market():
-                    forced_close_happened = True
-                    send_telegram_message(f"🔒 <b>Trade closed (forced, end of session)</b>\nPair: {pair_forced}\nP&L before close: {pnl_forced_before_close:+.2f} CAD\nReason: End of session")
-                    live_log(f"Forced close 16:{now.minute:02d} {pair_forced} P&L {pnl_forced_before_close:+.2f} CAD", force=True)
+                    Forced_close_happened = True
+                    send_telegram_message(f"🔒 <b>Trade closed (Forced, End of session)</b>\nPair: {pair_Forced}\nP&L before close: {pnl_Forced_before_close:+.2f} CAD\nReason: End of session")
+                    live_log(f"Forced close 16:{now.minute:02d} {pair_Forced} P&L {pnl_Forced_before_close:+.2f} CAD", force=True)
                     time.sleep(2)
                     check_closed_trade()
                     save_status_json(force=True)
                 else:
-                    send_telegram_message(f"⚠ <b>Forced closure FAILED on {pair_forced}.</b>\nPlease close manually before 16:59 NY.")
+                    send_telegram_message(f"⚠ <b>Forced closure FAILED on {pair_Forced}.</b>\nPlease close manually before 16:59 NY.")
                 time.sleep(20)
                 continue
 
@@ -2853,7 +2853,7 @@ def main():
                 if _last_reminder_minute != now.minute:
                     _last_reminder_minute = now.minute
                     pnl_reminder_cad = get_oanda_unrealized_pl_cad(active_trade['trade_id'])
-                    send_telegram_message(f"⏰ <b>Reminder {now.strftime('%H:%M')}</b>\nPair: {active_trade['pair']}\nP&L (OANDA): {pnl_reminder_cad:.2f} CAD\nMarket closes at 16:59 NY.\nAutomatic forced closure at 16:55-16:57.")
+                    send_telegram_message(f"⏰ <b>Reminder {now.strftime('%H:%M')}</b>\nPair: {active_trade['pair']}\nP&L (OANDA): {pnl_reminder_cad:.2f} CAD\nMarket closes at 16:59 NY.\nAutomatic Forced closure at 16:55-16:57.")
                     live_log(f"Reminder 16:{now.minute:02d} trade still open {active_trade['pair']}", force=True)
 
             shutdown_reason = None
@@ -2864,9 +2864,9 @@ def main():
             elif ((now.hour > SHUTDOWN_1205_HOUR or
                    (now.hour == SHUTDOWN_1205_HOUR and now.minute >= SHUTDOWN_1205_MINUTE))
                   and active_trade is None):
-                shutdown_reason = f"end-of-session (no active trade) at {now.strftime('%H:%M')}"
-            elif active_trade is None and forced_close_happened:
-                shutdown_reason = "post forced-close (16:55-16:57)"
+                shutdown_reason = f"End of session (no active trade) at {now.strftime('%H:%M')}"
+            elif active_trade is None and Forced_close_happened:
+                shutdown_reason = "post Forced-close (16:55-16:57)"
 
             if shutdown_reason:
                 print(f'Shutdown: {shutdown_reason}')
