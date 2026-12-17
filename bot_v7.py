@@ -95,9 +95,12 @@ INSIDE_MAX_BODY_RATIO = 0.5
 INSIDE_MAX_RANGE_RATIO = 0.7
 INSIDE_BREAKOUT_WINDOW = 3
 SR_LOOKBACK = 50
-SR_MIN_TOUCHES = 2
+SR_MIN_TOUCHES = 1
 SR_MIN_GAP_BARS = 3
 SR_TOLERANCE_PIPS = 2.0
+RSI_GENERAL_MIN = 25.0
+RSI_GENERAL_MAX = 75.0
+H1_EXCEPTION_ADX_MIN = 25.0
 MOMENTUM_MIN_BODY_RATIO = 0.45
 MOMENTUM_ADX_MIN = 22
 TREND_BREAKOUT_LOOKBACK = 20
@@ -1952,8 +1955,20 @@ def check_signal(df, instrument):
         f"SELL={'OK' if h1_sell_ok else 'BLOCKED'} "
         f"(EMA50={float(c['ema50']):.5f}, EMA200={float(c['ema200']):.5f}, Price={entry:.5f})"
     )
+
+    # Normal H1 EMA alignment remains the default. A validated setup may
+    # bypass that alignment only when ADX, directional MACD and RSI confirm it.
+    def _h1_gate_passes(direction, adx_value, macd_aligned, rsi_value):
+        normal_pass = h1_buy_ok if direction == 'buy' else h1_sell_ok
+        exception_pass = (
+            adx_value >= H1_EXCEPTION_ADX_MIN
+            and macd_aligned
+            and RSI_GENERAL_MIN < rsi_value < RSI_GENERAL_MAX
+        )
+        return normal_pass or exception_pass
+
     # These flags enable both directional setup scans below. Actual entries
-    # are still filtered by h1_buy_ok / h1_sell_ok later.
+    # are filtered by the normal H1 gate or the explicit confirmation exception.
     h1_up = True
     h1_down = True
     sentiment = news_sentiment_filter.get(instrument, get_finnhub_sentiment(instrument))
@@ -2108,8 +2123,8 @@ def check_signal(df, instrument):
         adx_ok = adx_val >= PAIR_CONFIG[instrument]['ADX_THRESHOLD']
         macd_ok = macd_ok_buy if s['direction'] == 'buy' else macd_ok_sell
         rsi_val = float(c['rsi']) if pd.notna(c['rsi']) else 50.0
-        rsi_ok = True if s['setup_type'] == 'Counter Trend Breakout' else (30 < rsi_val < 70)
-        h1_ok = h1_buy_ok if s['direction'] == 'buy' else h1_sell_ok
+        rsi_ok = True if s['setup_type'] == 'Counter Trend Breakout' else (RSI_GENERAL_MIN < rsi_val < RSI_GENERAL_MAX)
+        h1_ok = _h1_gate_passes(s['direction'], adx_val, macd_ok, rsi_val)
         if adx_ok and macd_ok and rsi_ok and h1_ok:
             filtered.append(s)
     if not filtered:
@@ -2119,12 +2134,12 @@ def check_signal(df, instrument):
             adx_ok = adx_val >= PAIR_CONFIG[instrument]['ADX_THRESHOLD']
             macd_ok = macd_ok_buy if s['direction'] == 'buy' else macd_ok_sell
             rsi_val = float(c['rsi']) if pd.notna(c['rsi']) else 50.0
-            rsi_ok = True if s['setup_type'] == 'Counter Trend Breakout' else (30 < rsi_val < 70)
+            rsi_ok = True if s['setup_type'] == 'Counter Trend Breakout' else (RSI_GENERAL_MIN < rsi_val < RSI_GENERAL_MAX)
             fails = []
-            h1_ok = h1_buy_ok if s['direction'] == 'buy' else h1_sell_ok
+            h1_ok = _h1_gate_passes(s['direction'], adx_val, macd_ok, rsi_val)
             if not adx_ok: fails.append(f"ADX_{adx_val:.1f}<{PAIR_CONFIG[instrument]['ADX_THRESHOLD']}")
             if not macd_ok: fails.append("MACD_flip")
-            if not rsi_ok: fails.append(f"RSI_{rsi_val:.1f}∉[30-70]")
+            if not rsi_ok: fails.append(f"RSI_{rsi_val:.1f}∉(25-75)")
             if not h1_ok: fails.append(f"H1_blocked ({h1_status})")
             if fails:
                 rej_details.append(f"{s['direction'].upper()} {s['setup_type']}[{','.join(fails)}]")
@@ -2144,8 +2159,8 @@ def check_signal(df, instrument):
                     adx_ok = adx_val >= PAIR_CONFIG[instrument]['ADX_THRESHOLD']
                     macd_ok = macd_ok_buy if direction == 'buy' else macd_ok_sell
                     rsi_val = float(c['rsi']) if pd.notna(c['rsi']) else 50.0
-                    rsi_ok = True if setup_name == 'Counter Trend Breakout' else (30 < rsi_val < 70)
-                    h1_ok = h1_buy_ok if direction == 'buy' else h1_sell_ok
+                    rsi_ok = True if setup_name == 'Counter Trend Breakout' else (RSI_GENERAL_MIN < rsi_val < RSI_GENERAL_MAX)
+                    h1_ok = _h1_gate_passes(direction, adx_val, macd_ok, rsi_val)
                     blockers = []
                     if not adx_ok: blockers.append(f"ADX={adx_val:.1f}")
                     if not macd_ok: blockers.append('MACD')
