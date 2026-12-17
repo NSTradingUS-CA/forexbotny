@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-17 08:36:17",
+  "time": "2026-12-17 08:41:23",
   "bot_status": "running",
   "version": "V4-recalibre",
   "setup_score_thresholds": {
@@ -37,23 +37,23 @@
   },
   "active_trade": null,
   "next_news_event": {
-    "title": "Weekly Unemployment Claims",
-    "time": "08:30",
-    "impact": "Medium",
-    "currency": "USD",
+    "title": "ECB Rate Decision / Press Conference",
+    "time": "08:45",
+    "impact": "High",
+    "currency": "EUR",
     "pairs": [
-      "EUR_USD",
-      "GBP_USD"
+      "EUR_USD"
     ]
   },
   "strategy": "H1 Multi-Setup V4 - priority scan, per-setup thresholds, BE 0.75R, trailing ATR after TP1 only",
   "max_risk_per_trade_percent": 0.6,
   "daily_loss_limit_percent": 2.0,
   "blocked_pairs": [
-    "EUR_USD",
+    "EUR_USD"
+  ],
+  "active_pairs": [
     "GBP_USD"
   ],
-  "active_pairs": [],
   "today_news_events": [
     {
       "title": "BoE Rate Decision / MPC Minutes / Votes",
@@ -124,15 +124,14 @@
   ],
   "active_news_pauses": [
     {
-      "title": "Weekly Unemployment Claims",
-      "event_time": "08:30",
-      "pause_until": 1797514800.0,
-      "pause_end_time": "8:40 AM",
-      "currency": "USD",
-      "impact": "Medium",
+      "title": "ECB Rate Decision / Press Conference",
+      "event_time": "08:45",
+      "pause_until": 1797515700.0,
+      "pause_end_time": "8:55 AM",
+      "currency": "EUR",
+      "impact": "High",
       "blocked_pairs": [
-        "EUR_USD",
-        "GBP_USD"
+        "EUR_USD"
       ]
     }
   ]
