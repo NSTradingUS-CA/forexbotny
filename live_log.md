@@ -1,8 +1,8 @@
 # Live Log - Forex Sniper
 
-Session of 2026-12-17 - Updated 08:56:28 ET - Bot: running
+Session of 2026-12-17 - Updated 08:57:30 ET - Bot: running
 
-**Active trade:** EUR_USD buy @ 1.07027 - Phase 0 - Peak 0.6p
+**Active trade:** EUR_USD buy @ 1.07027 - Phase 0 - Peak 1.6p
 
 - `08:11:04` Bot V4 started
 - `08:11:05` News pause started - ECB Rate Decision / Press Conference at 08:15; blocked EUR_USD; until 08:25
@@ -20,3 +20,6 @@ Session of 2026-12-17 - Updated 08:56:28 ET - Bot: running
 - `08:55:48` 📡 OANDA candles EUR_USD H1: source=API price=M completed=99 last=2026-12-17T12:00:00+00:00 age=6948s fetch=0.1s
 - `08:56:08` 📦 Candle cache EUR_USD H1: cache_age=20s last_candle=2026-12-17T12:00:00+00:00
 - `08:56:28` 📦 Candle cache EUR_USD H1: cache_age=41s last_candle=2026-12-17T12:00:00+00:00
+- `08:56:50` 📦 Candle cache EUR_USD H1: cache_age=62s last_candle=2026-12-17T12:00:00+00:00
+- `08:57:10` 📦 Candle cache EUR_USD H1: cache_age=82s last_candle=2026-12-17T12:00:00+00:00
+- `08:57:30` 📦 Candle cache EUR_USD H1: cache_age=102s last_candle=2026-12-17T12:00:00+00:00
