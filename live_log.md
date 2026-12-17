@@ -1,6 +1,6 @@
 # Live Log - Forex Sniper
 
-Session of 2026-12-17 - Updated 08:05:31 ET - Bot: running
+Session of 2026-12-17 - Updated 08:05:32 ET - Bot: running
 
 - `06:31:05` Bot V4 started
 - `06:53:13` News pause started - BoE Rate Decision / MPC Minutes / Votes at 07:00; blocked GBP_USD; until 07:10
@@ -229,3 +229,4 @@ Session of 2026-12-17 - Updated 08:05:31 ET - Bot: running
 - `08:05:31` 📦 Candle cache EUR_USD H1: cache_age=104s last_candle=2026-12-17T12:00:00+00:00
 - `08:05:31` 📦 Candle cache GBP_USD H1: cache_age=104s last_candle=2026-12-17T12:00:00+00:00
 - `08:05:31` 💱 EUR_USD quote bid=1.07119 ask=1.07133 spread=1.40p
+- `08:05:32` ❌ OANDA MARKET order not confirmed for EUR_USD: No orderFillTransaction; createTransaction=None; response={'errorCode': 'oanda::rest::core::MissingParameterException', 'errorMessage': "Missing 'order' parameter"}
