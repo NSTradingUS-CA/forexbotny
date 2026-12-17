@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-17 07:06:18",
+  "time": "2026-12-17 07:11:38",
   "bot_status": "running",
   "version": "V4-recalibre",
   "setup_score_thresholds": {
@@ -37,22 +37,21 @@
   },
   "active_trade": null,
   "next_news_event": {
-    "title": "BoE Rate Decision / MPC Minutes / Votes",
-    "time": "07:00",
+    "title": "ECB Rate Decision / Press Conference",
+    "time": "08:15",
     "impact": "High",
-    "currency": "GBP",
+    "currency": "EUR",
     "pairs": [
-      "GBP_USD"
+      "EUR_USD"
     ]
   },
   "strategy": "H1 Multi-Setup V4 - priority scan, per-setup thresholds, BE 0.75R, trailing ATR after TP1 only",
   "max_risk_per_trade_percent": 0.6,
   "daily_loss_limit_percent": 2.0,
-  "blocked_pairs": [
-    "GBP_USD"
-  ],
+  "blocked_pairs": [],
   "active_pairs": [
-    "EUR_USD"
+    "EUR_USD",
+    "GBP_USD"
   ],
   "today_news_events": [
     {
@@ -122,17 +121,5 @@
       ]
     }
   ],
-  "active_news_pauses": [
-    {
-      "title": "BoE Rate Decision / MPC Minutes / Votes",
-      "event_time": "07:00",
-      "pause_until": 1797509400.0,
-      "pause_end_time": "7:10 AM",
-      "currency": "GBP",
-      "impact": "High",
-      "blocked_pairs": [
-        "GBP_USD"
-      ]
-    }
-  ]
+  "active_news_pauses": []
 }
