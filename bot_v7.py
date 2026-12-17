@@ -2379,7 +2379,7 @@ def place_trade(pair, price, sl, tp, direction, setup_type, risk_pct, reason, df
         # Do not blindly retry a MARKET order: a network timeout may occur after
         # OANDA accepted it. An ambiguous result is quarantined for reconciliation.
         try:
-            resp = ctx.order.create(ACCOUNT_ID, data=order_body)
+            resp = ctx.order.create(ACCOUNT_ID, order=order_body['order'])
         except Exception as order_error:
             error_body = _obj_get(order_error, 'body')
             if error_body is not None and _obj_get(error_body, 'orderRejectTransaction') is not None:
@@ -2511,7 +2511,7 @@ def place_trade(pair, price, sl, tp, direction, setup_type, risk_pct, reason, df
             try:
                 tp1_units_signed = -tp1_units if direction == 'buy' else tp1_units
                 tp1_body = {'order': {'type': 'LIMIT', 'instrument': pair, 'units': str(tp1_units_signed), 'price': f'{tp1_price:.5f}', 'timeInForce': 'GTC', 'positionFill': 'REDUCE_ONLY'}}
-                tp1_resp = ctx.order.create(ACCOUNT_ID, data=tp1_body)
+                tp1_resp = ctx.order.create(ACCOUNT_ID, order=tp1_body['order'])
                 tp1_create_tx = _obj_get(getattr(tp1_resp, 'body', {}) or {}, 'orderCreateTransaction')
                 tp1_order_id = _obj_get(tp1_create_tx, 'id') if tp1_create_tx is not None else None
                 if tp1_order_id is None:
