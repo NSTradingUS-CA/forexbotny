@@ -1,6 +1,6 @@
 # Live Log - Forex Sniper
 
-Session of 2026-12-17 - Updated 09:39:11 ET - Bot: running
+Session of 2026-12-17 - Updated 09:40:13 ET - Bot: running
 
 - `08:11:04` Bot V4 started
 - `08:11:05` News pause started - ECB Rate Decision / Press Conference at 08:15; blocked EUR_USD; until 08:25
@@ -174,3 +174,7 @@ Session of 2026-12-17 - Updated 09:39:11 ET - Bot: running
 - `09:38:41` 📦 Candle cache EUR_USD H1: cache_age=32s last_candle=2026-12-17T13:00:00+00:00
 - `09:38:41` 📦 Candle cache GBP_USD H1: cache_age=30s last_candle=2026-12-17T13:00:00+00:00
 - `09:39:11` 📦 Candle cache EUR_USD H1: cache_age=62s last_candle=2026-12-17T13:00:00+00:00
+- `09:39:12` 📦 Candle cache GBP_USD H1: cache_age=62s last_candle=2026-12-17T13:00:00+00:00
+- `09:39:42` 📦 Candle cache EUR_USD H1: cache_age=93s last_candle=2026-12-17T13:00:00+00:00
+- `09:39:43` 📦 Candle cache GBP_USD H1: cache_age=92s last_candle=2026-12-17T13:00:00+00:00
+- `09:40:13` 📡 OANDA candles EUR_USD H1: source=API price=M completed=299 last=2026-12-17T13:00:00+00:00 age=6013s fetch=0.1s
