@@ -1,7 +1,8 @@
 # Live Log - Forex Sniper
 
-Session of 2026-12-17 - Updated 08:23:10 ET - Bot: running
+Session of 2026-12-17 - Updated 08:25:13 ET - Bot: running
 
 - `08:11:04` Bot V4 started
 - `08:11:05` News pause started - ECB Rate Decision / Press Conference at 08:15; blocked EUR_USD; until 08:25
 - `08:23:10` News pause started - Weekly Unemployment Claims at 08:30; blocked EUR_USD, GBP_USD; until 08:40
+- `08:25:13` News pause lifted - ECB Rate Decision / Press Conference at 08:25; trading resumed for EUR_USD
