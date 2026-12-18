@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-18 10:07:50",
+  "time": "2026-12-18 10:13:09",
   "bot_status": "running",
   "version": "V4-recalibre",
   "setup_score_thresholds": {
@@ -46,12 +46,12 @@
     "tp2_initial_locked": false,
     "trailing_stop": "ATR after TP1 only (V4)",
     "phase": 3,
-    "current_price": 1.06735,
-    "unrealized_pnl_usd": 478.88,
-    "unrealized_pnl_cad": 691.32,
-    "usd_cad_rate": 1.4436,
-    "distance_to_sl_pips": 18.3,
-    "distance_to_tp2_pips": 11.8,
+    "current_price": 1.06795,
+    "unrealized_pnl_usd": 390.75,
+    "unrealized_pnl_cad": 563.91,
+    "usd_cad_rate": 1.4432,
+    "distance_to_sl_pips": 12.3,
+    "distance_to_tp2_pips": 17.8,
     "atr": 0.0010292857142857642,
     "be_triggered": true,
     "tp1_hit": true,
@@ -76,24 +76,15 @@
     "tp1_order_id": "671",
     "initial_units": 146897
   },
-  "next_news_event": {
-    "title": "US Consumer Confidence (CB / Michigan)",
-    "time": "10:00",
-    "impact": "Low",
-    "currency": "USD",
-    "pairs": [
-      "EUR_USD",
-      "GBP_USD"
-    ]
-  },
+  "next_news_event": null,
   "strategy": "H1 Multi-Setup V4 - priority scan, per-setup thresholds, BE 0.75R, trailing ATR after TP1 only",
   "max_risk_per_trade_percent": 0.6,
   "daily_loss_limit_percent": 2.0,
-  "blocked_pairs": [
+  "blocked_pairs": [],
+  "active_pairs": [
     "EUR_USD",
     "GBP_USD"
   ],
-  "active_pairs": [],
   "today_news_events": [
     {
       "title": "US Consumer Confidence (CB / Michigan)",
@@ -110,18 +101,5 @@
       ]
     }
   ],
-  "active_news_pauses": [
-    {
-      "title": "US Consumer Confidence (CB / Michigan)",
-      "event_time": "10:00",
-      "pause_until": 1797606600.0,
-      "pause_end_time": "10:10 AM",
-      "currency": "USD",
-      "impact": "Low",
-      "blocked_pairs": [
-        "EUR_USD",
-        "GBP_USD"
-      ]
-    }
-  ]
+  "active_news_pauses": []
 }
