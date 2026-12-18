@@ -865,21 +865,16 @@ def render_dashboard():
             f"{current_val:.5f}"
         )
         pnl_cad = active.get('unrealized_pnl_cad')
-        if pnl_cad is not None:
-            pnl = pnl_cad
-            currency = "CAD"
+        pnl_raw = pnl_cad if pnl_cad is not None else active.get('unrealized_pnl')
+        pnl = safe_float(pnl_raw, None) if pnl_raw is not None else None
+        currency = "CAD" if pnl_cad is not None else str(active.get('unrealized_pnl_currency') or "account currency")
+        if pnl is None:
+            pnl_display = f"Unavailable ({currency})"
+            delta_color = "off"
         else:
-            pnl = active.get('unrealized_pnl', 0)
-            currency = "USD"
-        if pnl >= 0:
-            delta_color = "normal"
-        else:
-            delta_color = "inverse"
-        c1.metric(
-            "P&L",
-            f"{pnl:.2f} {currency}",
-            delta_color=delta_color
-        )
+            pnl_display = f"{pnl:.2f} {currency}"
+            delta_color = "normal" if pnl >= 0 else "inverse"
+        c1.metric("P&L", pnl_display, delta_color=delta_color)
         tp1_val = active.get('tp1')
         tp2_val = active.get('tp2')
         if tp1_val is not None:
@@ -904,8 +899,11 @@ def render_dashboard():
             trail_info = f"{trail_info} (ATR: {atr_active:.5f})"
         if trail_info:
             st.caption(f"Trailing Stop: {trail_info}")
-        units_val = active.get('units', 0)
-        st.caption(f"Volume: {abs(units_val)} units")
+        units_val = active.get('units')
+        if units_val is None:
+            st.caption("Volume restant: unavailable (OANDA trade lookup failed)")
+        else:
+            st.caption(f"Volume restant: {abs(int(float(units_val)))} units")
         # ---------- Affichage downsizing du trade ouvert (nouvelle logique) ----------
         # On lit news_factor ecrit par le bot (1.0 = plein, 0.75 / 0.50 / 0.25 = downsized).
         # On n'affiche RIEN de type "Half-size trade (50%) - news day 07:00-16:55" : cette regle n'existe plus.
@@ -916,7 +914,10 @@ def render_dashboard():
         active_downsize_label = news_downsize_label(active_news_factor)
         if active_downsize_label:
             st.caption(f"\U0001F4C9 {active_downsize_label} - news downsizing applied at open")
-            active_full_size = news_full_size_units(units_val, active_news_factor)
+            # Full-size reference is based on the original entry size, not the
+            # remaining runner after TP1 or another partial close.
+            initial_units_val = active.get('initial_units')
+            active_full_size = news_full_size_units(initial_units_val if initial_units_val is not None else units_val, active_news_factor)
             if active_full_size is not None:
                 st.caption(f"Full size position = {active_full_size} units")
             active_base_risk = active.get('base_risk_percent')
