@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-18 10:13:09",
+  "time": "2026-12-18 10:18:22",
   "bot_status": "running",
   "version": "V4-recalibre",
   "setup_score_thresholds": {
@@ -48,8 +48,8 @@
     "phase": 3,
     "current_price": 1.06795,
     "unrealized_pnl_usd": 390.75,
-    "unrealized_pnl_cad": 563.91,
-    "usd_cad_rate": 1.4432,
+    "unrealized_pnl_cad": 563.74,
+    "usd_cad_rate": 1.4427,
     "distance_to_sl_pips": 12.3,
     "distance_to_tp2_pips": 17.8,
     "atr": 0.0010292857142857642,
