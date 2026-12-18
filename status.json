@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-17 12:04:49",
+  "time": "2026-12-18 06:30:51",
   "bot_status": "running",
   "version": "V4-recalibre",
   "setup_score_thresholds": {
@@ -30,18 +30,19 @@
   ],
   "news_policy": "downsizing at entry only - no News Partial / Full Close",
   "session": {
-    "trades_today": 1,
+    "trades_today": 0,
     "max_trades": 3,
     "start": "07:00",
     "end": "11:00"
   },
   "active_trade": null,
   "next_news_event": {
-    "title": "BoE Governor Bailey / MPC Member Speech",
-    "time": "14:00",
-    "impact": "Medium",
-    "currency": "GBP",
+    "title": "US Consumer Confidence (CB / Michigan)",
+    "time": "10:00",
+    "impact": "Low",
+    "currency": "USD",
     "pairs": [
+      "EUR_USD",
       "GBP_USD"
     ]
   },
@@ -55,68 +56,16 @@
   ],
   "today_news_events": [
     {
-      "title": "BoE Rate Decision / MPC Minutes / Votes",
-      "event_time": "07:00",
-      "event_timestamp": 1797508800.0,
-      "pause_start": 1797508380.0,
-      "pause_until": 1797509400.0,
-      "pause_end_time": "7:10 AM",
-      "currency": "GBP",
-      "impact": "High",
-      "blocked_pairs": [
-        "GBP_USD"
-      ]
-    },
-    {
-      "title": "ECB Rate Decision / Press Conference",
-      "event_time": "08:15",
-      "event_timestamp": 1797513300.0,
-      "pause_start": 1797512880.0,
-      "pause_until": 1797513900.0,
-      "pause_end_time": "8:25 AM",
-      "currency": "EUR",
-      "impact": "High",
-      "blocked_pairs": [
-        "EUR_USD"
-      ]
-    },
-    {
-      "title": "Weekly Unemployment Claims",
-      "event_time": "08:30",
-      "event_timestamp": 1797514200.0,
-      "pause_start": 1797513780.0,
-      "pause_until": 1797514800.0,
-      "pause_end_time": "8:40 AM",
+      "title": "US Consumer Confidence (CB / Michigan)",
+      "event_time": "10:00",
+      "event_timestamp": 1797606000.0,
+      "pause_start": 1797605580.0,
+      "pause_until": 1797606600.0,
+      "pause_end_time": "10:10 AM",
       "currency": "USD",
-      "impact": "Medium",
+      "impact": "Low",
       "blocked_pairs": [
         "EUR_USD",
-        "GBP_USD"
-      ]
-    },
-    {
-      "title": "ECB Rate Decision / Press Conference",
-      "event_time": "08:45",
-      "event_timestamp": 1797515100.0,
-      "pause_start": 1797514680.0,
-      "pause_until": 1797515700.0,
-      "pause_end_time": "8:55 AM",
-      "currency": "EUR",
-      "impact": "High",
-      "blocked_pairs": [
-        "EUR_USD"
-      ]
-    },
-    {
-      "title": "BoE Governor Bailey / MPC Member Speech",
-      "event_time": "14:00",
-      "event_timestamp": 1797534000.0,
-      "pause_start": 1797533580.0,
-      "pause_until": 1797534600.0,
-      "pause_end_time": "2:10 PM",
-      "currency": "GBP",
-      "impact": "Medium",
-      "blocked_pairs": [
         "GBP_USD"
       ]
     }
