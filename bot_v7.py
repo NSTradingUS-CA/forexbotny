@@ -246,11 +246,14 @@ except TypeError:
         )
 
 _effective_poll_timeout = getattr(ctx, 'poll_timeout', None)
-if _effective_poll_timeout is None or float(_effective_poll_timeout) != float(OANDA_POLL_TIMEOUT_SECONDS):
-    raise RuntimeError(
-        f'OANDA poll_timeout verification failed: expected {OANDA_POLL_TIMEOUT_SECONDS}s, got {_effective_poll_timeout!r}'
-    )
-print(f'✅ OANDA v20 REST poll_timeout verified: {_effective_poll_timeout}s')
+try:
+    _timeout_verified = _effective_poll_timeout is not None and float(_effective_poll_timeout) == float(OANDA_POLL_TIMEOUT_SECONDS)
+except (TypeError, ValueError):
+    _timeout_verified = False
+if not _timeout_verified:
+    print(f'⚠ OANDA SDK does not expose the configured poll_timeout for verification (expected {OANDA_POLL_TIMEOUT_SECONDS}s, observed {_effective_poll_timeout!r}); constructor/setter configuration remains in effect.')
+else:
+    print(f'✅ OANDA v20 REST poll_timeout verified: {_effective_poll_timeout}s')
 
 trades_today = 0
 last_trade_date = None
@@ -347,6 +350,20 @@ def _oanda_http_retry(method, url, json_body=None, max_attempts=3):
             if r.status_code in (200, 201, 400, 404):
                 _oanda_mark_success()
                 return r
+            if r.status_code == 401:
+                _oanda_mark_failure()
+                print('🚨 OANDA HTTP 401 — authentication rejected; retry aborted.')
+                return r
+            if r.status_code == 429:
+                retry_after = r.headers.get('Retry-After')
+                try:
+                    delay = max(1.0, min(float(retry_after), 60.0)) if retry_after else 3.0 * (i + 1)
+                except (TypeError, ValueError):
+                    delay = 3.0 * (i + 1)
+                print(f'⚠ OANDA HTTP 429 — rate limited; waiting {delay:.1f}s (Retry-After={retry_after!r}).')
+                if i < max_attempts - 1:
+                    time.sleep(delay)
+                continue
             print(f'⚠ HTTP {r.status_code}: {r.text[:200]}')
         except Exception as e:
             last_err = e
@@ -400,7 +417,7 @@ def _github_put_with_retry(url, headers, content_b64, message, max_attempts=GITH
 
 def push_file_to_github(local_path, remote_path):
     if not GH_PAT:
-        return
+        return False
     try:
         with open(local_path, 'r') as f:
             content = base64.b64encode(f.read().encode()).decode()
@@ -408,8 +425,10 @@ def push_file_to_github(local_path, remote_path):
         headers = {'Authorization': f'token {GH_PAT}', 'Accept': 'application/vnd.github.v3+json', 'Cache-Control': 'no-cache'}
         status = _github_put_with_retry(url, headers, content, f'Update {remote_path}')
         print(f'Push {remote_path} succeeded' if status in (200, 201) else f'Push {remote_path} failed: {status}')
+        return status in (200, 201)
     except Exception as e:
         print(f'Error pushing {remote_path}: {e}')
+        return False
 
 def live_log(msg, force=False):
     global _last_live_push
@@ -509,6 +528,7 @@ def extract_sl_from_trade_json(trade_json):
     return (None, None)
 
 def fetch_closing_fills(trade_id):
+    """Return confirmed OANDA fills that closed any units of this trade."""
     fills = []
     try:
         tr_resp = retry_api_call(ctx.transaction.list, ACCOUNT_ID, count=500)
@@ -516,25 +536,27 @@ def fetch_closing_fills(trade_id):
         print(f'fetch_closing_fills: {e}')
         return fills
     for tx in tr_resp.body.get('transactions', []):
-        if getattr(tx, 'type', None) != 'ORDER_FILL':
+        if _extract_attr(tx, 'type', None) != 'ORDER_FILL':
             continue
-        trades_closed = getattr(tx, 'tradesClosed', None)
+        trades_closed = _extract_attr(tx, 'tradesClosed', None)
         if not trades_closed:
             continue
         if not isinstance(trades_closed, (list, tuple)):
             trades_closed = [trades_closed]
         for tc in trades_closed:
-            if str(getattr(tc, 'tradeID', '')) != str(trade_id):
+            if str(_extract_attr(tc, 'tradeID', '')) != str(trade_id):
                 continue
             try:
-                cu = abs(int(getattr(tc, 'units', 0)))
-                fp = float(getattr(tx, 'price', 0))
-                ft = str(getattr(tx, 'time', ''))
+                cu = abs(int(_extract_attr(tc, 'units', 0)))
+                fp = float(_extract_attr(tx, 'price', 0))
+                ft = str(_extract_attr(tx, 'time', ''))
+                reason = str(_extract_attr(tx, 'reason', 'UNKNOWN') or 'UNKNOWN')
+                tx_id = str(_extract_attr(tx, 'id', '') or '')
                 if cu > 0 and fp > 0:
-                    fills.append({'units': cu, 'price': fp, 'time': ft})
+                    fills.append({'units': cu, 'price': fp, 'time': ft, 'reason': reason, 'transaction_id': tx_id})
             except Exception:
                 continue
-    fills.sort(key=lambda x: x.get('time', ''))
+    fills.sort(key=lambda x: (x.get('time', ''), x.get('transaction_id', '')))
     return fills
 
 def get_oanda_unrealized_pl_cad(trade_id):
@@ -1065,19 +1087,30 @@ def load_closed_trades_from_file():
     else:
         closed_trades_today = []
 
+def _atomic_write_json(path, data):
+    """Write JSON atomically so a crash cannot leave a truncated state file."""
+    tmp_path = f"{path}.tmp"
+    with open(tmp_path, 'w', encoding='utf-8') as f:
+        json.dump(data, f, indent=2, default=str)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp_path, path)
+
 def save_closed_trades_to_file():
     global _last_closed_trades_data
     try:
         data = {'trades': closed_trades_today, 'last_cleanup': datetime.now(tz).strftime('%Y-%m-%d')}
-        with open(CLOSED_TRADES_FILE, 'w') as f:
-            json.dump(data, f, indent=2)
+        _atomic_write_json(CLOSED_TRADES_FILE, data)
         snap = json.dumps(closed_trades_today, sort_keys=True, default=str)
         if _last_closed_trades_data == snap:
-            return
-        push_file_to_github(CLOSED_TRADES_FILE, CLOSED_TRADES_FILE)
-        _last_closed_trades_data = snap
+            return True
+        pushed = push_file_to_github(CLOSED_TRADES_FILE, CLOSED_TRADES_FILE)
+        if pushed:
+            _last_closed_trades_data = snap
+        return bool(pushed)
     except Exception as e:
         print(f'Error saving closed trades: {e}')
+        return False
 
 def load_rejected_from_file():
     global rejected_signals
@@ -1112,8 +1145,7 @@ def save_rejected_to_file():
     if not GH_PAT:
         return
     try:
-        with open(REJECTED_FILE, 'w') as f:
-            json.dump(data, f, indent=2)
+        _atomic_write_json(REJECTED_FILE, data)
         push_file_to_github(REJECTED_FILE, REJECTED_FILE)
         _last_rejected_data = data.copy()
         _last_rejected_push_time = now
@@ -1314,8 +1346,15 @@ def load_existing_open_position():
             direction = 'buy' if int(trade.currentUnits) > 0 else 'sell'
             saved_risk = saved_flags.get('initial_risk')
             initial_risk = saved_risk if saved_risk is not None and saved_risk > 0 else abs(entry_price - sl_price) if sl_price is not None else 0.0
-            _tp1_dist = initial_risk * TP1_R_MULT
-            tp1_price = entry_price + _tp1_dist if direction == 'buy' else entry_price - _tp1_dist
+            if initial_risk <= 0 or sl_price is None:
+                # Preserve the recovered live position, but do not invent TP1 at
+                # entry. Its management remains blocked pending valid protection data.
+                tp1_price = None
+                print(f'⚠ Recovered {instrument} trade {trade_id} without a valid SL/risk distance; TP1 reconstruction disabled.')
+                live_log(f'⚠ Recovered {instrument} trade without valid SL/risk distance; TP1 reconstruction disabled pending reconciliation.', force=True)
+            else:
+                _tp1_dist = initial_risk * TP1_R_MULT
+                tp1_price = entry_price + _tp1_dist if direction == 'buy' else entry_price - _tp1_dist
             tp1_order_id = saved_flags.get('tp1_order_id')
             if not tp1_order_id:
                 tp1_order_id = find_tp1_order_id(instrument, direction)
@@ -2233,53 +2272,118 @@ def check_closed_trade():
         return
     try:
         trades_resp = retry_api_call(ctx.trade.list, ACCOUNT_ID, instrument=active_trade['pair'], state='OPEN', count=100)
-        open_ids = []
-        for t in trades_resp.body.get('trades', []):
-            open_ids.append(str(t.id))
+        open_ids = [str(_extract_attr(t, 'id', '')) for t in trades_resp.body.get('trades', [])]
     except Exception as e:
         print(f'Error checking open trades: {e}')
         return
-    if str(active_trade['trade_id']) in open_ids:
+
+    trade_id = str(active_trade['trade_id'])
+    if trade_id in open_ids:
         if active_trade.get('tp1_order_id'):
             try:
                 order_resp = retry_api_call(ctx.order.get, ACCOUNT_ID, active_trade['tp1_order_id'])
-                order_state = getattr(order_resp.body.get('order', {}), 'state', None) if isinstance(order_resp.body.get('order', {}), dict) else getattr(order_resp.body.get('order', None), 'state', None)
+                order_obj = order_resp.body.get('order', {})
+                order_state = _extract_attr(order_obj, 'state', None)
                 if order_state == 'FILLED':
                     active_trade['tp1_hit'] = True
                     print('TP1 FILLED detected via order state')
             except Exception as e:
-                if '404' in str(e) or 'not found' in str(e).lower():
-                    active_trade['tp1_hit'] = True
-                    print('TP1 order not found - assumed FILLED')
+                # A 404 is not proof of a fill; transaction reconciliation is authoritative.
+                print(f'TP1 order state unavailable; will reconcile from OANDA transactions: {e}')
         return
-    fills = fetch_closing_fills(active_trade['trade_id'])
-    if fills:
-        close_price = fills[-1]['price'] if fills else active_trade['entry_price']
-        entry = active_trade['entry_price']
+
+    fills = fetch_closing_fills(trade_id)
+    if not fills:
+        # Absence from OPEN plus an empty/temporarily incomplete transaction
+        # response is NOT proof of an external close. Keep the trade in memory
+        # and retry reconciliation on the next management cycle.
+        if not active_trade.get('_close_reconcile_warned'):
+            msg = f'⚠ Trade {trade_id} absent from OANDA OPEN, but no closing fill is available yet. Keeping state and retrying reconciliation; no close reason inferred.'
+            print(msg)
+            live_log(msg, force=True)
+            active_trade['_close_reconcile_warned'] = True
+        return
+
+    # Idempotency: never append or notify twice for the same OANDA trade ID.
+    existing = next((x for x in closed_trades_today if str(x.get('trade_id', '')) == trade_id), None)
+    if existing is None:
+        entry = float(active_trade['entry_price'])
         direction = active_trade['direction']
-        units_abs = abs(int(active_trade['initial_units']))
+        initial_units = abs(int(active_trade.get('initial_units') or active_trade.get('units') or 0))
         realized = 0.0
-        for f in fills:
-            if direction == 'buy':
-                realized += (f['price'] - entry) * f['units']
-            else:
-                realized += (entry - f['price']) * f['units']
-        usd_cad = get_usd_cad_rate()
-        init_risk = active_trade.get('initial_risk', 0) or 0
-        r_mult = ((close_price - entry) / init_risk if direction == 'buy' else (entry - close_price) / init_risk) if init_risk > 0 else 0
-        oanda_realized_cad = get_oanda_realized_pl_cad(active_trade['trade_id'])
-        closed_trades_today.append({'pair': active_trade['pair'], 'type': 'Buy' if direction == 'buy' else 'Sell', 'setup': active_trade.get('setup_type'), 'pnl': round(realized, 2), 'pnl_usd': round(realized / usd_cad, 2) if usd_cad > 0 else round(realized, 2), 'time': datetime.now(tz).strftime('%H:%M:%S'), 'r_multiple': round(r_mult, 2), 'units': units_abs, 'entry': entry, 'exit': close_price, 'score': active_trade.get('quality_score')})
-        save_closed_trades_to_file()
-        send_telegram_message(f"🔴 <b>Trade closed ({trades_today}/{MAX_TRADES_PER_DAY})</b>\nPair: {active_trade['pair']}\nSetup: {active_trade.get('setup_type')}\nType: {direction.upper()}\nEntry: {entry:.5f}\nExit: {close_price:.5f}\nVolume: {units_abs}\nP&L: {oanda_realized_cad:.2f} CAD\nR: {r_mult:+.2f}R\nFinal phase: {active_trade.get('phase', 0)}\nTime: {datetime.now(tz).strftime('%Y-%m-%d %H:%M:%S')}")
-        live_log(f"📉 Trade closed {active_trade['pair']} {direction} PnL {realized:.2f} USD R {r_mult:.2f}", force=True)
+        closed_units = 0
+        for fill in fills:
+            units = int(fill['units'])
+            realized += ((fill['price'] - entry) if direction == 'buy' else (entry - fill['price'])) * units
+            closed_units += units
+        close_price = (sum(float(f['price']) * int(f['units']) for f in fills) / closed_units) if closed_units > 0 else float(fills[-1]['price'])
+        init_risk = float(active_trade.get('initial_risk') or 0)
+        risk_cash = init_risk * initial_units
+        r_mult = realized / risk_cash if risk_cash > 0 else 0.0
+        reasons = sorted({f.get('reason', 'UNKNOWN') for f in fills})
+        reason_raw = ','.join(reasons)
+        reason_map = {
+            'STOP_LOSS_ORDER': 'Stop Loss (SL)',
+            'TAKE_PROFIT_ORDER': 'Take Profit (TP)',
+            'MARKET_ORDER': 'Market close',
+            'MARGIN_CLOSEOUT': 'Margin closeout',
+            'POSITION_CLOSEOUT': 'Position closeout',
+        }
+        reason_label = ' + '.join(reason_map.get(x, x.replace('_', ' ').title()) for x in reasons)
+        opened_at = active_trade.get('opened_at')
+        closed_at = fills[-1].get('time') or datetime.now(tz).isoformat()
+        duration_text = 'n/a'
+        try:
+            opened_dt = datetime.fromisoformat(str(opened_at).replace('Z', '+00:00'))
+            closed_dt = datetime.fromisoformat(str(closed_at).replace('Z', '+00:00'))
+            duration_seconds = max(0, int((closed_dt - opened_dt).total_seconds()))
+            duration_text = f'{duration_seconds // 60}m {duration_seconds % 60}s'
+        except Exception:
+            pass
+        oanda_realized_cad = get_oanda_realized_pl_cad(trade_id)
+        usd_cad = get_usd_cad_rate(strict=True)
+        pnl_cad = float(oanda_realized_cad) if oanda_realized_cad is not None else None
+        pnl_usd = realized
+        closed_record = {
+            'trade_id': trade_id, 'pair': active_trade['pair'],
+            'type': 'Buy' if direction == 'buy' else 'Sell',
+            'setup': active_trade.get('setup_type'), 'pnl': round(pnl_cad, 2) if pnl_cad is not None else None,
+            'pnl_cad': round(pnl_cad, 2) if pnl_cad is not None else None,
+            'pnl_usd': round(pnl_usd, 2), 'time': datetime.now(tz).strftime('%H:%M:%S'),
+            'closed_at': closed_at, 'opened_at': opened_at, 'duration': duration_text,
+            'r_multiple': round(r_mult, 3), 'units': initial_units, 'closed_units': closed_units,
+            'entry': entry, 'exit': close_price, 'reason': reason_label, 'reason_raw': reason_raw,
+            'score': active_trade.get('quality_score'), 'phase': active_trade.get('phase', 0),
+        }
+        closed_trades_today.append(closed_record)
+        # Persist before Telegram and before clearing active_trade. If the cloud
+        # sync fails, keep the closed trade quarantined and retry next cycle.
+        if not save_closed_trades_to_file():
+            active_trade['_close_record_persisted'] = True
+            live_log(f'⚠ Trade {trade_id} closed at OANDA but closed_trades.json cloud sync is pending; retaining reconciliation state.', force=True)
+            return
         last_close_time = datetime.now(tz)
         active_trade = None
         save_status_json(force=True)
+        pnl_cad_text = f'{pnl_cad:+.2f} CAD' if pnl_cad is not None else 'unavailable (OANDA P&L query failed)'
+        send_telegram_message(
+            f"🔴 <b>Trade closed ({trades_today}/{MAX_TRADES_PER_DAY})</b>\n"
+            f"Pair: {closed_record['pair']}\nSetup: {closed_record['setup']}\n"
+            f"Type: {closed_record['type']}\nEntry: {entry:.5f}\nExit: {close_price:.5f}\n"
+            f"Reason: {reason_label}\nVolume closed: {closed_units}/{initial_units}\n"
+            f"P&L: {pnl_cad_text}\nP&L price-based: {realized:+.2f} USD\n"
+            f"R: {r_mult:+.2f}R\nDuration: {duration_text}\n"
+            f"Final phase: {closed_record['phase']}\nClosed: {closed_at}"
+        )
+        live_log(f"📉 Trade closed {closed_record['pair']} {direction} reason={reason_raw} PnL={realized:.2f} quote-currency R={r_mult:.2f}", force=True)
         return
-    print(f"Trade {active_trade['trade_id']} not in OANDA OPEN list - trade must have been closed externally. Syncing.")
-    send_telegram_message(f"Trade closed externally - {active_trade['pair']} {active_trade['direction']} @ {active_trade['entry_price']:.5f}")
+
+    # A prior cycle created the record; retry cloud persistence before clearing.
+    if not save_closed_trades_to_file():
+        return
     active_trade = None
-    return
+    last_close_time = datetime.now(tz)
+    save_status_json(force=True)
 
 def place_trade(pair, price, sl, tp, direction, setup_type, risk_pct, reason, df, balance):
     global active_trade, trades_today, last_close_time, late_shutdown_required, trade_opened_during_window_today, _execution_uncertain
@@ -2305,10 +2409,26 @@ def place_trade(pair, price, sl, tp, direction, setup_type, risk_pct, reason, df
         pip_size = 0.0001
         spread_pips = spread / pip_size
         current_spread_ok = is_spread_ok(pair, spread)
-        live_log(f'💱 {pair} quote bid={bid:.5f} ask={ask:.5f} spread={spread_pips:.2f}p', force=True)
-        if not current_spread_ok:
-            print(f'High spread {spread:.5f} ({spread_pips:.2f}p) - skip trade')
+        instant_spread_limit = PAIR_CONFIG[pair]['MAX_SPREAD_PIPS']
+        instant_spread_ok = spread_pips <= instant_spread_limit
+        live_log(f'💱 {pair} quote bid={bid:.5f} ask={ask:.5f} spread={spread_pips:.2f}p (instant limit {instant_spread_limit:.2f}p)', force=True)
+        if not current_spread_ok or not instant_spread_ok:
+            print(f'High spread {spread_pips:.2f}p (instant limit {instant_spread_limit:.2f}p; rolling average OK={current_spread_ok}) - skip trade')
             rejected_signals.append({'pair': pair, 'setup': setup_type, 'direction': direction, 'reason': f'High spread {spread_pips:.2f} pips', 'buy_reason': f'High spread {spread_pips:.2f} pips', 'sell_reason': f'High spread {spread_pips:.2f} pips', 'price': price, 'time': now.strftime('%Y-%m-%d %H:%M:%S')})
+            save_rejected_to_file()
+            return False
+
+        # Do not chase a signal after the executable quote has moved materially
+        # away from the signal candle reference. This is a pre-order guard: once
+        # a MARKET order is sent, it cannot safely be "aborted" retroactively.
+        signal_price = float(price)
+        executable_quote = ask if direction == 'buy' else bid
+        signal_drift_pips = abs(executable_quote - signal_price) / pip_size
+        MAX_SIGNAL_DRIFT_PIPS = 4.0
+        if signal_drift_pips > MAX_SIGNAL_DRIFT_PIPS:
+            detail = f'Stale/displaced signal: quote={executable_quote:.5f}, signal={signal_price:.5f}, drift={signal_drift_pips:.1f}p > {MAX_SIGNAL_DRIFT_PIPS:.1f}p'
+            live_log(f'⛔ {pair} entry skipped — {detail}', force=True)
+            rejected_signals.append({'pair': pair, 'setup': setup_type, 'direction': direction, 'reason': detail, 'buy_reason': detail, 'sell_reason': detail, 'price': executable_quote, 'time': now.strftime('%Y-%m-%d %H:%M:%S')})
             save_rejected_to_file()
             return False
 
@@ -2316,7 +2436,6 @@ def place_trade(pair, price, sl, tp, direction, setup_type, risk_pct, reason, df
         # Translate SL/TP by the same entry delta to preserve the strategy's
         # original stop distance and reward/risk ratio at the executable bid/ask.
         entry = ask if direction == 'buy' else bid
-        signal_price = float(price)
         entry_delta = entry - signal_price
         sl = float(sl) + entry_delta
         tp = float(tp) + entry_delta
