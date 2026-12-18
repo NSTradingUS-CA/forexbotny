@@ -972,18 +972,23 @@ def render_dashboard():
     with tab1:
         if closed_trades:
             for t in closed_trades[::-1]:
-                pnl = t.get('pnl', 0)
-                if pnl >= 0:
-                    color = "green"
-                else:
-                    color = "red"
-                pair_t = t.get('pair', '')
-                type_t = t.get('type', '')
-                setup_t = display_setup(t)
-                r_t = display_r(t)
-                score_t = display_score(t)
-                units_t = abs(t.get('units', 0))
-                time_t = t.get('time', '')
+                pnl_raw = t.get('pnl_cad', t.get('pnl'))
+                pnl = safe_float(pnl_raw, None) if pnl_raw is not None else None
+                color = "green" if pnl is not None and pnl >= 0 else ("red" if pnl is not None else "gray")
+                pair_t = _escape_html(t.get('pair', ''))
+                type_t = _escape_html(t.get('type', ''))
+                setup_t = _escape_html(display_setup(t))
+                r_t = _escape_html(display_r(t))
+                score_t = _escape_html(display_score(t))
+                units_t = abs(safe_float(t.get('units', 0)))
+                time_t = _escape_html(t.get('time', ''))
+                pnl_text = f"{pnl:.2f} CAD" if pnl is not None else "P&L unavailable"
+                exit_value = t.get('exit')
+                exit_text = f" | Exit: {safe_float(exit_value):.5f}" if exit_value is not None else ""
+                duration_value = _escape_html(t.get('duration', ''))
+                duration_text = f" | Duration: {duration_value}" if duration_value else ""
+                reason_value = _escape_html(t.get('reason', ''))
+                reason_text = f" | Reason: {reason_value}" if reason_value else ""
                 news_tag = ""
                 if t.get('news_kept_close'):
                     news_tag = " | \U0001F4F0 News kept running (V4 - no partial)"
@@ -992,7 +997,7 @@ def render_dashboard():
                 closed_downsize_label = news_downsize_label(closed_news_factor)
                 if closed_downsize_label:
                     news_tag = news_tag + f" | \U0001F4C9 {closed_downsize_label}"
-                closed_line = f"<span class='{color}'>{pair_t} - Dir: {type_t} | Type: {setup_t} | R: {r_t} | Score: {score_t} | Vol: {units_t} units | PnL: {pnl:.2f} CAD ({time_t}){news_tag}</span>"
+                closed_line = f"<span class='{color}'>{pair_t} - Dir: {type_t} | Type: {setup_t} | R: {r_t} | Score: {score_t} | Vol: {units_t:g} units | PnL: {pnl_text} ({time_t}){exit_text}{duration_text}{reason_text}{news_tag}</span>"
                 st.markdown(
                     closed_line,
                     unsafe_allow_html=True
@@ -1087,7 +1092,11 @@ def render_dashboard():
             st.write("No setups performance stats available yet.")
         else:
             df_trades = pd.DataFrame(closed_trades)
-            df_trades['setup'] = df_trades['setup'].str.upper()
+            if 'setup' not in df_trades.columns:
+                df_trades['setup'] = '--'
+            df_trades['setup'] = df_trades['setup'].fillna('--').astype(str).str.upper()
+            if 'r_multiple' not in df_trades.columns:
+                df_trades['r_multiple'] = pd.NA
             df_trades['r_multiple'] = pd.to_numeric(
                 df_trades['r_multiple'],
                 errors='coerce'
@@ -1099,10 +1108,16 @@ def render_dashboard():
                 )
             else:
                 df_trades['score'] = pd.NA
-            df_trades['pnl'] = pd.to_numeric(
-                df_trades['pnl'],
-                errors='coerce'
-            )
+            # Prefer the explicit CAD field written by the reconciled bot.
+            if 'pnl_cad' in df_trades.columns:
+                df_trades['pnl'] = pd.to_numeric(
+                    df_trades['pnl_cad'].where(df_trades['pnl_cad'].notna(), df_trades.get('pnl')),
+                    errors='coerce'
+                )
+            elif 'pnl' in df_trades.columns:
+                df_trades['pnl'] = pd.to_numeric(df_trades['pnl'], errors='coerce')
+            else:
+                df_trades['pnl'] = pd.NA
             all_setups = df_trades['setup'].unique()
             setup_groups = list(all_setups)
             setup_groups.append("Global")
@@ -1120,10 +1135,13 @@ def render_dashboard():
                     result['avg_loss'] = 0.0
                     return result
                 count = len(df)
-                wins = df[df['pnl'] > 0]
-                losses = df[df['pnl'] <= 0]
-                if count > 0:
-                    win_rate = len(wins) / count * 100
+                # A trade with unavailable OANDA CAD P&L remains in the trade count,
+                # but must not be misclassified as a loss or included in win rate.
+                pnl_known = df.dropna(subset=['pnl'])
+                wins = pnl_known[pnl_known['pnl'] > 0]
+                losses = pnl_known[pnl_known['pnl'] <= 0]
+                if not pnl_known.empty:
+                    win_rate = len(wins) / len(pnl_known) * 100
                 else:
                     win_rate = 0.0
                 if not df['r_multiple'].isna().all():
