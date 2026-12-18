@@ -119,5 +119,16 @@
     "should_relay": false,
     "reason": "Previous run completed normally (success) - no relay needed",
     "relay_run_id": "50109140823"
+  },
+  {
+    "date": "2026-12-18",
+    "timestamp_et": "2026-12-18 12:36:18 ET",
+    "trigger_run_id": "50286936538",
+    "trigger_run_number": "118",
+    "trigger_conclusion": "cancelled",
+    "trigger_event": "workflow_dispatch",
+    "should_relay": true,
+    "reason": "In relay window (12:36 ET) - relaying (1st relay today)",
+    "relay_run_id": "50351068907"
   }
 ]
