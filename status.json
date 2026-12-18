@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-18 12:24:13",
+  "time": "2026-12-18 12:29:27",
   "bot_status": "running",
   "version": "V4-recalibre",
   "setup_score_thresholds": {
@@ -39,7 +39,7 @@
     "pair": "EUR_USD",
     "type": "Sell",
     "entry": 1.07061,
-    "sl": 1.07032,
+    "sl": 1.07011,
     "tp1": 1.06972,
     "tp2": 1.06617,
     "tp2_initial": 1.06765,
@@ -48,9 +48,9 @@
     "phase": 3,
     "current_price": 1.06833,
     "unrealized_pnl_usd": 334.93,
-    "unrealized_pnl_cad": 482.83,
-    "usd_cad_rate": 1.4416,
-    "distance_to_sl_pips": 19.9,
+    "unrealized_pnl_cad": 482.68,
+    "usd_cad_rate": 1.4411,
+    "distance_to_sl_pips": 17.8,
     "distance_to_tp2_pips": 21.6,
     "atr": 0.0010292857142857642,
     "be_triggered": true,
