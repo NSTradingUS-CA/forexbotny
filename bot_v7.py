@@ -11,7 +11,7 @@ import v20
 import pandas as pd
 import pytz
 from datetime import datetime, timedelta
-import time, csv, os, json, base64, requests, re, traceback, signal
+import time, csv, os, json, base64, requests, re, traceback, signal, math
 from dotenv import load_dotenv
 load_dotenv()
 API_KEY = os.getenv('OANDA_API_KEY')
@@ -385,6 +385,55 @@ def _oanda_update_trade_order(trade_id, payload, label='trade order update'):
     return True
 
 
+
+
+def _oanda_create_trailing_stop_order(trade_id, distance, label='ATR Trailing Stop Loss'):
+    """Create a genuine server-side OANDA TRAILING_STOP_LOSS order on an open trade."""
+    try:
+        distance = float(distance)
+        if not (distance > 0 and math.isfinite(distance)):
+            raise ValueError(f'Invalid trailing distance: {distance}')
+        url = f'https://{OANDA_URL}/v3/accounts/{ACCOUNT_ID}/orders'
+        payload = {
+            'order': {
+                'type': 'TRAILING_STOP_LOSS',
+                'tradeID': str(trade_id),
+                'distance': f'{distance:.5f}',
+                'timeInForce': 'GTC'
+            }
+        }
+        resp = _oanda_http_retry('POST', url, payload)
+        status = getattr(resp, 'status_code', None) if resp is not None else None
+        if status not in (200, 201):
+            body = getattr(resp, 'text', '')[:700] if resp is not None else 'No response'
+            print(f'❌ OANDA {label} creation not confirmed (HTTP {status}): {body}')
+            return (False, None)
+        try:
+            data = resp.json() or {}
+        except Exception:
+            data = {}
+        create_tx = data.get('orderCreateTransaction') or {}
+        order_id = create_tx.get('id') if isinstance(create_tx, dict) else None
+        if not order_id:
+            print(f'❌ OANDA {label}: HTTP {status} but no orderCreateTransaction.id; response={getattr(resp, "text", "")[:700]}')
+            return (False, None)
+        return (True, str(order_id))
+    except Exception as e:
+        print(f'❌ OANDA {label} creation failed: {type(e).__name__}: {e}')
+        return (False, None)
+
+
+def _get_existing_trailing_stop(trade_json):
+    """Return an existing pending OANDA trailing-stop order, if present."""
+    if not isinstance(trade_json, dict):
+        return None
+    order = trade_json.get('trailingStopLossOrder')
+    if not isinstance(order, dict):
+        return None
+    if str(order.get('state', '')).upper() != 'PENDING':
+        return None
+    return order
+
 def _extract_attr(obj, key, default=None):
     if obj is None:
         return default
@@ -559,20 +608,33 @@ def fetch_closing_fills(trade_id):
     fills.sort(key=lambda x: (x.get('time', ''), x.get('transaction_id', '')))
     return fills
 
-def get_oanda_unrealized_pl_cad(trade_id):
+def fetch_oanda_trade_live_metrics(trade_id):
+    """Fetch authoritative live P&L and remaining units for one OANDA trade.
+
+    OANDA's trade.unrealizedPL is expressed in the account's home currency and
+    already reflects partial closes. Never replace a failed lookup with zero.
+    """
     try:
         resp = retry_api_call(ctx.trade.get, ACCOUNT_ID, str(trade_id))
-        trade_obj = resp.body.get('trade', None)
+        trade_obj = _extract_attr(resp.body, 'trade', None)
         if trade_obj is None:
-            return 0.0
-        if isinstance(trade_obj, dict):
-            val = trade_obj.get('unrealizedPL', 0.0)
-        else:
-            val = getattr(trade_obj, 'unrealizedPL', 0.0)
-        return float(val or 0.0)
+            return None
+        pnl_raw = _extract_attr(trade_obj, 'unrealizedPL', None)
+        units_raw = _extract_attr(trade_obj, 'currentUnits', None)
+        if pnl_raw is None or units_raw is None:
+            return None
+        return {
+            'unrealized_pl': float(pnl_raw),
+            'current_units': abs(int(float(units_raw))),
+        }
     except Exception as e:
-        print(f'OANDA unrealizedPL failed: {e}')
-        return 0.0
+        print(f'OANDA live trade metrics failed for {trade_id}: {e}')
+        return None
+
+def get_oanda_unrealized_pl_cad(trade_id):
+    """Legacy compatibility wrapper for Telegram/close paths expecting a float."""
+    metrics = fetch_oanda_trade_live_metrics(trade_id)
+    return metrics['unrealized_pl'] if metrics is not None else 0.0
 
 def get_oanda_realized_pl_cad(trade_id):
     total = 0.0
@@ -1248,10 +1310,13 @@ def save_status_json(force=False):
             current_price = active_trade['entry_price']
         sl_distance = abs(current_price - active_trade['sl'])
         tp_distance = abs(active_trade['tp2'] - current_price) if active_trade.get('tp2') else 0
-        units_abs = abs(int(active_trade['units']))
-        unreal = (active_trade['entry_price'] - current_price) * units_abs if active_trade['direction'] == 'sell' else (current_price - active_trade['entry_price']) * units_abs
-        usd_cad = get_usd_cad_rate()
-        status['active_trade'] = {'pair': pair, 'type': 'Buy' if active_trade['direction'] == 'buy' else 'Sell', 'entry': active_trade['entry_price'], 'sl': active_trade['sl'], 'tp1': active_trade.get('tp1'), 'tp2': active_trade.get('tp2'), 'tp2_initial': active_trade.get('tp2_initial'), 'tp2_initial_locked': active_trade.get('tp2_initial_locked', False), 'trailing_stop': 'ATR after TP1 only (V4)', 'phase': active_trade.get('phase', 0), 'current_price': current_price, 'unrealized_pnl_usd': round(unreal, 2), 'unrealized_pnl_cad': round(unreal * usd_cad, 2), 'usd_cad_rate': round(usd_cad, 4), 'distance_to_sl_pips': round(sl_distance / 0.0001, 1), 'distance_to_tp2_pips': round(tp_distance / 0.0001, 1) if tp_distance else 0, 'atr': active_trade.get('atr'), 'be_triggered': active_trade.get('be_triggered', False), 'tp1_hit': active_trade.get('tp1_hit', False), 'tp2_widened': active_trade.get('tp2_widened', False), 'peak_profit_pips': active_trade.get('peak_profit_pips', 0.0), 'time_lock_done': active_trade.get('time_lock_done', False), 'regime_adverse_handled': active_trade.get('regime_adverse_handled', False), 'setup_type': active_trade.get('setup_type'), 'risk_percent': active_trade.get('risk_percent'), 'initial_risk': active_trade.get('initial_risk'), 'opened_at': active_trade.get('opened_at'), 'units': active_trade.get('units'), 'score': active_trade.get('quality_score'), 'news_factor': active_trade.get('news_factor', 1.0), 'size_factor': active_trade.get('news_factor', 1.0), 'base_risk_percent': active_trade.get('base_risk_percent', active_trade.get('risk_percent')), 'adjusted_risk_percent': active_trade.get('adjusted_risk_percent'), 'news_impact': active_trade.get('news_impact'), 'news_currency': active_trade.get('news_currency'), 'early_secure_done': active_trade.get('early_secure_done', False), 'early_widen_done': active_trade.get('early_widen_done', False), 'tp1_order_id': active_trade.get('tp1_order_id'), 'initial_units': active_trade.get('initial_units')}
+        # Read the actual open trade from OANDA. Its unrealizedPL is authoritative
+        # (account currency) and currentUnits reflects server-side partial closes.
+        live_metrics = fetch_oanda_trade_live_metrics(active_trade['trade_id'])
+        account_currency = get_account_currency() or 'account currency'
+        live_pnl = live_metrics['unrealized_pl'] if live_metrics is not None else None
+        remaining_units = live_metrics['current_units'] if live_metrics is not None else None
+        status['active_trade'] = {'pair': pair, 'type': 'Buy' if active_trade['direction'] == 'buy' else 'Sell', 'entry': active_trade['entry_price'], 'sl': active_trade['sl'], 'tp1': active_trade.get('tp1'), 'tp2': active_trade.get('tp2'), 'tp2_initial': active_trade.get('tp2_initial'), 'tp2_initial_locked': active_trade.get('tp2_initial_locked', False), 'trailing_stop': 'OANDA native ATR trailing order after TP1', 'trailing_stop_active': active_trade.get('trailing_stop_active', False), 'trailing_stop_order_id': active_trade.get('trailing_stop_order_id'), 'trailing_stop_distance': active_trade.get('trailing_stop_distance'), 'phase': active_trade.get('phase', 0), 'current_price': current_price, 'unrealized_pnl': round(live_pnl, 2) if live_pnl is not None else None, 'unrealized_pnl_cad': round(live_pnl, 2) if live_pnl is not None and account_currency == 'CAD' else None, 'unrealized_pnl_currency': account_currency, 'unrealized_pnl_source': 'OANDA trade.unrealizedPL' if live_pnl is not None else 'unavailable', 'distance_to_sl_pips': round(sl_distance / 0.0001, 1), 'distance_to_tp2_pips': round(tp_distance / 0.0001, 1) if tp_distance else 0, 'atr': active_trade.get('atr'), 'be_triggered': active_trade.get('be_triggered', False), 'tp1_hit': active_trade.get('tp1_hit', False), 'tp2_widened': active_trade.get('tp2_widened', False), 'peak_profit_pips': active_trade.get('peak_profit_pips', 0.0), 'time_lock_done': active_trade.get('time_lock_done', False), 'regime_adverse_handled': active_trade.get('regime_adverse_handled', False), 'setup_type': active_trade.get('setup_type'), 'risk_percent': active_trade.get('risk_percent'), 'initial_risk': active_trade.get('initial_risk'), 'opened_at': active_trade.get('opened_at'), 'units': remaining_units, 'score': active_trade.get('quality_score'), 'news_factor': active_trade.get('news_factor', 1.0), 'size_factor': active_trade.get('news_factor', 1.0), 'base_risk_percent': active_trade.get('base_risk_percent', active_trade.get('risk_percent')), 'adjusted_risk_percent': active_trade.get('adjusted_risk_percent'), 'news_impact': active_trade.get('news_impact'), 'news_currency': active_trade.get('news_currency'), 'early_secure_done': active_trade.get('early_secure_done', False), 'early_widen_done': active_trade.get('early_widen_done', False), 'tp1_order_id': active_trade.get('tp1_order_id'), 'initial_units': active_trade.get('initial_units')}
     push_status_json(status, force=force)
 
 def count_all_trades_today():
@@ -1260,11 +1325,13 @@ def count_all_trades_today():
     try:
         resp_open = retry_api_call(ctx.trade.list, ACCOUNT_ID, state='OPEN', count=100)
         for t in resp_open.body.get('trades', []):
-            if str(t.openTime if isinstance(t.openTime, str) else str(t.openTime)).startswith(today_str):
+            ot = datetime.fromisoformat(str(t.openTime).replace('Z', '+00:00')).astimezone(tz)
+            if ot.strftime('%Y-%m-%d') == today_str:
                 count += 1
         resp_closed = retry_api_call(ctx.trade.list, ACCOUNT_ID, state='CLOSED', count=100)
         for t in resp_closed.body.get('trades', []):
-            if str(t.openTime if isinstance(t.openTime, str) else str(t.openTime)).startswith(today_str):
+            ot = datetime.fromisoformat(str(t.openTime).replace('Z', '+00:00')).astimezone(tz)
+            if ot.strftime('%Y-%m-%d') == today_str:
                 count += 1
     except Exception as e:
         print(f'Count error: {e}')
@@ -1339,6 +1406,7 @@ def load_existing_open_position():
             entry_price = float(trade.price)
             trade_id = trade.id
             trade_json = fetch_trade_raw(trade_id)
+            existing_trailing = _get_existing_trailing_stop(trade_json)
             (sl_price, sl_source) = extract_sl_from_trade_json(trade_json)
             if sl_price is not None:
                 print(f'SL loaded ({sl_source}): {sl_price:.5f}')
@@ -1367,7 +1435,7 @@ def load_existing_open_position():
                 phase = 3
             elif saved_flags.get('be_triggered'):
                 phase = 1
-            active_trade = {'trade_id': trade_id, 'tp1_order_id': tp1_order_id, 'pair': instrument, 'units': int(trade.currentUnits), 'initial_units': saved_flags.get('initial_units') or abs(int(trade.currentUnits)), 'entry_price': entry_price, 'sl': sl_price, 'tp1': tp1_price, 'tp2': tp_price, 'tp2_initial': saved_flags.get('tp2_initial', tp_price), 'tp2_initial_locked': saved_flags.get('tp2_initial_locked', False), 'tp': tp_price, 'direction': direction, 'setup_type': saved_flags.get('setup_type', 'recovered'), 'risk_percent': saved_flags.get('risk_percent', RISK_PULLBACK), 'initial_risk': initial_risk, 'be_triggered': saved_flags.get('be_triggered', False), 'tp1_hit': saved_flags.get('tp1_hit', False), 'tp2_widened': saved_flags.get('tp2_widened', False), 'peak_profit_pips': saved_flags.get('peak_profit_pips', 0.0), 'last_peak_time': saved_flags.get('last_peak_time', datetime.now(tz).isoformat()), 'time_lock_done': saved_flags.get('time_lock_done', False), 'regime_adverse_handled': saved_flags.get('regime_adverse_handled', False), 'checkpoint_sent': False, 'opened_at': saved_flags.get('opened_at', str(trade.openTime) if getattr(trade, 'openTime', None) else None), 'atr': saved_flags.get('atr'), 'quality_score': saved_flags.get('quality_score'), 'news_factor': saved_flags.get('news_factor', 1.0), 'base_risk_percent': saved_flags.get('base_risk_percent'), 'adjusted_risk_percent': saved_flags.get('adjusted_risk_percent'), 'news_impact': saved_flags.get('news_impact'), 'news_currency': saved_flags.get('news_currency'), 'early_secure_done': saved_flags.get('early_secure_done', False), 'early_widen_done': saved_flags.get('early_widen_done', False), 'phase': phase, 'trailing_active': phase >= 3}
+            active_trade = {'trade_id': trade_id, 'tp1_order_id': tp1_order_id, 'pair': instrument, 'units': int(trade.currentUnits), 'initial_units': saved_flags.get('initial_units') or abs(int(trade.currentUnits)), 'entry_price': entry_price, 'sl': sl_price, 'tp1': tp1_price, 'tp2': tp_price, 'tp2_initial': saved_flags.get('tp2_initial', tp_price), 'tp2_initial_locked': saved_flags.get('tp2_initial_locked', False), 'tp': tp_price, 'direction': direction, 'setup_type': saved_flags.get('setup_type', 'recovered'), 'risk_percent': saved_flags.get('risk_percent', RISK_PULLBACK), 'initial_risk': initial_risk, 'be_triggered': saved_flags.get('be_triggered', False), 'tp1_hit': saved_flags.get('tp1_hit', False), 'tp2_widened': saved_flags.get('tp2_widened', False), 'peak_profit_pips': saved_flags.get('peak_profit_pips', 0.0), 'last_peak_time': saved_flags.get('last_peak_time', datetime.now(tz).isoformat()), 'time_lock_done': saved_flags.get('time_lock_done', False), 'regime_adverse_handled': saved_flags.get('regime_adverse_handled', False), 'checkpoint_sent': False, 'opened_at': saved_flags.get('opened_at', str(trade.openTime) if getattr(trade, 'openTime', None) else None), 'atr': saved_flags.get('atr'), 'quality_score': saved_flags.get('quality_score'), 'news_factor': saved_flags.get('news_factor', 1.0), 'base_risk_percent': saved_flags.get('base_risk_percent'), 'adjusted_risk_percent': saved_flags.get('adjusted_risk_percent'), 'news_impact': saved_flags.get('news_impact'), 'news_currency': saved_flags.get('news_currency'), 'early_secure_done': saved_flags.get('early_secure_done', False), 'early_widen_done': saved_flags.get('early_widen_done', False), 'phase': phase, 'trailing_active': phase >= 3, 'trailing_stop_active': bool(existing_trailing), 'trailing_stop_order_id': (existing_trailing or {}).get('id'), 'trailing_stop_distance': float((existing_trailing or {}).get('distance') or 0) if existing_trailing else None}
             print(f"Existing open position loaded: {instrument} {direction} phase={phase}")
             return
     except Exception as e:
@@ -2279,17 +2347,7 @@ def check_closed_trade():
 
     trade_id = str(active_trade['trade_id'])
     if trade_id in open_ids:
-        if active_trade.get('tp1_order_id'):
-            try:
-                order_resp = retry_api_call(ctx.order.get, ACCOUNT_ID, active_trade['tp1_order_id'])
-                order_obj = order_resp.body.get('order', {})
-                order_state = _extract_attr(order_obj, 'state', None)
-                if order_state == 'FILLED':
-                    active_trade['tp1_hit'] = True
-                    print('TP1 FILLED detected via order state')
-            except Exception as e:
-                # A 404 is not proof of a fill; transaction reconciliation is authoritative.
-                print(f'TP1 order state unavailable; will reconcile from OANDA transactions: {e}')
+        # TP1 state is monitored once in manage_active_trade(); avoid duplicate polling/log spam here.
         return
 
     fills = fetch_closing_fills(trade_id)
@@ -2385,7 +2443,7 @@ def check_closed_trade():
     last_close_time = datetime.now(tz)
     save_status_json(force=True)
 
-def place_trade(pair, price, sl, tp, direction, setup_type, risk_pct, reason, df, balance):
+def place_trade(pair, price, sl, tp, direction, setup_type, risk_pct, reason, df, balance, quality_score=None):
     global active_trade, trades_today, last_close_time, late_shutdown_required, trade_opened_during_window_today, _execution_uncertain
     if active_trade is not None:
         print('Active trade exists, skipping new trade')
@@ -2480,7 +2538,9 @@ def place_trade(pair, price, sl, tp, direction, setup_type, risk_pct, reason, df
         if not (0 < factor <= 1):
             print(f'Invalid news size factor {factor}; skip trade')
             return False
-        adjusted_risk_pct = base_risk_pct * factor
+        # News sizing applies ONLY to position volume. The setup's allocated
+        # base risk is immutable and is never reduced by the news factor.
+        adjusted_risk_pct = base_risk_pct  # legacy/status compatibility; equals base risk
         units = int(normal_units * factor)
         if units < 1000:
             print(f'Units {units} too small (minimum strategy size: 1000 units) - skip')
@@ -2642,15 +2702,13 @@ def place_trade(pair, price, sl, tp, direction, setup_type, risk_pct, reason, df
                 _oanda_order_alert(pair, f'TP1 LIMIT creation failed after confirmed entry: {type(e).__name__}: {e}')
 
         atr_val = float(df.iloc[-1]['atr']) if pd.notna(df.iloc[-1]['atr']) else 0.0
-        active_trade = {'trade_id': str(trade_id), 'tp1_order_id': tp1_order_id, 'pair': pair, 'units': units_signed, 'initial_units': abs(units_signed), 'entry_price': fill_price, 'sl': sl, 'tp1': tp1_price, 'tp2': tp2_price, 'tp2_initial': tp2_price, 'tp2_initial_locked': False, 'tp': tp2_price, 'direction': direction, 'setup_type': setup_type, 'risk_percent': base_risk_pct, 'base_risk_percent': base_risk_pct, 'adjusted_risk_percent': adjusted_risk_pct, 'news_factor': factor, 'news_impact': news_info.get('impact'), 'news_currency': news_info.get('currency'), 'initial_risk': sl_distance, 'be_triggered': False, 'tp1_hit': False, 'tp2_widened': False, 'peak_profit_pips': 0.0, 'last_peak_time': now.isoformat(), 'time_lock_done': False, 'regime_adverse_handled': False, 'checkpoint_sent': False, 'opened_at': now.isoformat(), 'atr': atr_val, 'quality_score': None, 'early_secure_done': False, 'early_widen_done': False, 'phase': 0, 'trailing_active': False}
+        active_trade = {'trade_id': str(trade_id), 'tp1_order_id': tp1_order_id, 'pair': pair, 'units': units_signed, 'initial_units': abs(units_signed), 'entry_price': fill_price, 'sl': sl, 'tp1': tp1_price, 'tp2': tp2_price, 'tp2_initial': tp2_price, 'tp2_initial_locked': False, 'tp': tp2_price, 'direction': direction, 'setup_type': setup_type, 'risk_percent': base_risk_pct, 'base_risk_percent': base_risk_pct, 'adjusted_risk_percent': adjusted_risk_pct, 'news_factor': factor, 'news_impact': news_info.get('impact'), 'news_currency': news_info.get('currency'), 'initial_risk': sl_distance, 'be_triggered': False, 'tp1_hit': False, 'tp2_widened': False, 'peak_profit_pips': 0.0, 'last_peak_time': now.isoformat(), 'time_lock_done': False, 'regime_adverse_handled': False, 'checkpoint_sent': False, 'opened_at': now.isoformat(), 'atr': atr_val, 'quality_score': float(quality_score) if quality_score is not None else None, 'early_secure_done': False, 'early_widen_done': False, 'phase': 0, 'trailing_active': False, 'trailing_stop_active': False, 'trailing_stop_order_id': None, 'trailing_stop_distance': None, 'trailing_stop_last_attempt': 0.0}
         trades_today += 1
         last_close_time = None
-        live_log(f"Trade opened: {pair} {direction} {setup_type} @ {fill_price:.5f} SL {sl:.5f} TP1 {tp1_price:.5f} TP2 {tp2_price:.5f} units {units} (normal {normal_units} x factor {factor:.2f}) base risk {base_risk_pct:.3f}% / effective risk {adjusted_risk_pct:.3f}% - {reason}", force=True)
+        live_log(f"Trade opened: {pair} {direction} {setup_type} @ {fill_price:.5f} SL {sl:.5f} TP1 {tp1_price:.5f} TP2 {tp2_price:.5f} units {units} (normal {normal_units} x news volume factor {factor:.2f}) allocated base risk {base_risk_pct:.3f}% (unchanged) - {reason}", force=True)
         slippage_pips_calc = abs(fill_price - signal_price) / pip_size
         rr_ratio_calc = abs(tp2_price - fill_price) / sl_distance if sl_distance > 0 else 0.0
-        msg = f"✅ <b>Trade opened ({trades_today}/{MAX_TRADES_PER_DAY})</b>\nPair: {pair}\nSetup: {setup_type.upper()}\nType: {direction.upper()}\nBase risk: {base_risk_pct:.3f}%\nEffective risk after news sizing: {adjusted_risk_pct:.3f}%\nVolume: {units} units ({int(factor*100)}% of normal size)\nEntry: {fill_price:.5f} (slippage {slippage_pips_calc:.1f}p)\nSpread: {spread_pips:.2f} pips\nInitial SL (Fixed): {sl:.5f} — Phase 0, trailing OFF\nTP1: {tp1_price:.5f} ({TP1_R_MULT:.2f}R, {TP_PARTIAL_RATIO:.0%}) - Server-side Limit\nTP2: {tp2_price:.5f} ({rr_ratio_calc:.1f}R)\nR/R: 1:{rr_ratio_calc:.1f}\nTime: {datetime.now(tz).strftime('%Y-%m-%d %H:%M:%S')}"
-        if news_info.get('note'):
-            msg += f"\n📰 {news_info['note']}"
+        msg = f"✅ <b>Trade opened ({trades_today}/{MAX_TRADES_PER_DAY})</b>\nPair: {pair}\nSetup: {setup_type.upper()}\nType: {direction.upper()}\nBase risk: {base_risk_pct:.3f}% (allocated risk — unchanged)\nVolume: {units} units ({int(factor*100)}% of normal size)\nEntry: {fill_price:.5f} (slippage {slippage_pips_calc:.1f}p)\nSpread: {spread_pips:.2f} pips\nInitial SL (Fixed): {sl:.5f} — Phase 0, trailing OFF\nTP1: {tp1_price:.5f} ({TP1_R_MULT:.2f}R, {TP_PARTIAL_RATIO:.0%}) - Server-side Limit\nTP2: {tp2_price:.5f} ({rr_ratio_calc:.1f}R)\nR/R: 1:{rr_ratio_calc:.1f}\nScore: {float(quality_score):.1f}\nTime: {datetime.now(tz).strftime('%Y-%m-%d %H:%M:%S')}"
         send_telegram_message(msg)
         save_status_json(force=True)
         if immediate_protective_fill:
@@ -2711,7 +2769,13 @@ def manage_active_trade():
     tp1 = active_trade['tp1']
     tp2 = active_trade['tp2']
     initial_risk = active_trade['initial_risk']
+    live_metrics = fetch_oanda_trade_live_metrics(active_trade['trade_id'])
+    if live_metrics is not None and live_metrics.get('current_units'):
+        active_trade['units'] = int(live_metrics['current_units']) if direction == 'buy' else -abs(int(live_metrics['current_units']))
     if initial_risk <= 0:
+        if not active_trade.get('_initial_risk_alert_sent'):
+            active_trade['_initial_risk_alert_sent'] = True
+            send_telegram_message(f"🚨 <b>Active trade management blocked</b> · {pair}\ninitial_risk unavailable after recovery. Verify SL on OANDA.")
         return
     if direction == 'buy':
         profit_pips = (current_price - entry) / 0.0001
@@ -2748,7 +2812,7 @@ def manage_active_trade():
                 active_trade['phase'] = 3
                 live_log(f'TP1 hit {pair}', force=True)
                 tp1_pnl_cad = get_oanda_realized_pl_cad(active_trade['trade_id']) + get_oanda_unrealized_pl_cad(active_trade['trade_id'])
-                send_telegram_message(f"✅ <b>TP1 hit</b> · {pair} {direction.upper()}\nProfit {profit_pips:.1f}p ({r_mult:.2f}R) — Phase 3: ATR trailing\nP&L: {tp1_pnl_cad:+.2f} CAD (OANDA)")
+                send_telegram_message(f"✅ <b>TP1 hit</b> · {pair} {direction.upper()}\nProfit {profit_pips:.1f}p ({r_mult:.2f}R) — Phase 3: OANDA native trailing stop (ATR distance)\nP&L: {tp1_pnl_cad:+.2f} CAD (OANDA)")
         except Exception:
             pass
     if active_trade.get('tp1_hit') and not active_trade.get('tp2_widened') and active_trade.get('setup_type') in TP2_WIDEN_SETUPS:
@@ -2771,7 +2835,7 @@ def manage_active_trade():
         phase = active_trade.get('phase', 0)
         send_telegram_message(f"📊 <b>Checkpoint 11:00</b> · {pair} {direction.upper()} {active_trade.get('setup_type')}\nEntry {entry:.5f} | Now {current_price:.5f} | Profit {profit_pips:.1f}p ({r_mult:.2f}R) | Peak {active_trade.get('peak_profit_pips', 0):.1f}p | Phase {phase}")
         live_log(f"Checkpoint 11:00 {pair} Profit {profit_pips:.1f}p Phase {phase}", force=True)
-    if not active_trade.get('stagnation_done'):
+    if not active_trade.get('stagnation_done') and not active_trade.get('tp1_hit'):
         last_peak_str = active_trade.get('last_peak_time')
         if last_peak_str:
             last_peak = datetime.fromisoformat(last_peak_str)
@@ -2793,27 +2857,61 @@ def manage_active_trade():
                 except Exception as e:
                     print(f'Stagnation Lock SL failed: {e}')
     if active_trade.get('tp1_hit'):
-        atr_val = active_trade.get('atr') or 0.0
+        atr_val = float(active_trade.get('atr') or 0.0)
         if atr_val > 0:
             trail_dist = max(TRAILING_ATR_MULT * atr_val, TRAILING_MIN_PIPS * 0.0001)
             early_widen_triggered = r_mult >= EARLY_WIDEN_R and not active_trade.get('early_widen_done')
             if early_widen_triggered:
                 trail_dist = max(EARLY_WIDEN_ATR_MULT * atr_val, TRAILING_MIN_PIPS * 0.0001)
-            new_sl = current_price - trail_dist if direction == 'buy' else current_price + trail_dist
-            should_update_sl = (direction == 'buy' and new_sl > sl and new_sl < current_price) or (direction == 'sell' and new_sl < sl and new_sl > current_price)
-            if should_update_sl:
-                try:
-                    confirmed = _oanda_update_trade_order(
-                        active_trade['trade_id'],
-                        {'stopLoss': {'price': f'{new_sl:.5f}', 'timeInForce': 'GTC'}},
-                        'ATR Trailing Stop Loss'
-                    )
-                    if confirmed:
-                        active_trade['sl'] = new_sl
-                        if early_widen_triggered:
-                            active_trade['early_widen_done'] = True
-                except Exception as e:
-                    print(f'Trailing failed: {e}')
+
+            # First reconcile with OANDA: do not rely only on a local phase flag.
+            if not active_trade.get('trailing_stop_active'):
+                now_ts = time.time()
+                last_attempt = float(active_trade.get('trailing_stop_last_attempt') or 0.0)
+                if now_ts - last_attempt >= 60:
+                    active_trade['trailing_stop_last_attempt'] = now_ts
+                    try:
+                        trade_json = fetch_trade_raw(active_trade['trade_id'])
+                        existing_ts = _get_existing_trailing_stop(trade_json)
+                        if existing_ts:
+                            active_trade['trailing_stop_active'] = True
+                            active_trade['trailing_stop_order_id'] = existing_ts.get('id')
+                            active_trade['trailing_stop_distance'] = float(existing_ts.get('distance') or trail_dist)
+                            live_log(
+                                f'🛡 OANDA ATR Trailing Stop confirmed {pair}: order={existing_ts.get("id")} distance={active_trade["trailing_stop_distance"]:.5f}',
+                                force=True
+                            )
+                        else:
+                            created, ts_order_id = _oanda_create_trailing_stop_order(
+                                active_trade['trade_id'], trail_dist
+                            )
+                            if created:
+                                active_trade['trailing_stop_active'] = True
+                                active_trade['trailing_stop_order_id'] = ts_order_id
+                                active_trade['trailing_stop_distance'] = trail_dist
+                                active_trade['trailing_active'] = True
+                                active_trade['phase'] = max(active_trade.get('phase', 0), 3)
+                                if early_widen_triggered:
+                                    active_trade['early_widen_done'] = True
+                                live_log(
+                                    f'🛡 OANDA TRAILING_STOP_LOSS CREATED {pair}: order={ts_order_id} distance={trail_dist:.5f} ({trail_dist / 0.0001:.1f}p)',
+                                    force=True
+                                )
+                            else:
+                                live_log(
+                                    f'⚠ Phase 3: OANDA trailing order not confirmed for {pair}; fixed-SL ATR fallback remains active.',
+                                    force=True
+                                )
+                    except Exception as e:
+                        live_log(f'⚠ Phase 3 trailing-order check/create failed {pair}: {type(e).__name__}: {e}', force=True)
+
+            # Phase 3: native OANDA trailing stop ONLY. No fixed-SL companion.
+            if early_widen_triggered and active_trade.get('trailing_stop_active'):
+                active_trade['early_widen_done'] = True
+        else:
+            if not active_trade.get('phase3_atr_warning_sent'):
+                active_trade['phase3_atr_warning_sent'] = True
+                live_log(f'⚠ Phase 3 blocked for {pair}: ATR unavailable/zero; no native trailing order can be created.', force=True)
     if not active_trade.get('time_lock_done'):
         opened = datetime.fromisoformat(active_trade['opened_at']) if active_trade.get('opened_at') else now
         if opened.tzinfo is None:
@@ -2898,12 +2996,15 @@ def main():
     trades_today = count_all_trades_today()
     print(f'Trades today at startup: {trades_today}')
     news_status = get_startup_news_status()
-    startup_msg = f"🟢 <b>Forex Sniper 7-12 started</b> | Multi-Setup, priority ranking setups, score thresholds per setup, max {MAX_TRADES_PER_DAY} trades/day, buffer {MIN_MINUTES_BETWEEN_TRADES} min, {DAILY_LOSS_LIMIT_PERCENT:.0f}% daily loss limit, news downsizing at entry only — State machine: Phase 0 (fixed SL) -> Phase 1 (Early Secure at {EARLY_SECURE_R:.2f}R and BE+{EARLY_SECURE_BE_OFFSET_PIPS:.0f} pips) -> Phase 2 (TP1 at {TP1_R_MULT:.2f}R) -> Phase 3 (ATR Trailing). ({trades_today} trade already taken)\n📅 News pause: {NEWS_BLOCK_PRE_MINUTES} min pre + {NEWS_BLOCK_POST_MINUTES} min post.\n\n"
+    startup_msg = f"🟢 <b>Forex Sniper 7-12 started</b> | Multi-Setup, priority ranking setups, score thresholds per setup, max {MAX_TRADES_PER_DAY} trades/day, buffer {MIN_MINUTES_BETWEEN_TRADES} min, {DAILY_LOSS_LIMIT_PERCENT:.0f}% daily loss limit, news downsizing at entry only — State machine: Phase 0 (fixed SL) -> Phase 1 (Early Secure at {EARLY_SECURE_R:.2f}R and BE+{EARLY_SECURE_BE_OFFSET_PIPS:.0f} pips) -> Phase 2 (TP1 at {TP1_R_MULT:.2f}R) -> Phase 3 (OANDA native trailing stop, ATR distance). ({trades_today} trade already taken)\n📅 News pause: {NEWS_BLOCK_PRE_MINUTES} min pre + {NEWS_BLOCK_POST_MINUTES} min post.\n\n"
     if news_status:
         startup_msg += build_startup_news_section(news_status)
     else:
         startup_msg += '📰 <b>Today Upcoming Forex news:</b>\nNo relevant EUR / GBP / USD news today.'
-    send_telegram_message(startup_msg)
+    relay_now_pre = datetime.now(tz)
+    is_relay_start = active_trade is not None and (relay_now_pre.hour > 12 or (relay_now_pre.hour == 12 and relay_now_pre.minute >= 30))
+    if not is_relay_start:
+        send_telegram_message(startup_msg)
     live_log('Bot V4 started', force=True)
 
     if not _health_check_oanda():
@@ -2929,10 +3030,11 @@ def main():
         relay_pnl_cad = get_oanda_unrealized_pl_cad(active_trade['trade_id'])
         relay_be = "✅" if active_trade.get('be_triggered') or active_trade.get('early_secure_done') else "❌"
         relay_early = "✅" if active_trade.get('early_secure_done') else "❌"
-        relay_runner = abs(int(active_trade['units']))
+        relay_metrics = fetch_oanda_trade_live_metrics(active_trade['trade_id'])
+        relay_runner = abs(int(relay_metrics['current_units'])) if relay_metrics is not None and relay_metrics.get('current_units') else abs(int(active_trade['units']))
         relay_phase = active_trade.get('phase', 0)
         relay_tp2 = active_trade.get('tp2', 0)
-        relay_msg = f"🔄 <b>Relay takeover</b> • {relay_now.strftime('%H:%M')} ET  |  {trades_today}/{MAX_TRADES_PER_DAY} trades\n\n🔥 Active Trade on {active_trade['pair']} ({active_trade['direction'].upper()})\nEntry: {active_trade['entry_price']:.5f} • SL: {active_trade['sl']:.5f} • Phase {relay_phase}\nTP2 {relay_tp2:.5f} • Runner {relay_runner} units\n🛡 BE secured {relay_be}\n🛡 Early Secure done {relay_early}\nP&L: {relay_pnl_cad:+.2f} CAD"
+        relay_msg = f"🔄 <b>Relay takeover</b> • {relay_now.strftime('%H:%M')} ET\n<b>Session: {trades_today}/{MAX_TRADES_PER_DAY} trades</b>\n\n🔥 <b>Active Trade on {active_trade['pair']} ({active_trade['direction'].upper()})</b>\nEntry: {active_trade['entry_price']:.5f} • SL: {active_trade['sl']:.5f}\nTP2 {relay_tp2:.5f} • Runner {relay_runner} units\nP&L: {relay_pnl_cad:+.2f} CAD\n\nRelay runs until 17:05 ET (forced close at 16:55)."
         send_telegram_message(relay_msg)
         live_log(f"Relay takeover {active_trade['pair']} at {relay_now.strftime('%H:%M')}", force=True)
 
@@ -3120,7 +3222,7 @@ def main():
             best = candidates[0]
 
             place_trade(best['pair'], best['price'], best['sl'], best['tp'], best['direction'],
-                        best['setup_type'], best['risk_pct'], best['reason'], best['df'], balance_now)
+                        best['setup_type'], best['risk_pct'], best['reason'], best['df'], balance_now, best['score'])
             save_status_json()
             time.sleep(30)
 
