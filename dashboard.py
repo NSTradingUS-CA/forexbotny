@@ -225,10 +225,12 @@ def fetch_status():
         return None
     time_str = data.get("time", "")
     try:
-        status_date = datetime.strptime(
+        status_dt = datetime.strptime(
             time_str,
             "%Y-%m-%d %H:%M:%S"
-        ).date()
+        ).replace(tzinfo=MONTREAL_TZ)
+        status_date = status_dt.date()
+        data["_age_seconds"] = max(0, int((datetime.now(MONTREAL_TZ) - status_dt).total_seconds()))
         today = datetime.now(MONTREAL_TZ).date()
         if status_date != today:
             data["_stale"] = True
@@ -257,22 +259,14 @@ def fetch_pair_indicators():
 def fetch_closed_trades():
     data = fetch_json("closed_trades.json")
     if data:
-        today_str = datetime.now(MONTREAL_TZ).strftime("%Y-%m-%d")
-        if data.get("last_cleanup") == today_str:
-            return data.get("trades", [])
-        if data.get("last_cleanup") is None:
-            return data.get("trades", [])
+        return data.get("trades", [])
     return []
 
 
 def fetch_rejected_signals():
     data = fetch_json("rejected_signals.json")
     if data:
-        today_str = datetime.now(MONTREAL_TZ).strftime("%Y-%m-%d")
-        if data.get("last_cleanup") == today_str:
-            return data.get("signals", [])
-        if data.get("last_cleanup") is None:
-            return data.get("signals", [])
+        return data.get("signals", [])
     return []
 
 
@@ -551,19 +545,8 @@ def render_rejection_direction(direction, raw_text):
 
 
 def tp1_display(active):
-    tp1_hit = bool(active.get("tp1_hit", False))
-    news_kept_close = bool(active.get("news_kept_close", False))
-    news_kept_done = bool(active.get("news_kept_done", False))
-    news_kept = False
-    if news_kept_close:
-        news_kept = True
-    if news_kept_done:
-        if not tp1_hit:
-            news_kept = True
-    if tp1_hit:
+    if bool(active.get("tp1_hit", False)):
         return "\u2705"
-    if news_kept:
-        return "\U0001F4F0 News kept running (V4 - no partial) (NOT TP1)"
     return "\u274C"
 
 
@@ -684,6 +667,13 @@ def render_dashboard():
         stale_html = f'<div class="stale-banner">\u26a0 Last bot activity: {stale_date} - no current run, counters reset to zero.</div>'
         st.markdown(
             stale_html,
+            unsafe_allow_html=True
+        )
+    age_seconds = data.get("_age_seconds")
+    if not data.get("_stale") and isinstance(age_seconds, int) and age_seconds > 180:
+        age_min = age_seconds // 60
+        st.markdown(
+            f'<div class="stale-banner">\u26a0 Status data is {age_min} min old - bot may have stopped updating.</div>',
             unsafe_allow_html=True
         )
     bot_status = data.get("bot_status")
@@ -893,11 +883,19 @@ def render_dashboard():
             "SL",
             f"{sl_val:.5f} ({dist_sl} pips)"
         )
-        trail_info = active.get('trailing_stop', '')
-        atr_active = active.get('atr', None)
-        if atr_active is not None:
-            trail_info = f"{trail_info} (ATR: {atr_active:.5f})"
-        if trail_info:
+        phase_val = active.get('phase', 0)
+        try:
+            phase_num = int(phase_val)
+        except (TypeError, ValueError):
+            phase_num = 0
+        if active.get('trailing_stop_active') or phase_num >= 3:
+            trail_info = "OANDA native trailing stop (ATR distance)"
+            atr_active = active.get('atr', None)
+            if atr_active is not None:
+                trail_info = f"{trail_info} - ATR: {float(atr_active) / 0.0001:.1f} pips"
+            dist_active = active.get('trailing_stop_distance')
+            if dist_active is not None:
+                trail_info = f"{trail_info} - distance: {float(dist_active) / 0.0001:.1f} pips"
             st.caption(f"Trailing Stop: {trail_info}")
         units_val = active.get('units')
         if units_val is None:
@@ -907,19 +905,13 @@ def render_dashboard():
         # ---------- Affichage downsizing du trade ouvert (nouvelle logique) ----------
         # On lit news_factor ecrit par le bot (1.0 = plein, 0.75 / 0.50 / 0.25 = downsized).
         # On n'affiche RIEN de type "Half-size trade (50%) - news day 07:00-16:55" : cette regle n'existe plus.
-        # Si downsized : on affiche le % downsized + la Full size position, comme dans le message Telegram du bot.
+        # Si downsized : on affiche le % downsized et le base risk.
         # Si plein : on n'affiche aucune mention downsized.
         # Le trade ouvert n'est jamais resize apres son ouverture.
         active_news_factor = active.get('news_factor', 1.0)
         active_downsize_label = news_downsize_label(active_news_factor)
         if active_downsize_label:
             st.caption(f"\U0001F4C9 {active_downsize_label} - news downsizing applied at open")
-            # Full-size reference is based on the original entry size, not the
-            # remaining runner after TP1 or another partial close.
-            initial_units_val = active.get('initial_units')
-            active_full_size = news_full_size_units(initial_units_val if initial_units_val is not None else units_val, active_news_factor)
-            if active_full_size is not None:
-                st.caption(f"Full size position = {active_full_size} units")
             active_base_risk = active.get('base_risk_percent')
             if active_base_risk is not None:
                 try:
@@ -927,8 +919,6 @@ def render_dashboard():
                     st.caption(f"Base Risk: {base_risk_value:.2f}%")
                 except (ValueError, TypeError):
                     pass
-        if active.get('news_kept_close'):
-            st.caption("\U0001F4F0 News kept running (V4 - no partial) close already taken on this trade - TP1 NOT hit by that partial")
         setup = display_setup(active)
         score = display_score(active)
         risk = display_risk(active)
@@ -941,6 +931,9 @@ def render_dashboard():
         else:
             be_str = "\u274C"
         info_line = f"<div class='indicators-line'>"
+        phase_labels = {0: "Phase 0 - fixed SL", 1: "Phase 1 - Early Secure", 2: "Phase 2 - TP1", 3: "Phase 3 - OANDA native trailing stop"}
+        phase_label = phase_labels.get(phase_num, f"Phase {phase_num}")
+        info_line = info_line + f"<span class='orange-label'>Phase:</span> {phase_label} | "
         info_line = info_line + f"<span class='orange-label'>Setup:</span> {setup} | "
         info_line = info_line + f"<span class='orange-label'>Score:</span> {score} | "
         info_line = info_line + f"<span class='orange-label'>Risk:</span> {risk} | "
@@ -973,7 +966,8 @@ def render_dashboard():
     with tab1:
         if closed_trades:
             for t in closed_trades[::-1]:
-                pnl_raw = t.get('pnl_cad', t.get('pnl'))
+                # OANDA demo account currency is CAD: pnl_cad and pnl are both CAD.
+                pnl_raw = t.get('pnl_cad') if t.get('pnl_cad') is not None else t.get('pnl')
                 pnl = safe_float(pnl_raw, None) if pnl_raw is not None else None
                 color = "green" if pnl is not None and pnl >= 0 else ("red" if pnl is not None else "gray")
                 pair_t = _escape_html(t.get('pair', ''))
@@ -991,8 +985,6 @@ def render_dashboard():
                 reason_value = _escape_html(t.get('reason', ''))
                 reason_text = f" | Reason: {reason_value}" if reason_value else ""
                 news_tag = ""
-                if t.get('news_kept_close'):
-                    news_tag = " | \U0001F4F0 News kept running (V4 - no partial)"
                 # Tag downsized dans l'historique : on lit news_factor, pas half_size.
                 closed_news_factor = t.get('news_factor', 1.0)
                 closed_downsize_label = news_downsize_label(closed_news_factor)
@@ -1116,6 +1108,7 @@ def render_dashboard():
                     errors='coerce'
                 )
             elif 'pnl' in df_trades.columns:
+                # OANDA demo account currency is CAD, so pnl is CAD.
                 df_trades['pnl'] = pd.to_numeric(df_trades['pnl'], errors='coerce')
             else:
                 df_trades['pnl'] = pd.NA
