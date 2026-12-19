@@ -2,7 +2,7 @@ name: 🔁 Forex Sniper Relay
 
 on:
   workflow_run:
-    workflows: ["💹 Forex Sniper 7-12"]
+    workflows: ["🤖 Forex Sniper 7-12"]
     types: [completed]
 
 concurrency:
@@ -87,20 +87,9 @@ jobs:
               else:
                   relay_already_done = False
                   try:
-                      data = gh_api(f"repos/{repo}/actions/runs?per_page=100")
-                      for run in data.get('workflow_runs', []):
-                          run_name = str(run.get('name', ''))
-                          run_path = str(run.get('path', ''))
-                          created = str(run.get('created_at', ''))[:10]
-                          if created != today_str:
-                              continue
-                          is_relay = ('Forex Sniper Relay' in run_name) or ('relay' in run_path.lower())
-                          if not is_relay:
-                              continue
-                          if str(run.get('id')) == str(os.environ.get('GITHUB_RUN_ID', '')):
-                              continue
-                          relay_already_done = True
-                          break
+                      import pathlib
+                      hist = json.loads(pathlib.Path('relay_history.json').read_text()) if pathlib.Path('relay_history.json').exists() else []
+                      relay_already_done = any(e.get('date') == today_str and e.get('should_relay') for e in hist if isinstance(e, dict))
                   except Exception as e:
                       reason = f"Could not verify relay history: {e} - fail-closed, no relay"
                       relay_already_done = None
@@ -126,6 +115,17 @@ jobs:
             --repo "${{ github.repository }}" \
             --ref main
           echo "✅ Nouveau run déclenché via relay"
+
+      - name: Notify Telegram (relay decision)
+        if: always()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SHOULD_RELAY: ${{ steps.decide.outputs.should_relay }}
+          REASON: ${{ steps.decide.outputs.reason }}
+        run: |
+          if [ "$SHOULD_RELAY" = "true" ]; then MSG="🔄 <b>Relay triggered</b> - new bot run launched. $REASON"; else MSG="⚠ <b>Relay not triggered</b> - $REASON"; fi
+          curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" -d chat_id="${TELEGRAM_CHAT_ID}" -d parse_mode="HTML" --data-urlencode text="$MSG" > /dev/null || true
 
       - name: Save relay attempt history (JSON)
         if: always()
