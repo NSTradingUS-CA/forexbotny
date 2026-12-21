@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-18 12:29:27",
+  "time": "2026-12-21 06:30:59",
   "bot_status": "running",
   "version": "V4-recalibre",
   "setup_score_thresholds": {
@@ -30,52 +30,12 @@
   ],
   "news_policy": "downsizing at entry only - no News Partial / Full Close",
   "session": {
-    "trades_today": 1,
+    "trades_today": 0,
     "max_trades": 3,
     "start": "07:00",
     "end": "11:00"
   },
-  "active_trade": {
-    "pair": "EUR_USD",
-    "type": "Sell",
-    "entry": 1.07061,
-    "sl": 1.07011,
-    "tp1": 1.06972,
-    "tp2": 1.06617,
-    "tp2_initial": 1.06765,
-    "tp2_initial_locked": false,
-    "trailing_stop": "ATR after TP1 only (V4)",
-    "phase": 3,
-    "current_price": 1.06833,
-    "unrealized_pnl_usd": 334.93,
-    "unrealized_pnl_cad": 482.68,
-    "usd_cad_rate": 1.4411,
-    "distance_to_sl_pips": 17.8,
-    "distance_to_tp2_pips": 21.6,
-    "atr": 0.0010292857142857642,
-    "be_triggered": true,
-    "tp1_hit": true,
-    "tp2_widened": true,
-    "peak_profit_pips": 37.00000000000036,
-    "time_lock_done": false,
-    "regime_adverse_handled": false,
-    "setup_type": "Breakout",
-    "risk_percent": 0.35,
-    "initial_risk": 0.0011799999999999589,
-    "opened_at": "2026-12-18T08:02:01.980327-05:00",
-    "units": -146897,
-    "score": null,
-    "news_factor": 0.75,
-    "size_factor": 0.75,
-    "base_risk_percent": 0.35,
-    "adjusted_risk_percent": 0.26249999999999996,
-    "news_impact": "LOW",
-    "news_currency": "USD",
-    "early_secure_done": true,
-    "early_widen_done": true,
-    "tp1_order_id": "671",
-    "initial_units": 146897
-  },
+  "active_trade": null,
   "next_news_event": null,
   "strategy": "H1 Multi-Setup V4 - priority scan, per-setup thresholds, BE 0.75R, trailing ATR after TP1 only",
   "max_risk_per_trade_percent": 0.6,
@@ -85,21 +45,6 @@
     "EUR_USD",
     "GBP_USD"
   ],
-  "today_news_events": [
-    {
-      "title": "US Consumer Confidence (CB / Michigan)",
-      "event_time": "10:00",
-      "event_timestamp": 1797606000.0,
-      "pause_start": 1797605580.0,
-      "pause_until": 1797606600.0,
-      "pause_end_time": "10:10 AM",
-      "currency": "USD",
-      "impact": "Low",
-      "blocked_pairs": [
-        "EUR_USD",
-        "GBP_USD"
-      ]
-    }
-  ],
+  "today_news_events": [],
   "active_news_pauses": []
 }
