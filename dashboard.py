@@ -669,18 +669,28 @@ def render_dashboard():
             stale_html,
             unsafe_allow_html=True
         )
-    age_seconds = data.get("_age_seconds")
-    if not data.get("_stale") and isinstance(age_seconds, int) and age_seconds > 180:
-        age_min = age_seconds // 60
-        st.markdown(
-            f'<div class="stale-banner">\u26a0 Status data is {age_min} min old - bot may have stopped updating.</div>',
-            unsafe_allow_html=True
-        )
     bot_status = data.get("bot_status")
     if bot_status == "stopped":
         bot_is_running = False
     else:
         bot_is_running = check_bot_running()
+    age_seconds = data.get("_age_seconds")
+    in_session = now_mtl.weekday() < 5 and (
+        (7 <= now_mtl.hour < 17) or (now_mtl.hour == 17 and now_mtl.minute <= 5)
+    )
+    bot_issue = bot_is_running or bool(data.get("active_trade"))
+    if (
+        in_session
+        and bot_issue
+        and not data.get("_stale")
+        and isinstance(age_seconds, int)
+        and age_seconds > 150
+    ):
+        age_min = age_seconds // 60
+        st.markdown(
+            f'<div class="stale-banner">\u26a0 Status data is {age_min} min old - bot may have stopped updating.</div>',
+            unsafe_allow_html=True
+        )
     # ---------- Banniere PAUSE News : toutes les fenetres actives du jour ----------
     # Le calendrier complet est publie dans status.json. Le dashboard calcule
     # les fenetres localement, meme si le bot a termine son execution avant une news.
