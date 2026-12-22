@@ -152,5 +152,16 @@
     "should_relay": false,
     "reason": "Outside relay window (now 00:26 ET)",
     "relay_run_id": "50448807784"
+  },
+  {
+    "date": "2026-12-22",
+    "timestamp_et": "2026-12-22 12:05:28 ET",
+    "trigger_run_id": "51047220033",
+    "trigger_run_number": "122",
+    "trigger_conclusion": "success",
+    "trigger_event": "workflow_dispatch",
+    "should_relay": false,
+    "reason": "Previous run completed normally (success) - no relay needed",
+    "relay_run_id": "51118039444"
   }
 ]
