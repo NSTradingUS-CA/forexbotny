@@ -1,12 +1,9 @@
 # Live Log - Forex Sniper
 
-Session of 2026-12-23 - Updated 12:28:08 ET - Bot: running
+Session of 2026-12-23 - Updated 12:29:17 ET - Bot: running
 
 **Active trade:** GBP_USD sell @ 1.27449 - Phase 3 - Peak 15.4p
 
-- `09:57:44` 📦 Candle cache GBP_USD H1: cache_age=21s last_candle=2026-12-23T13:00:00+00:00
-- `09:58:07` 📦 Candle cache GBP_USD H1: cache_age=44s last_candle=2026-12-23T13:00:00+00:00
-- `09:58:29` 📦 Candle cache GBP_USD H1: cache_age=67s last_candle=2026-12-23T13:00:00+00:00
 - `09:58:51` 📦 Candle cache GBP_USD H1: cache_age=89s last_candle=2026-12-23T13:00:00+00:00
 - `09:59:14` 📦 Candle cache GBP_USD H1: cache_age=112s last_candle=2026-12-23T13:00:00+00:00
 - `09:59:38` 📡 OANDA candles GBP_USD H1: source=API price=M completed=99 last=2026-12-23T13:00:00+00:00 age=7178s fetch=0.2s
@@ -404,3 +401,6 @@ Session of 2026-12-23 - Updated 12:28:08 ET - Bot: running
 - `12:27:18` 📦 Candle cache GBP_USD H1: cache_age=70s last_candle=2026-12-23T16:00:00+00:00
 - `12:27:43` 📦 Candle cache GBP_USD H1: cache_age=95s last_candle=2026-12-23T16:00:00+00:00
 - `12:28:08` 📦 Candle cache GBP_USD H1: cache_age=120s last_candle=2026-12-23T16:00:00+00:00
+- `12:28:32` 📡 OANDA candles GBP_USD H1: source=API price=M completed=99 last=2026-12-23T16:00:00+00:00 age=5312s fetch=0.2s
+- `12:28:55` 📦 Candle cache GBP_USD H1: cache_age=23s last_candle=2026-12-23T16:00:00+00:00
+- `12:29:17` 📦 Candle cache GBP_USD H1: cache_age=45s last_candle=2026-12-23T16:00:00+00:00
