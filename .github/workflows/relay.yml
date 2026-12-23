@@ -38,6 +38,8 @@ jobs:
           REPO: ${{ github.repository }}
           TRIGGER_RUN_ID: ${{ github.event.workflow_run.id }}
           TRIGGER_RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
+          OANDA_API_KEY: ${{ secrets.OANDA_API_KEY }}
+          OANDA_ACCOUNT_ID: ${{ secrets.OANDA_ACCOUNT_ID }}
         run: |
           import os
           import json
@@ -98,8 +100,54 @@ jobs:
                   elif relay_already_done:
                       reason = "Relay already executed once today - no second relay (anti-loop, 1/day max)"
                   else:
-                      should_relay = True
-                      reason = f"In relay window ({now.hour:02d}:{now.minute:02d} ET) - relaying (1st relay today)"
+                      active_trade_present = False
+                      try:
+                          import pathlib
+                          from datetime import timedelta
+                          status_data = json.loads(pathlib.Path('status.json').read_text()) if pathlib.Path('status.json').exists() else {}
+                          status_time = datetime.strptime(str(status_data.get('time', '')), '%Y-%m-%d %H:%M:%S').replace(tzinfo=tz)
+                          status_age_seconds = (now - status_time).total_seconds()
+                          active_trade_present = bool(status_data.get('active_trade')) and status_time.strftime('%Y-%m-%d') == today_str and -60 <= status_age_seconds <= 1200
+                          if not status_data.get('active_trade'):
+                              reason = "No active trade in status.json - no relay needed"
+                          elif not active_trade_present:
+                              reason = f"Active trade in status.json is stale ({int(status_age_seconds)}s old) - fail-closed, no relay"
+                      except Exception as e:
+                          reason = f"Could not verify active trade in status.json: {e} - fail-closed, no relay"
+                          active_trade_present = False
+                      if active_trade_present:
+                          oanda_open_trades = None
+                          oanda_error = ""
+                          for attempt in range(3):
+                              try:
+                                  import urllib.request
+                                  import time
+                                  account_id = os.environ.get('OANDA_ACCOUNT_ID', '')
+                                  api_key = os.environ.get('OANDA_API_KEY', '')
+                                  if not account_id or not api_key:
+                                      raise RuntimeError("OANDA secrets missing in relay workflow")
+                                  request = urllib.request.Request(
+                                      f"https://api-fxpractice.oanda.com/v3/accounts/{account_id}/openTrades",
+                                      headers={"Authorization": f"Bearer {api_key}"},
+                                  )
+                                  with urllib.request.urlopen(request, timeout=15) as response:
+                                      oanda_data = json.loads(response.read().decode('utf-8'))
+                                  oanda_open_trades = [t for t in oanda_data.get('trades', []) if t.get('instrument') in ('EUR_USD', 'GBP_USD') and int(float(t.get('currentUnits', 0))) != 0]
+                                  break
+                              except Exception as e:
+                                  oanda_error = str(e)
+                                  oanda_open_trades = None
+                                  if attempt < 2:
+                                      time.sleep(10)
+                          if oanda_open_trades is None:
+                              should_relay = False
+                              reason = f"Could not verify open trades on OANDA after 3 attempts: {oanda_error} - fail-closed, no relay"
+                          elif len(oanda_open_trades) == 0:
+                              should_relay = False
+                              reason = "No open trade on OANDA (EUR_USD/GBP_USD) - no relay, status.json active_trade ignored as unproven"
+                          else:
+                              should_relay = True
+                              reason = f"In relay window ({now.hour:02d}:{now.minute:02d} ET) with {len(oanda_open_trades)} open trade(s) confirmed on OANDA - relaying (1st relay today)"
           print(f"Previous run: conclusion='{conclusion}' event='{event}' id={trigger_run_id} number={trigger_run_number}")
           print(f"Decision: {reason}")
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
@@ -117,7 +165,7 @@ jobs:
           echo "✅ Nouveau run déclenché via relay"
 
       - name: Notify Telegram (relay decision)
-        if: always()
+        if: steps.decide.outputs.should_relay == 'true'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
