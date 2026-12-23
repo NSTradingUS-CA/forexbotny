@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-23 10:31:30",
+  "time": "2026-12-23 10:32:36",
   "bot_status": "running",
   "version": "V4-recalibre",
   "setup_score_thresholds": {
@@ -49,13 +49,13 @@
     "trailing_stop_order_id": "741",
     "trailing_stop_distance": 0.002,
     "phase": 3,
-    "current_price": 1.27373,
+    "current_price": 1.27375,
     "unrealized_pnl": 86.86,
     "unrealized_pnl_cad": 86.86,
     "unrealized_pnl_currency": "CAD",
     "unrealized_pnl_source": "OANDA trade.unrealizedPL",
-    "distance_to_sl_pips": 5.6,
-    "distance_to_tp2_pips": 49.3,
+    "distance_to_sl_pips": 5.4,
+    "distance_to_tp2_pips": 49.4,
     "atr": 0.0013171428571428262,
     "be_triggered": true,
     "tp1_hit": true,
