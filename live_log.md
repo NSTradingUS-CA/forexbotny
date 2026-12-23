@@ -1,6 +1,6 @@
 # Live Log - Forex Sniper
 
-Session of 2026-12-23 - Updated 09:05:13 ET - Bot: running
+Session of 2026-12-23 - Updated 09:06:29 ET - Bot: running
 
 **Active trade:** GBP_USD sell @ 1.27449 - Phase 0 - Peak 4.0p
 
@@ -391,3 +391,6 @@ Session of 2026-12-23 - Updated 09:05:13 ET - Bot: running
 - `09:04:20` 📦 Candle cache GBP_USD H1: cache_age=48s last_candle=2026-12-23T13:00:00+00:00
 - `09:04:42` 📦 Candle cache GBP_USD H1: cache_age=69s last_candle=2026-12-23T13:00:00+00:00
 - `09:05:13` 📦 Candle cache GBP_USD H1: cache_age=100s last_candle=2026-12-23T13:00:00+00:00
+- `09:05:41` 📡 OANDA candles GBP_USD H1: source=API price=M completed=99 last=2026-12-23T13:00:00+00:00 age=3941s fetch=0.3s
+- `09:06:04` 📦 Candle cache GBP_USD H1: cache_age=23s last_candle=2026-12-23T13:00:00+00:00
+- `09:06:29` 📦 Candle cache GBP_USD H1: cache_age=48s last_candle=2026-12-23T13:00:00+00:00
