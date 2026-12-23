@@ -962,18 +962,24 @@ def render_dashboard():
         )
     # ---------- Historique + Rejets + Performance ----------
     st.markdown("---")
-    tabs = st.tabs(
+    # Persistent selector instead of st.tabs: the fragment reruns every
+    # 10s and st.tabs reset to the first tab, kicking the user out of
+    # Rejected. A keyed radio keeps the selection in session_state.
+    if "dashboard_tab" not in st.session_state:
+        st.session_state.dashboard_tab = "\U0001F4DC Closed"
+    selected_tab = st.radio(
+        "Dashboard section",
         [
             "\U0001F4DC Closed",
             "\U0001F6AB Rejected",
             "\U0001F4CA Setups Performance"
-        ]
+        ],
+        horizontal=True,
+        label_visibility="collapsed",
+        key="dashboard_tab"
     )
-    tab1 = tabs[0]
-    tab2 = tabs[1]
-    tab3 = tabs[2]
     # === ONGLET CLOSED ===
-    with tab1:
+    if selected_tab == "\U0001F4DC Closed":
         if closed_trades:
             for t in closed_trades[::-1]:
                 # OANDA demo account currency is CAD: pnl_cad and pnl are both CAD.
@@ -1010,7 +1016,7 @@ def render_dashboard():
     # === REJECTED TAB ===
     # Quality rejections: logs + Dashboard only. Execution rejections: OANDA refusal.
     # Supports directional BUY/SELL records and the newer one-entry-per-rejection format.
-    with tab2:
+    if selected_tab == "\U0001F6AB Rejected":
         if rejected:
             for r in rejected[::-1]:
                 r_type = str(r.get('type', '')).lower()
@@ -1090,7 +1096,7 @@ def render_dashboard():
         else:
             st.write("No rejected setups.")
     # === ONGLET SETUPS PERFORMANCE ===
-    with tab3:
+    if selected_tab == "\U0001F4CA Setups Performance":
         if not closed_trades:
             st.write("No setups performance stats available yet.")
         else:
