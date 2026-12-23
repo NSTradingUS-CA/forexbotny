@@ -1060,7 +1060,6 @@ def check_and_block_news(now):
         # The active event list is authoritative. Clear any stale persisted
         # timestamp as soon as no news pause window is active.
         set_pause_until(0)
-        live_log('News pause lifted - no active news pause window', force=True)
 
     _current_blocked_pairs = []
     _current_active_pairs = list(PAIRS)
@@ -2055,8 +2054,12 @@ def check_signal(df, instrument):
     entry = float(c['c'])
     # H1 direction remains a hard trade-entry filter, but must not stop
     # the diagnostic scan: evaluate every setup independently for BUY and SELL.
-    h1_buy_ok = (float(c['ema50']) > float(c['ema200']) and entry > float(c['ema50']))
-    h1_sell_ok = (float(c['ema50']) < float(c['ema200']) and entry < float(c['ema50']))
+    # Directional gate: price versus EMA50 only. EMA200 alignment is kept
+    # in the diagnostic below but no longer vetoes entries: requiring both
+    # created a dead zone blocking BUY and SELL whenever price crossed
+    # EMA50 against the EMA50/EMA200 alignment.
+    h1_buy_ok = entry > float(c['ema50'])
+    h1_sell_ok = entry < float(c['ema50'])
     h1_status = (
         f"H1 BUY={'OK' if h1_buy_ok else 'BLOCKED'} / "
         f"SELL={'OK' if h1_sell_ok else 'BLOCKED'} "
