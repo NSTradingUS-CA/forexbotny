@@ -577,35 +577,56 @@ def extract_sl_from_trade_json(trade_json):
     return (None, None)
 
 def fetch_closing_fills(trade_id):
-    """Return confirmed OANDA fills that closed any units of this trade."""
+    """Return closing info for a fully closed OANDA trade.
+
+    The transactions list endpoint returns page URLs, not transactions,
+    so it can never confirm a close. Read the trade itself instead:
+    state CLOSED plus averageClosePrice / closeTime / realizedPL are
+    authoritative. One synthetic fill covering all initial units at the
+    weighted average close price preserves the existing close maths
+    (weighted exit, total price-based P&L, R multiple).
+    """
     fills = []
     try:
-        tr_resp = retry_api_call(ctx.transaction.list, ACCOUNT_ID, count=500)
+        resp = retry_api_call(ctx.trade.get, ACCOUNT_ID, str(trade_id))
     except Exception as e:
         print(f'fetch_closing_fills: {e}')
         return fills
-    for tx in tr_resp.body.get('transactions', []):
-        if _extract_attr(tx, 'type', None) != 'ORDER_FILL':
+    trade_obj = _extract_attr(resp.body, 'trade', None)
+    if trade_obj is None:
+        return fills
+    state = str(_extract_attr(trade_obj, 'state', '') or '')
+    if state != 'CLOSED':
+        return fills
+    try:
+        initial_units = abs(int(float(_extract_attr(trade_obj, 'initialUnits', 0) or 0)))
+        close_price = float(_extract_attr(trade_obj, 'averageClosePrice', 0) or 0)
+    except Exception:
+        return fills
+    if initial_units <= 0 or close_price <= 0:
+        return fills
+    close_time = str(_extract_attr(trade_obj, 'closeTime', '') or '')
+    reason = 'MARKET_ORDER'
+    order_reasons = [
+        ('trailingStopLossOrder', 'TRAILING_STOP_LOSS_ORDER'),
+        ('stopLossOrder', 'STOP_LOSS_ORDER'),
+        ('takeProfitOrder', 'TAKE_PROFIT_ORDER'),
+    ]
+    for order_field, order_reason in order_reasons:
+        attached_order = _extract_attr(trade_obj, order_field, None)
+        if attached_order is None:
             continue
-        trades_closed = _extract_attr(tx, 'tradesClosed', None)
-        if not trades_closed:
-            continue
-        if not isinstance(trades_closed, (list, tuple)):
-            trades_closed = [trades_closed]
-        for tc in trades_closed:
-            if str(_extract_attr(tc, 'tradeID', '')) != str(trade_id):
-                continue
-            try:
-                cu = abs(int(_extract_attr(tc, 'units', 0)))
-                fp = float(_extract_attr(tx, 'price', 0))
-                ft = str(_extract_attr(tx, 'time', ''))
-                reason = str(_extract_attr(tx, 'reason', 'UNKNOWN') or 'UNKNOWN')
-                tx_id = str(_extract_attr(tx, 'id', '') or '')
-                if cu > 0 and fp > 0:
-                    fills.append({'units': cu, 'price': fp, 'time': ft, 'reason': reason, 'transaction_id': tx_id})
-            except Exception:
-                continue
-    fills.sort(key=lambda x: (x.get('time', ''), x.get('transaction_id', '')))
+        order_state = str(_extract_attr(attached_order, 'state', '') or '')
+        if order_state == 'FILLED':
+            reason = order_reason
+            break
+    fills.append({
+        'units': initial_units,
+        'price': close_price,
+        'time': close_time,
+        'reason': reason,
+        'transaction_id': '',
+    })
     return fills
 
 def fetch_oanda_trade_live_metrics(trade_id):
@@ -637,28 +658,26 @@ def get_oanda_unrealized_pl_cad(trade_id):
     return metrics['unrealized_pl'] if metrics is not None else 0.0
 
 def get_oanda_realized_pl_cad(trade_id):
-    total = 0.0
+    """Total realized P&L of the trade, in account currency (CAD).
+
+    Read trade.realizedPL directly; the transactions list endpoint
+    returns page URLs, not transactions.
+    """
     try:
-        tr_resp = retry_api_call(ctx.transaction.list, ACCOUNT_ID, count=500)
+        resp = retry_api_call(ctx.trade.get, ACCOUNT_ID, str(trade_id))
     except Exception as e:
         print(f'OANDA realizedPL failed: {e}')
-        return 0.0
-    for tx in tr_resp.body.get('transactions', []):
-        if getattr(tx, 'type', None) != 'ORDER_FILL':
-            continue
-        trades_closed = getattr(tx, 'tradesClosed', None)
-        if not trades_closed:
-            continue
-        if not isinstance(trades_closed, (list, tuple)):
-            trades_closed = [trades_closed]
-        for tc in trades_closed:
-            if str(getattr(tc, 'tradeID', '')) != str(trade_id):
-                continue
-            try:
-                total += float(getattr(tc, 'realizedPL', 0) or 0)
-            except Exception:
-                continue
-    return total
+        return None
+    trade_obj = _extract_attr(resp.body, 'trade', None)
+    if trade_obj is None:
+        return None
+    realized_raw = _extract_attr(trade_obj, 'realizedPL', None)
+    if realized_raw is None:
+        return None
+    try:
+        return float(realized_raw)
+    except Exception:
+        return None
 
 def get_pause_until():
     if os.path.exists(PAUSE_FILE):
@@ -1436,9 +1455,11 @@ def load_existing_open_position():
                 phase = 1
             active_trade = {'trade_id': trade_id, 'tp1_order_id': tp1_order_id, 'pair': instrument, 'units': int(trade.currentUnits), 'initial_units': saved_flags.get('initial_units') or abs(int(trade.currentUnits)), 'entry_price': entry_price, 'sl': sl_price, 'tp1': tp1_price, 'tp2': tp_price, 'tp2_initial': saved_flags.get('tp2_initial', tp_price), 'tp2_initial_locked': saved_flags.get('tp2_initial_locked', False), 'tp': tp_price, 'direction': direction, 'setup_type': saved_flags.get('setup_type', 'recovered'), 'risk_percent': saved_flags.get('risk_percent', RISK_PULLBACK), 'initial_risk': initial_risk, 'be_triggered': saved_flags.get('be_triggered', False), 'tp1_hit': saved_flags.get('tp1_hit', False), 'tp2_widened': saved_flags.get('tp2_widened', False), 'peak_profit_pips': saved_flags.get('peak_profit_pips', 0.0), 'last_peak_time': saved_flags.get('last_peak_time', datetime.now(tz).isoformat()), 'time_lock_done': saved_flags.get('time_lock_done', False), 'regime_adverse_handled': saved_flags.get('regime_adverse_handled', False), 'checkpoint_sent': False, 'opened_at': saved_flags.get('opened_at', str(trade.openTime) if getattr(trade, 'openTime', None) else None), 'atr': saved_flags.get('atr'), 'quality_score': saved_flags.get('quality_score'), 'news_factor': saved_flags.get('news_factor', 1.0), 'base_risk_percent': saved_flags.get('base_risk_percent'), 'adjusted_risk_percent': saved_flags.get('adjusted_risk_percent'), 'news_impact': saved_flags.get('news_impact'), 'news_currency': saved_flags.get('news_currency'), 'early_secure_done': saved_flags.get('early_secure_done', False), 'early_widen_done': saved_flags.get('early_widen_done', False), 'phase': phase, 'trailing_active': phase >= 3, 'trailing_stop_active': bool(existing_trailing), 'trailing_stop_order_id': (existing_trailing or {}).get('id'), 'trailing_stop_distance': float((existing_trailing or {}).get('distance') or 0) if existing_trailing else None}
             print(f"Existing open position loaded: {instrument} {direction} phase={phase}")
-            return
+            return True
+        return True
     except Exception as e:
         print(f'Could not load existing position: {e}')
+        return False
 
 def is_spread_ok(pair, current_spread):
     max_spread = PAIR_CONFIG[pair]['MAX_SPREAD_PIPS'] * 0.0001
@@ -2363,6 +2384,15 @@ def check_closed_trade():
             print(msg)
             live_log(msg, force=True)
             active_trade['_close_reconcile_warned'] = True
+        reconcile_now = datetime.now(tz)
+        if reconcile_now.hour > SHUTDOWN_1205_HOUR or (reconcile_now.hour == SHUTDOWN_1205_HOUR and reconcile_now.minute >= SHUTDOWN_1205_MINUTE):
+            phantom_pair = active_trade.get('pair')
+            alert_msg = f'🚨 <b>Close reconciliation failed</b>\nPair: {phantom_pair}\nTrade {trade_id} is absent from OANDA OPEN but closing details could not be retrieved. Clearing phantom state so the bot stops at 12:05 instead of running to Relay. Verify the close on OANDA.'
+            send_telegram_message(alert_msg)
+            live_log(f'🚨 Close reconciliation failed for {phantom_pair} trade {trade_id} after 12:05; phantom state cleared, bot will stop.', force=True)
+            active_trade = None
+            last_close_time = reconcile_now
+            save_status_json(force=True)
         return
 
     # Idempotency: never append or notify twice for the same OANDA trade ID.
@@ -2385,6 +2415,7 @@ def check_closed_trade():
         reason_raw = ','.join(reasons)
         reason_map = {
             'STOP_LOSS_ORDER': 'Stop Loss (SL)',
+            'TRAILING_STOP_LOSS_ORDER': 'Trailing Stop (OANDA)',
             'TAKE_PROFIT_ORDER': 'Take Profit (TP)',
             'MARKET_ORDER': 'Market close',
             'MARGIN_CLOSEOUT': 'Margin closeout',
@@ -2995,23 +3026,10 @@ def main():
     print('Forex Sniper V4 recalibre starting...')
     load_closed_trades_from_file()
     load_rejected_from_file()
-    load_existing_open_position()
-    trades_today = count_all_trades_today()
-    print(f'Trades today at startup: {trades_today}')
-    news_status = get_startup_news_status()
-    startup_msg = f"🟢 <b>Forex Sniper 7-12 started</b> | Multi-Setup, priority ranking setups, score thresholds per setup, max {MAX_TRADES_PER_DAY} trades/day, buffer {MIN_MINUTES_BETWEEN_TRADES} min, {DAILY_LOSS_LIMIT_PERCENT:.0f}% daily loss limit, news downsizing at entry only — State machine: Phase 0 (fixed SL) -> Phase 1 (Early Secure at {EARLY_SECURE_R:.2f}R and BE+{EARLY_SECURE_BE_OFFSET_PIPS:.0f} pips) -> Phase 2 (TP1 at {TP1_R_MULT:.2f}R) -> Phase 3 (OANDA native trailing stop, ATR distance). ({trades_today} trade already taken)\n📅 News pause: {NEWS_BLOCK_PRE_MINUTES} min pre + {NEWS_BLOCK_POST_MINUTES} min post.\n\n"
-    if news_status:
-        startup_msg += build_startup_news_section(news_status)
-    else:
-        startup_msg += '📰 <b>Today Upcoming Forex news:</b>\nNo relevant EUR / GBP / USD news today.'
-    relay_now_pre = datetime.now(tz)
-    is_relay_start = active_trade is not None and (relay_now_pre.hour > 12 or (relay_now_pre.hour == 12 and relay_now_pre.minute >= 30))
-    if not is_relay_start:
-        send_telegram_message(startup_msg)
-    live_log('Bot V4 started', force=True)
-
+    startup_now = datetime.now(tz)
+    is_afternoon_start = startup_now.hour > 12 or (startup_now.hour == 12 and startup_now.minute >= 30)
     if not _health_check_oanda():
-        send_telegram_message('🚨 <b>OANDA unreachable at startup</b>\nRetrying 3× with 60s delay before exit.')
+        send_telegram_message('🚨 <b>OANDA unreachable at startup</b>\nRetrying 3× with 60s delay before exit. No conclusion about active trades until OANDA answers.')
         live_log('❌ OANDA unreachable at startup — retry loop (3 attempts)', force=True)
         _startup_ok = False
         for _i in range(3):
@@ -3027,6 +3045,36 @@ def main():
             BOT_STATUS = 'stopped'
             save_status_json(force=True)
             return
+    position_checked = load_existing_open_position()
+    load_attempt = 0
+    while not position_checked and load_attempt < 3:
+        load_attempt += 1
+        live_log(f'❌ Open-position check failed at startup — retry {load_attempt}/3 in 60s; not concluding no active trade.', force=True)
+        time.sleep(60)
+        position_checked = load_existing_open_position()
+    if not position_checked:
+        msg = '🛑 <b>Bot stopped — open-position check failed at startup (3 attempts)</b>\nActive-trade state unknown. Verify on OANDA.'
+        send_telegram_message(msg)
+        live_log(msg.replace('<b>', '').replace('</b>', ''), force=True)
+        BOT_STATUS = 'stopped'
+        save_status_json(force=True)
+        return
+    trades_today = count_all_trades_today()
+    print(f'Trades today at startup: {trades_today}')
+    if is_afternoon_start and active_trade is None:
+        live_log('Afternoon/Relay start with no active trade confirmed on OANDA; exiting silently, no Relay takeover.', force=True)
+        BOT_STATUS = 'stopped'
+        save_status_json(force=True)
+        return
+    if not is_afternoon_start:
+        news_status = get_startup_news_status()
+        startup_msg = f"🟢 <b>Forex Sniper 7-12 started</b> | Multi-Setup, priority ranking setups, score thresholds per setup, max {MAX_TRADES_PER_DAY} trades/day, buffer {MIN_MINUTES_BETWEEN_TRADES} min, {DAILY_LOSS_LIMIT_PERCENT:.0f}% daily loss limit, news downsizing at entry only — State machine: Phase 0 (fixed SL) -> Phase 1 (Early Secure at {EARLY_SECURE_R:.2f}R and BE+{EARLY_SECURE_BE_OFFSET_PIPS:.0f} pips) -> Phase 2 (TP1 at {TP1_R_MULT:.2f}R) -> Phase 3 (OANDA native trailing stop, ATR distance). ({trades_today} trade already taken)\n📅 News pause: {NEWS_BLOCK_PRE_MINUTES} min pre + {NEWS_BLOCK_POST_MINUTES} min post.\n\n"
+        if news_status:
+            startup_msg += build_startup_news_section(news_status)
+        else:
+            startup_msg += '📰 <b>Today Upcoming Forex news:</b>\nNo relevant EUR / GBP / USD news today.'
+        send_telegram_message(startup_msg)
+    live_log('Bot V4 started', force=True)
 
     relay_now = datetime.now(tz)
     if active_trade is not None and (relay_now.hour > 12 or (relay_now.hour == 12 and relay_now.minute >= 30)):
@@ -3037,7 +3085,7 @@ def main():
         relay_runner = abs(int(relay_metrics['current_units'])) if relay_metrics is not None and relay_metrics.get('current_units') else abs(int(active_trade['units']))
         relay_phase = active_trade.get('phase', 0)
         relay_tp2 = active_trade.get('tp2', 0)
-        relay_msg = f"🔄 <b>Relay takeover</b> • {relay_now.strftime('%H:%M')} ET\n<b>Session: {trades_today}/{MAX_TRADES_PER_DAY} trades</b>\n\n🔥 <b>Active Trade on {active_trade['pair']} ({active_trade['direction'].upper()})</b>\nEntry: {active_trade['entry_price']:.5f} • SL: {active_trade['sl']:.5f}\nTP2 {relay_tp2:.5f} • Runner {relay_runner} units\nP&L: {relay_pnl_cad:+.2f} CAD\n\nRelay runs until 17:05 ET (forced close at 16:55)."
+        relay_msg = f"🔄 <b>Relay takeover</b> • {relay_now.strftime('%H:%M')} ET\n<b>Session: {trades_today}/{MAX_TRADES_PER_DAY} trades</b>\n\n🔥 <b>Active Trade on {active_trade['pair']} ({active_trade['direction'].upper()})</b>\nEntry: {active_trade['entry_price']:.5f} • SL: {active_trade['sl']:.5f}\nTP2 {relay_tp2:.5f} • Runner {relay_runner} units\nPhase: {relay_phase}\nBE secured: {relay_be}\nEarly Secure: {relay_early}\nP&L: {relay_pnl_cad:+.2f} CAD\n\nRelay runs until 17:05 ET (forced close at 16:55)."
         send_telegram_message(relay_msg)
         live_log(f"Relay takeover {active_trade['pair']} at {relay_now.strftime('%H:%M')}", force=True)
 
