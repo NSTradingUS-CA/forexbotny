@@ -1,5 +1,27 @@
 {
-  "trades": [],
-  "signals": [],
+  "trades": [
+    {
+      "trade_id": "748",
+      "pair": "EUR_USD",
+      "type": "Buy",
+      "setup": "Breakout",
+      "pnl": 122.39,
+      "pnl_cad": 122.39,
+      "pnl_usd": 85.27,
+      "time": "09:44:34",
+      "closed_at": "2026-12-24T14:44:27.582788653Z",
+      "opened_at": "2026-12-24T09:00:26.425249-05:00",
+      "duration": "44m 1s",
+      "r_multiple": 0.365,
+      "units": 224393,
+      "closed_units": 224393,
+      "entry": 1.07016,
+      "exit": 1.07054,
+      "reason": "Stop Loss (SL)",
+      "reason_raw": "STOP_LOSS_ORDER",
+      "score": 63.17368506979449,
+      "phase": 3
+    }
+  ],
   "last_cleanup": "2026-12-24"
 }
