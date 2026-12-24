@@ -1,8 +1,9 @@
 # Live Log - Forex Sniper
 
-Session of 2026-12-24 - Updated 10:02:17 ET - Bot: running
+Session of 2026-12-24 - Updated 10:02:18 ET - Bot: running
 
-- `07:50:30` 📡 OANDA candles EUR_USD H1: source=API price=M completed=299 last=2026-12-24T11:00:00+00:00 age=6630s fetch=0.1s
+**Active trade:** EUR_USD buy @ 1.07124 - Phase 0 - Peak 0.0p
+
 - `07:50:33` 📡 OANDA candles GBP_USD H1: source=API price=M completed=299 last=2026-12-24T11:00:00+00:00 age=6633s fetch=0.0s
 - `07:51:04` 📦 Candle cache EUR_USD H1: cache_age=34s last_candle=2026-12-24T11:00:00+00:00
 - `07:51:04` 📦 Candle cache GBP_USD H1: cache_age=32s last_candle=2026-12-24T11:00:00+00:00
@@ -402,3 +403,4 @@ Session of 2026-12-24 - Updated 10:02:17 ET - Bot: running
 - `10:02:15` 📡 OANDA candles GBP_USD H1: source=API price=M completed=299 last=2026-12-24T14:00:00+00:00 age=3736s fetch=0.2s
 - `10:02:16` 💱 EUR_USD quote bid=1.07109 ask=1.07123 spread=1.40p (instant limit 2.50p)
 - `10:02:17` 🛡 Post-fill protection re-anchored EUR_USD: fill=1.07124 SL=1.07011 TP1=1.07209 TP2=1.07407 (planned SL distance preserved: 11.3p)
+- `10:02:18` Trade opened: EUR_USD buy Breakout @ 1.07124 SL 1.07011 TP1 1.07209 TP2 1.07407 units 207467 (normal 207467 x news volume factor 1.00) allocated base risk 0.350% (unchanged) - Breakout franche
