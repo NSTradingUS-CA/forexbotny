@@ -16,7 +16,7 @@ from dotenv import load_dotenv
 load_dotenv()
 API_KEY = os.getenv('OANDA_API_KEY')
 ACCOUNT_ID = os.getenv('OANDA_ACCOUNT_ID')
-OANDA_URL = (os.getenv('OANDA_URL') or '').strip() or 'api-fxpractice.oanda.com'
+OANDA_URL = 'api-fxpractice.oanda.com'  # Fixed demo host, never read from environment
 TELEGRAM_BOT_TOKEN = os.getenv('TELEGRAM_BOT_TOKEN')
 TELEGRAM_CHAT_ID = os.getenv('TELEGRAM_CHAT_ID')
 FINNHUB_API_KEY = os.getenv('FINNHUB_API_KEY')
@@ -181,9 +181,10 @@ TRAILING_SL_MULT = 1.0
 EARLY_SECURE_R = 0.70
 EARLY_SECURE_BE_OFFSET_PIPS = 2.0
 EARLY_WIDEN_R = 1.0
-EARLY_WIDEN_ATR_MULT = 2.0
-TRAILING_ATR_MULT = 1.5
-TRAILING_MIN_PIPS = 20.0
+EARLY_WIDEN_ATR_MULT = 1.0
+TRAILING_ATR_MULT = 1.0
+TRAILING_MIN_PIPS = 12.0
+TRAILING_MAX_PIPS = 14.0
 STAGNATION_MINUTES = 60
 TP2_WIDEN_TRIGGER = 0.9
 TP2_WIDEN_FACTOR = 1.5
@@ -1364,6 +1365,48 @@ def count_counter_trend_today():
         count += 1
     return count
 
+def _oanda_cancel_order(order_id, label='order cancel'):
+    if not order_id:
+        return False
+    url = f'https://{OANDA_URL}/v3/accounts/{ACCOUNT_ID}/orders/{order_id}/cancel'
+    try:
+        resp = _oanda_http_retry('PUT', url, {})
+    except Exception as e:
+        print(f'OANDA {label} failed for order {order_id}: {e}')
+        return False
+    status = getattr(resp, 'status_code', None) if resp is not None else None
+    if status == 200:
+        print(f'OANDA {label} confirmed: order {order_id} cancelled')
+        return True
+    body = getattr(resp, 'text', '')[:300] if resp is not None else 'No response'
+    print(f'OANDA {label} not confirmed for order {order_id} (HTTP {status}): {body}')
+    return False
+
+def cleanup_orphan_limit_orders():
+    """Cancel pending LIMIT orders that do not belong to the active trade.
+    The TP1 partial-exit order is a standalone GTC LIMIT: if its trade is
+    fully closed while the bot is down, it would otherwise stay latent and
+    could partially close a later trade at a stale price."""
+    keep_id = str(active_trade.get('tp1_order_id')) if active_trade and active_trade.get('tp1_order_id') else None
+    try:
+        pending_orders = retry_api_call(ctx.order.list_pending, ACCOUNT_ID)
+    except Exception as e:
+        print(f'Orphan LIMIT cleanup: pending orders lookup failed: {e}')
+        return 0
+    cancelled = 0
+    for o in pending_orders.body.get('orders', []):
+        o_type = _extract_attr(o, 'type', None)
+        o_id = _extract_attr(o, 'id', None)
+        o_instrument = _extract_attr(o, 'instrument', None)
+        if o_type != 'LIMIT' or not o_id:
+            continue
+        if keep_id and str(o_id) == keep_id:
+            continue
+        if _oanda_cancel_order(o_id, label=f'orphan LIMIT cleanup {o_instrument}'):
+            cancelled += 1
+            live_log(f'🧹 Orphan LIMIT order {o_id} on {o_instrument} cancelled (no active trade owns it)', force=True)
+    return cancelled
+
 def find_tp1_order_id(instrument, direction):
     try:
         pending_orders = retry_api_call(ctx.order.list_pending, ACCOUNT_ID)
@@ -2087,19 +2130,16 @@ def check_signal(df, instrument):
         f"(EMA50={float(c['ema50']):.5f}, EMA200={float(c['ema200']):.5f}, Price={entry:.5f})"
     )
 
-    # Normal H1 EMA alignment remains the default. A validated setup may
-    # bypass that alignment only when ADX, directional MACD and RSI confirm it.
+    # Strict H1 gate, no bypass: price versus EMA50 decides direction.
     def _h1_gate_passes(direction, adx_value, macd_aligned, rsi_value):
-        normal_pass = h1_buy_ok if direction == 'buy' else h1_sell_ok
-        exception_pass = (
-            adx_value >= H1_EXCEPTION_ADX_MIN
-            and macd_aligned
-            and RSI_GENERAL_MIN < rsi_value < RSI_GENERAL_MAX
-        )
-        return normal_pass or exception_pass
+        # Strict H1 gate: price versus EMA50 only, no exception.
+        # BUY only above EMA50, SELL only below EMA50.
+        # Counter Trend Breakout remains the sole counter-trend channel,
+        # and it is still subject to this gate like every other setup.
+        return h1_buy_ok if direction == 'buy' else h1_sell_ok
 
     # These flags enable both directional setup scans below. Actual entries
-    # are filtered by the normal H1 gate or the explicit confirmation exception.
+    # are filtered by the strict H1 gate, without exception.
     h1_up = True
     h1_down = True
     sentiment = news_sentiment_filter.get(instrument, get_finnhub_sentiment(instrument))
@@ -2395,6 +2435,11 @@ def check_closed_trade():
             save_status_json(force=True)
         return
 
+    # Layer 1: the trade is fully closed at OANDA, cancel its standalone
+    # TP1 LIMIT order immediately so it cannot stay latent.
+    if active_trade.get('tp1_order_id'):
+        _oanda_cancel_order(active_trade['tp1_order_id'], label=f"TP1 LIMIT cancel after full close {active_trade.get('pair')}")
+        active_trade['tp1_order_id'] = None
     # Idempotency: never append or notify twice for the same OANDA trade ID.
     existing = next((x for x in closed_trades_today if str(x.get('trade_id', '')) == trade_id), None)
     if existing is None:
@@ -2445,7 +2490,7 @@ def check_closed_trade():
             'closed_at': closed_at, 'opened_at': opened_at, 'duration': duration_text,
             'r_multiple': round(r_mult, 3), 'units': initial_units, 'closed_units': closed_units,
             'entry': entry, 'exit': close_price, 'reason': reason_label, 'reason_raw': reason_raw,
-            'score': active_trade.get('quality_score'), 'phase': active_trade.get('phase', 0),
+            'score': active_trade.get('quality_score'), 'phase': active_trade.get('phase', 0), 'tp2': active_trade.get('tp2'), 'tp2_widened': bool(active_trade.get('tp2_widened')),
         }
         closed_trades_today.append(closed_record)
         # Persist before Telegram and before clearing active_trade. If the cloud
@@ -2463,9 +2508,9 @@ def check_closed_trade():
             f"Pair: {closed_record['pair']}\nSetup: {closed_record['setup']}\n"
             f"Type: {closed_record['type']}\nEntry: {entry:.5f}\nExit: {close_price:.5f}\n"
             f"Reason: {reason_label}\nVolume closed: {closed_units}/{initial_units}\n"
-            f"P&L: {pnl_cad_text}\nP&L price-based: {realized:+.2f} USD\n"
-            f"R: {r_mult:+.2f}R\nDuration: {duration_text}\n"
-            f"Final phase: {closed_record['phase']}\nClosed: {closed_at}"
+            f"P&L: {pnl_cad_text}\n"
+            f"R: {r_mult:+.2f}R\n"
+            f"Final phase: {closed_record['phase']}\nClosed: {str(closed_at)[:10]}"
         )
         live_log(f"📉 Trade closed {closed_record['pair']} {direction} reason={reason_raw} PnL={realized:.2f} quote-currency R={r_mult:.2f}", force=True)
         return
@@ -2477,6 +2522,63 @@ def check_closed_trade():
     last_close_time = datetime.now(tz)
     save_status_json(force=True)
 
+def _closed_trade_direction(record):
+    return str(record.get('type') or record.get('direction') or '').strip().lower()
+
+def _closed_trade_is_loss(record):
+    for key in ('pnl_cad', 'pnl', 'pnl_usd', 'r_multiple'):
+        value = record.get(key)
+        if value is not None:
+            try:
+                return float(value) < 0
+            except (TypeError, ValueError):
+                pass
+    return False
+
+def _closed_on_tp2(record):
+    reason_raw = str(record.get('reason_raw') or '')
+    reason = str(record.get('reason') or '')
+    if 'TAKE_PROFIT_ORDER' not in reason_raw and 'Take Profit' not in reason:
+        return False
+    tp2_value = record.get('tp2')
+    exit_value = record.get('exit')
+    if tp2_value is None or exit_value is None:
+        return True
+    try:
+        return abs(float(exit_value) - float(tp2_value)) <= 5 * 0.0001
+    except (TypeError, ValueError):
+        return True
+
+def strict_entry_block_reason(pair, setup_type, direction):
+    direction = str(direction or '').strip().lower()
+    setup_norm = str(setup_type or '').strip().lower()
+    # Rule 1: One Shot, One Kill - one attempt per pair, per setup type,
+    # per direction and per day, whatever the outcome.
+    for record in closed_trades_today:
+        if record.get('pair') == pair and str(record.get('setup') or '').strip().lower() == setup_norm and _closed_trade_direction(record) == direction:
+            return f"Rule 1 One Shot One Kill: {pair} {setup_type} {direction.upper()} already attempted today, no second attempt"
+    # Rule 2: anti-acharnement against the trend.
+    counter_trend_closed = [r for r in closed_trades_today if str(r.get('setup') or '').strip().lower() == 'counter trend breakout']
+    if setup_norm == 'counter trend breakout' and counter_trend_closed:
+        return "Rule 2 anti-acharnement: counter-trend attempt already used today (all pairs)"
+    for record in counter_trend_closed:
+        if _closed_trade_is_loss(record) and _closed_trade_direction(record) == direction:
+            return f"Rule 2 anti-acharnement: losing counter-trend {direction.upper()} today, direction banned for the day"
+    same_direction_losses = [r for r in closed_trades_today if _closed_trade_direction(r) == direction and _closed_trade_is_loss(r)]
+    if len(same_direction_losses) >= 2:
+        return f"Rule 2 anti-acharnement: 2 losing {direction.upper()} trades today, direction banned for the day"
+    # Rule 3: no re-entry on pair, setup or direction after a non-TP2 close.
+    for record in closed_trades_today:
+        if _closed_on_tp2(record):
+            continue
+        if record.get('pair') == pair:
+            return f"Rule 3 no re-entry: {pair} closed today without TP2/TP2 widened, pair banned for the day"
+        if str(record.get('setup') or '').strip().lower() == setup_norm and setup_norm:
+            return f"Rule 3 no re-entry: setup {setup_type} closed today without TP2/TP2 widened, setup banned for the day"
+        if _closed_trade_direction(record) == direction and direction:
+            return f"Rule 3 no re-entry: direction {direction.upper()} closed today without TP2/TP2 widened, direction banned for the day"
+    return None
+
 def place_trade(pair, price, sl, tp, direction, setup_type, risk_pct, reason, df, balance, quality_score=None):
     global active_trade, trades_today, last_close_time, late_shutdown_required, trade_opened_during_window_today, _execution_uncertain
     if active_trade is not None:
@@ -2484,6 +2586,12 @@ def place_trade(pair, price, sl, tp, direction, setup_type, risk_pct, reason, df
         return False
     if _execution_uncertain:
         print('OANDA execution state remains uncertain; new entries blocked until process restart/reconciliation to prevent duplicates')
+        return False
+    cleanup_orphan_limit_orders()
+    strict_block = strict_entry_block_reason(pair, setup_type, direction)
+    if strict_block:
+        print(f'Entry blocked - {strict_block}')
+        live_log(f'🚫 Entry blocked {pair} {direction.upper()} {setup_type}: {strict_block}', force=True)
         return False
     if setup_type == 'Counter Trend Breakout' and count_counter_trend_today() >= MAX_COUNTER_TREND_PER_DAY:
         print('Counter Trend max 1 per day - skipped')
@@ -2761,10 +2869,30 @@ def close_partial_position(units_to_close, expected_remaining=None):
         return False
     try:
         direction = active_trade['direction']
-        signed = -units_to_close if direction == 'buy' else units_to_close
-        body = {'units': str(signed)}
+        # OANDA position-close API expects longUnits or shortUnits.
+        # A generic signed 'units' field is silently ignored: the call
+        # returns without error but closes nothing (observed 2026-12-24).
+        if direction == 'buy':
+            body = {'longUnits': str(int(units_to_close))}
+        else:
+            body = {'shortUnits': str(int(units_to_close))}
         resp = ctx.position.close(ACCOUNT_ID, active_trade['pair'], data=body)
-        print(f'Partial close {units_to_close} units OK')
+        resp_body = getattr(resp, 'body', {}) or {}
+        fill_tx = resp_body.get('longOrderFillTransaction') or resp_body.get('shortOrderFillTransaction')
+        if fill_tx is None:
+            print(f'Partial close NOT confirmed by OANDA (no fill transaction): {str(resp_body)[:300]}')
+            live_log(f"⚠ Partial close of {units_to_close} units on {active_trade['pair']} not confirmed by OANDA, no fill received", force=True)
+            return False
+        filled_units = abs(int(float(_extract_attr(fill_tx, 'units', 0) or 0)))
+        if filled_units <= 0:
+            print(f'Partial close fill reports 0 units: {str(resp_body)[:300]}')
+            return False
+        current_units = int(active_trade.get('units') or 0)
+        if current_units > 0:
+            active_trade['units'] = max(0, current_units - filled_units)
+        elif current_units < 0:
+            active_trade['units'] = min(0, current_units + filled_units)
+        print(f'Partial close confirmed: {filled_units} units closed on {active_trade["pair"]}')
         return True
     except Exception as e:
         print(f'Partial close failed: {e}')
@@ -2877,7 +3005,19 @@ def manage_active_trade():
                 last_peak = tz.localize(last_peak)
             if (now - last_peak).total_seconds() / 60 >= STAGNATION_MINUTES:
                 be_price_stag = entry + EARLY_SECURE_BE_OFFSET_PIPS * 0.0001 if direction == 'buy' else entry - EARLY_SECURE_BE_OFFSET_PIPS * 0.0001
+                # Never move the SL to breakeven when price is already beyond
+                # it on the losing side: the new SL would sit past the current
+                # price and execute immediately at a loss (observed 2026-12-24,
+                # Phase 0 trade killed by its own Stagnation Lock).
+                price_beyond_be = current_price > be_price_stag if direction == 'buy' else current_price < be_price_stag
+                if not price_beyond_be:
+                    active_trade['stagnation_done'] = True
+                    phase_now = active_trade.get('phase', 0)
+                    send_telegram_message(f"🔒 <b>Stagnation Lock</b> · {pair} {direction.upper()}\nPrice stagnant {STAGNATION_MINUTES}m, below breakeven. Phase {phase_now}, SL unchanged at {active_trade.get('sl', 0):.5f}.")
+                    live_log(f'🔒 Stagnation Lock Phase {phase_now} on {pair}: price beyond breakeven on losing side, SL left unchanged', force=True)
                 try:
+                    if not price_beyond_be:
+                        raise RuntimeError('stagnation SL skipped: price beyond breakeven')
                     confirmed = _oanda_update_trade_order(
                         active_trade['trade_id'],
                         {'stopLoss': {'price': f'{be_price_stag:.5f}', 'timeInForce': 'GTC'}},
@@ -2886,17 +3026,19 @@ def manage_active_trade():
                     if confirmed:
                         active_trade['sl'] = be_price_stag
                         active_trade['stagnation_done'] = True
-                        send_telegram_message(f"🔒 <b>Stagnation Lock</b> · {pair} {direction.upper()}\nPrice stagnant {STAGNATION_MINUTES}m. Trailing Stop -> <b>Breakeven</b>.")
-                        live_log(f'🔒 Stagnation Lock (Phase 3) : TS -> BE sur {pair}', force=True)
+                        send_telegram_message(f"🔒 <b>Stagnation Lock</b> · {pair} {direction.upper()}\nPrice stagnant {STAGNATION_MINUTES}m. Phase {active_trade.get('phase', 0)}, SL -> <b>Breakeven+{EARLY_SECURE_BE_OFFSET_PIPS:.0f}p</b> ({be_price_stag:.5f}).")
+                        live_log(f"🔒 Stagnation Lock Phase {active_trade.get('phase', 0)} on {pair}: SL -> BE+{EARLY_SECURE_BE_OFFSET_PIPS:.0f}p", force=True)
+                except RuntimeError:
+                    pass
                 except Exception as e:
                     print(f'Stagnation Lock SL failed: {e}')
     if active_trade.get('tp1_hit'):
         atr_val = float(active_trade.get('atr') or 0.0)
         if atr_val > 0:
-            trail_dist = max(TRAILING_ATR_MULT * atr_val, TRAILING_MIN_PIPS * 0.0001)
+            trail_dist = min(max(TRAILING_ATR_MULT * atr_val, TRAILING_MIN_PIPS * 0.0001), TRAILING_MAX_PIPS * 0.0001)
             early_widen_triggered = r_mult >= EARLY_WIDEN_R and not active_trade.get('early_widen_done')
             if early_widen_triggered:
-                trail_dist = max(EARLY_WIDEN_ATR_MULT * atr_val, TRAILING_MIN_PIPS * 0.0001)
+                trail_dist = min(max(EARLY_WIDEN_ATR_MULT * atr_val, TRAILING_MIN_PIPS * 0.0001), TRAILING_MAX_PIPS * 0.0001)
 
             # First reconcile with OANDA: do not rely only on a local phase flag.
             if not active_trade.get('trailing_stop_active'):
@@ -3052,6 +3194,8 @@ def main():
         live_log(f'❌ Open-position check failed at startup — retry {load_attempt}/3 in 60s; not concluding no active trade.', force=True)
         time.sleep(60)
         position_checked = load_existing_open_position()
+    if position_checked:
+        cleanup_orphan_limit_orders()
     if not position_checked:
         msg = '🛑 <b>Bot stopped — open-position check failed at startup (3 attempts)</b>\nActive-trade state unknown. Verify on OANDA.'
         send_telegram_message(msg)
@@ -3255,6 +3399,20 @@ def main():
                         'sell_reason': sell_reason,
                         'score': score,
                         'setup_type': None
+                    })
+                    save_rejected_to_file()
+                    continue
+                strict_block = strict_entry_block_reason(pair, setup_type, direction)
+                if strict_block:
+                    print(f'[{now.strftime("%H:%M:%S")}] {pair} SIGNAL BLOCKED: {direction.upper()} {setup_type} - {strict_block}')
+                    rejected_signals.append({
+                        'time': now.strftime('%H:%M:%S'),
+                        'pair': pair,
+                        'reason': strict_block,
+                        'buy_reason': strict_block if direction == 'buy' else '',
+                        'sell_reason': strict_block if direction == 'sell' else '',
+                        'score': score,
+                        'setup_type': setup_type
                     })
                     save_rejected_to_file()
                     continue
