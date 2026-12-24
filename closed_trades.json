@@ -21,6 +21,28 @@
       "reason_raw": "STOP_LOSS_ORDER",
       "score": 63.17368506979449,
       "phase": 3
+    },
+    {
+      "trade_id": "764",
+      "pair": "EUR_USD",
+      "type": "Buy",
+      "setup": "Breakout",
+      "pnl": -213.4,
+      "pnl_cad": -213.4,
+      "pnl_usd": -147.3,
+      "time": "11:19:21",
+      "closed_at": "2026-12-24T16:19:18.572686038Z",
+      "opened_at": "2026-12-24T10:02:16.013414-05:00",
+      "duration": "77m 2s",
+      "r_multiple": -0.628,
+      "units": 207467,
+      "closed_units": 207467,
+      "entry": 1.07124,
+      "exit": 1.07053,
+      "reason": "Stop Loss (SL)",
+      "reason_raw": "STOP_LOSS_ORDER",
+      "score": 64.21749284426673,
+      "phase": 0
     }
   ],
   "last_cleanup": "2026-12-24"
