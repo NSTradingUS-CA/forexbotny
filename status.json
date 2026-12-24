@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-24 09:26:50",
+  "time": "2026-12-24 09:27:53",
   "bot_status": "running",
   "version": "V4-recalibre",
   "setup_score_thresholds": {
@@ -50,8 +50,8 @@
     "trailing_stop_distance": null,
     "phase": 0,
     "current_price": 1.07085,
-    "unrealized_pnl": 172.02,
-    "unrealized_pnl_cad": 172.02,
+    "unrealized_pnl": 172.01,
+    "unrealized_pnl_cad": 172.01,
     "unrealized_pnl_currency": "CAD",
     "unrealized_pnl_source": "OANDA trade.unrealizedPL",
     "distance_to_sl_pips": 17.3,
@@ -60,7 +60,7 @@
     "be_triggered": false,
     "tp1_hit": false,
     "tp2_widened": false,
-    "peak_profit_pips": 6.900000000000794,
+    "peak_profit_pips": 7.099999999999884,
     "time_lock_done": false,
     "regime_adverse_handled": false,
     "setup_type": "Breakout",
