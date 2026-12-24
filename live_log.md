@@ -1,6 +1,6 @@
 # Live Log - Forex Sniper
 
-Session of 2026-12-24 - Updated 07:53:44 ET - Bot: running
+Session of 2026-12-24 - Updated 07:54:49 ET - Bot: running
 
 - `06:30:57` ❌ Open-position check failed at startup — retry 1/3 in 60s; not concluding no active trade.
 - `06:32:00` Bot V4 started
@@ -201,3 +201,7 @@ Session of 2026-12-24 - Updated 07:53:44 ET - Bot: running
 - `07:53:14` 📦 Candle cache EUR_USD H1: cache_age=35s last_candle=2026-12-24T11:00:00+00:00
 - `07:53:14` 📦 Candle cache GBP_USD H1: cache_age=32s last_candle=2026-12-24T11:00:00+00:00
 - `07:53:44` 📦 Candle cache EUR_USD H1: cache_age=65s last_candle=2026-12-24T11:00:00+00:00
+- `07:53:47` 📦 Candle cache GBP_USD H1: cache_age=65s last_candle=2026-12-24T11:00:00+00:00
+- `07:54:18` 📦 Candle cache EUR_USD H1: cache_age=100s last_candle=2026-12-24T11:00:00+00:00
+- `07:54:18` 📦 Candle cache GBP_USD H1: cache_age=97s last_candle=2026-12-24T11:00:00+00:00
+- `07:54:49` 📡 OANDA candles EUR_USD H1: source=API price=M completed=299 last=2026-12-24T11:00:00+00:00 age=6889s fetch=0.0s
