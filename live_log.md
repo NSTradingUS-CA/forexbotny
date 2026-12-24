@@ -1,10 +1,9 @@
 # Live Log - Forex Sniper
 
-Session of 2026-12-24 - Updated 09:28:55 ET - Bot: running
+Session of 2026-12-24 - Updated 09:29:22 ET - Bot: running
 
-**Active trade:** EUR_USD buy @ 1.07016 - Phase 0 - Peak 7.1p
+**Active trade:** EUR_USD buy @ 1.07016 - Phase 1 - Peak 7.7p
 
-- `07:32:04` 📦 Candle cache EUR_USD H1: cache_age=66s last_candle=2026-12-24T11:00:00+00:00
 - `07:32:07` 📦 Candle cache GBP_USD H1: cache_age=66s last_candle=2026-12-24T11:00:00+00:00
 - `07:32:38` 📦 Candle cache EUR_USD H1: cache_age=101s last_candle=2026-12-24T11:00:00+00:00
 - `07:32:39` 📦 Candle cache GBP_USD H1: cache_age=98s last_candle=2026-12-24T11:00:00+00:00
@@ -404,3 +403,4 @@ Session of 2026-12-24 - Updated 09:28:55 ET - Bot: running
 - `09:28:15` 📦 Candle cache EUR_USD H1: cache_age=64s last_candle=2026-12-24T13:00:00+00:00
 - `09:28:35` 📦 Candle cache EUR_USD H1: cache_age=84s last_candle=2026-12-24T13:00:00+00:00
 - `09:28:55` 📦 Candle cache EUR_USD H1: cache_age=104s last_candle=2026-12-24T13:00:00+00:00
+- `09:29:22` Early Secure 0.70R -> BE+2 EUR_USD @ 1.07036
