@@ -1,5 +1,14 @@
 {
-  "trades": [],
-  "signals": [],
+  "signals": [
+    {
+      "time": "07:00:41",
+      "pair": "EUR_USD",
+      "reason": "BUY: Low scores: Inside Bar=57.3<60 || SELL: Low scores: No SELL setup passed H1/ADX/MACD/RSI filters",
+      "buy_reason": "Low scores: Inside Bar=57.3<60",
+      "sell_reason": "Low scores: No SELL setup passed H1/ADX/MACD/RSI filters",
+      "score": 57.27390724918221,
+      "setup_type": null
+    }
+  ],
   "last_cleanup": "2026-12-24"
 }
