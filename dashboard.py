@@ -940,31 +940,24 @@ def render_dashboard():
             be_str = "\u2705"
         else:
             be_str = "\u274C"
+        if phase_num >= 1 or active.get('early_secure_done'):
+            be_str = "\u2705"
+        if phase_num >= 2:
+            tp1_str = "\u2705"
+        pair_name = _escape_html(str(active.get("pair", "")))
+        type_name = _escape_html(str(active.get("type", active.get("direction", ""))).upper())
         info_line = f"<div class='indicators-line'>"
+        info_line = info_line + f"<span class='orange-label'>Pair:</span> {pair_name} | "
+        info_line = info_line + f"<span class='orange-label'>Setup:</span> {setup} | "
+        info_line = info_line + f"<span class='orange-label'>Type:</span> {type_name} | "
+        info_line = info_line + f"<span class='orange-label'>Score:</span> {score} | "
+        info_line = info_line + f"<span class='orange-label'>Risk:</span> {risk} | "
+        info_line = info_line + f"<span class='orange-label'>R:</span> {current_r} | "
+        info_line = info_line + f"<span class='orange-label'>Status:</span> {management} | "
+        info_line = info_line + f"<span class='orange-label'>BE:</span> {be_str} | "
+        info_line = info_line + f"<span class='orange-label'>TP1:</span> {tp1_str}"
         if active.get('trailing_stop_active') or phase_num >= 3:
-            pair_name = _escape_html(active.get("pair", ""))
-            type_name = _escape_html(str(active.get("type", "")).upper())
-            info_line = info_line + f"<span class='orange-label'>Pair:</span> {pair_name} | "
-            info_line = info_line + f"<span class='orange-label'>Setup:</span> {setup} | "
-            info_line = info_line + f"<span class='orange-label'>Type:</span> {type_name} | "
-            info_line = info_line + f"<span class='orange-label'>Score:</span> {score} | "
-            info_line = info_line + f"<span class='orange-label'>Risk:</span> {risk} | "
-            info_line = info_line + f"<span class='orange-label'>R:</span> {current_r} | "
-            info_line = info_line + f"<span class='orange-label'>Status:</span> {management} | "
-            info_line = info_line + f"<span class='orange-label'>BE:</span> {be_str} | "
-            info_line = info_line + f"<span class='orange-label'>TP1:</span> {tp1_str} | "
-            info_line = info_line + f"<span class='orange-label'>TS (OANDA):</span> active"
-        else:
-            phase_labels = {0: "Phase 0 - fixed SL", 1: "Phase 1 - Early Secure", 2: "Phase 2 - TP1", 3: "Phase 3 - OANDA native trailing stop"}
-            phase_label = phase_labels.get(phase_num, f"Phase {phase_num}")
-            info_line = info_line + f"<span class='orange-label'>Phase:</span> {phase_label} | "
-            info_line = info_line + f"<span class='orange-label'>Setup:</span> {setup} | "
-            info_line = info_line + f"<span class='orange-label'>Score:</span> {score} | "
-            info_line = info_line + f"<span class='orange-label'>Risk:</span> {risk} | "
-            info_line = info_line + f"<span class='orange-label'>R:</span> {current_r} | "
-            info_line = info_line + f"<span class='orange-label'>Status:</span> {management} | "
-            info_line = info_line + f"<span class='orange-label'>BE:</span> {be_str} | "
-            info_line = info_line + f"<span class='orange-label'>TP1:</span> {tp1_str}"
+            info_line = info_line + f" | <span class='orange-label'>TS (OANDA):</span> active"
         info_line = info_line + f"</div>"
         st.markdown(
             info_line,
