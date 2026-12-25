@@ -3165,6 +3165,12 @@ def _health_check_oanda():
 
 def main():
     global trades_today, last_trade_date, last_close_time, late_shutdown_required, trade_opened_during_window_today, daily_start_balance, BOT_STATUS, active_trade, _last_news_block_message_sent, _critical_alert_sent, _last_news_pause_event, _last_reminder_minute, Forced_close_happened
+    # FX market fully closed on Christmas Day and New Year's Day.
+    # Stop within seconds of startup, silently: no Telegram, no scan.
+    _startup_date = datetime.now(tz)
+    if (_startup_date.month, _startup_date.day) in ((12, 25), (1, 1)):
+        print(f'FX market closed today ({_startup_date.strftime("%Y-%m-%d")}) - bot stopping silently.')
+        return
     print('Forex Sniper V4 recalibre starting...')
     load_closed_trades_from_file()
     load_rejected_from_file()
