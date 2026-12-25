@@ -260,6 +260,13 @@ def should_stop(now):
 def main():
     global _last_pushed_data, _last_push_time
 
+    # FX market fully closed on Christmas Day and New Year's Day.
+    # Stop within seconds of startup, silently: no Telegram, no collection.
+    _startup_date = datetime.now(tz)
+    if (_startup_date.month, _startup_date.day) in ((12, 25), (1, 1)):
+        print(f'FX market closed today ({_startup_date.strftime("%Y-%m-%d")}) - Pair Indicators stopping silently.')
+        return
+
     start_msg = (
         f"🟢 Pair Indicators started – refresh every {REFRESH_SECONDS}s, push every {PUSH_INTERVAL}s\n"
         f"Normal shutdown at {SHUTDOWN_HOUR}:05, or at {EARLY_SHUTDOWN_HOUR}:05 if no active trade."
