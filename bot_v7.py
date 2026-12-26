@@ -2100,9 +2100,9 @@ def _build_rejection_diagnostic(df, instrument, c, prev, prev2, sup, res, sup_to
             elif close_pos > 0.30:
                 items.append(f"MomentumS=close_{close_pos:.2f}>0.30")
     
-    full_diag = header + " | " + " | ".join(items[:8])
-    if len(items) > 8:
-        full_diag += f" | ...+{len(items)-8}"
+    full_diag = header + " | " + " | ".join(items[:14])
+    if len(items) > 14:
+        full_diag += f" | ...+{len(items)-14}"
     return full_diag
 
 def check_signal(df, instrument):
