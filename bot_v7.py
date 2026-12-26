@@ -189,7 +189,7 @@ STAGNATION_MINUTES = 60
 TP2_WIDEN_TRIGGER = 0.9
 TP2_WIDEN_FACTOR = 1.5
 TP2_WIDEN_SETUPS = {'Momentum', 'Breakout', 'ORB', 'Trend Breakout'}
-TP2_INITIAL_LOCK_OFFSET_PIPS = 5.0
+TP2_LOCK_TRIGGER_PIPS = 8.0
 TIME_LOCK_WINDOW_START_H = 11
 TIME_LOCK_WINDOW_START_M = 5
 TIME_LOCK_WINDOW_END_H = 12
@@ -2992,6 +2992,22 @@ def manage_active_trade():
                 active_trade['tp2_widened'] = True
                 live_log(f'TP2 widened x{TP2_WIDEN_FACTOR} {pair} TP2 at opening {tp2_initial_val:.5f} -> New TP2 {new_tp2:.5f}', force=True)
                 send_telegram_message(f"🔁 <b>TP2 widened</b> · {pair} x{TP2_WIDEN_FACTOR}\nTP2 at opening {tp2_initial_val:.5f} -> New TP2 {new_tp2:.5f} ({active_trade.get('setup_type')})")
+    if active_trade.get('tp2_widened') and not active_trade.get('tp2_initial_locked'):
+        lock_level = active_trade.get('tp2_initial')
+        if lock_level:
+            lock_trigger = TP2_LOCK_TRIGGER_PIPS * 0.0001
+            lock_crossed = (direction == 'buy' and current_price >= lock_level + lock_trigger) or (direction == 'sell' and current_price <= lock_level - lock_trigger)
+            if lock_crossed:
+                confirmed = _oanda_update_trade_order(
+                    active_trade['trade_id'],
+                    {'stopLoss': {'price': f'{lock_level:.5f}', 'timeInForce': 'GTC'}},
+                    'TP2 initial lock'
+                )
+                if confirmed:
+                    active_trade['sl'] = lock_level
+                    active_trade['tp2_initial_locked'] = True
+                    live_log(f'Fixed SL moved to initial TP2 level {pair} SL -> {lock_level:.5f}', force=True)
+                    send_telegram_message(f"🔒 Fixed SL now moved to initial TP2 level · {pair}, SL -> {lock_level:.5f}.")
     if now.hour == CHECKPOINT_HOUR and now.minute == CHECKPOINT_MINUTE and not active_trade.get('checkpoint_sent'):
         active_trade['checkpoint_sent'] = True
         phase = active_trade.get('phase', 0)
@@ -3081,7 +3097,7 @@ def manage_active_trade():
                     except Exception as e:
                         live_log(f'⚠ Phase 3 trailing-order check/create failed {pair}: {type(e).__name__}: {e}', force=True)
 
-            # Phase 3: native OANDA trailing stop ONLY. No fixed-SL companion.
+            # Phase 3: native OANDA trailing stop, with the fixed SL as a floor (BE+2, then initial TP2 level once locked).
             if early_widen_triggered and active_trade.get('trailing_stop_active'):
                 active_trade['early_widen_done'] = True
         else:
