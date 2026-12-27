@@ -33,9 +33,11 @@ RISK_ENGULFING = 0.6
 RISK_ORB = 0.5
 RISK_TREND_BREAKOUT = 0.3
 RISK_COUNTER_TREND_BREAKOUT = 0.25
+RISK_DOUBLE_TOP = 0.35
+RISK_DOUBLE_BOTTOM = 0.35
 DAILY_LOSS_LIMIT_PERCENT = 2.0
 TRADING_HOURS_START = 7
-TRADING_HOURS_END = 11
+TRADING_HOURS_END = 12
 BOT_SHUTDOWN_HOUR = 17
 BOT_SHUTDOWN_MINUTE = 5
 SHUTDOWN_1205_HOUR = 12
@@ -77,8 +79,8 @@ NEWS_SESSION_END_HOUR = 16
 NEWS_SESSION_END_MINUTE = 55
 NEWS_STARTUP_TITLE = 'Today Upcoming Forex news'
 _NEWS_EUR_OTHER_COUNTRIES = ['spanish', 'italian', 'belgian', 'dutch', 'portuguese', 'austrian', 'irish', 'greek', 'finnish']
-SETUP_SCORE_THRESHOLDS = {'ORB': 60, 'Support': 58, 'Resistance': 58, 'Pin Bar': 55, 'Engulfing': 60, 'Inside Bar': 60, 'Breakout': 62, 'Trend Breakout': 62, 'Counter Trend Breakout': 68, 'Pullback': 60, 'Momentum': 65}
-SETUP_PRIORITY = ['ORB', 'Support', 'Resistance', 'Pin Bar', 'Engulfing', 'Inside Bar', 'Breakout', 'Trend Breakout', 'Counter Trend Breakout', 'Pullback', 'Momentum']
+SETUP_SCORE_THRESHOLDS = {'ORB': 60, 'Support': 58, 'Resistance': 58, 'Pin Bar': 55, 'Engulfing': 60, 'Inside Bar': 60, 'Breakout': 62, 'Trend Breakout': 62, 'Counter Trend Breakout': 68, 'Double Top': 65, 'Double Bottom': 65, 'Pullback': 60, 'Momentum': 65}
+SETUP_PRIORITY = ['ORB', 'Support', 'Resistance', 'Pin Bar', 'Engulfing', 'Inside Bar', 'Breakout', 'Trend Breakout', 'Counter Trend Breakout', 'Double Top', 'Double Bottom', 'Pullback', 'Momentum']
 SETUP_PRIORITY_INDEX = {}
 for _idx, _name in enumerate(SETUP_PRIORITY):
     SETUP_PRIORITY_INDEX[_name] = _idx
@@ -110,6 +112,17 @@ COUNTER_TREND_LOOKBACK = 20
 COUNTER_TREND_ADX_MIN = 20
 COUNTER_TREND_MIN_BODY_RATIO = 0.45
 PULLBACK_MAX_DIST_EMA_ATR = 0.3
+DOUBLE_PATTERN_LOOKBACK = 40
+DOUBLE_PATTERN_MIN_SEPARATION_BARS = 5
+DOUBLE_PATTERN_TOLERANCE_PIPS = 2.0
+DOUBLE_PATTERN_TOLERANCE_ATR = 0.15
+DOUBLE_PATTERN_MIN_HEIGHT_ATR = 0.8
+DOUBLE_PATTERN_MIN_BODY_RATIO = 0.40
+DOUBLE_PATTERN_BREAK_BUFFER_ATR = 0.05
+DOUBLE_PATTERN_SL_BUFFER_PIPS = 2.0
+DOUBLE_PATTERN_MIN_RR = 1.3
+DOUBLE_PATTERN_MAX_RR = 2.5
+DOUBLE_PATTERN_MAX_SECOND_AGE_BARS = 15
 NEWS_DOWNSIZE_CONFIG = {
     'EUR': {
         'HIGH': [
@@ -205,16 +218,18 @@ REGIME_ADVERSE_MIN_PEAK_FRACTION = 0.4
 REGIME_ADVERSE_CLOSE_PCT = 0.67
 REGIME_ADVERSE_SL_OFFSET_PIPS = 2.0
 REGIME_CONFIRM_BARS = 2
-CHECKPOINT_HOUR = 11
-CHECKPOINT_MINUTE = 0
+CHECKPOINT_AFTER_MINUTES = 60
+ORB_CUTOFF_HOUR = 11
+TIME_LOCK_LATE_WINDOW_END_H = 13
+TIME_LOCK_LATE_WINDOW_END_M = 30
 SLIPPAGE_ATR_FACTOR = 0.4
 SLIPPAGE_MIN_PIPS = 2.0
 NEWS_CLOSE_BEFORE_MINUTES = 5
 NEWS_CHECK_FUTURE_HOURS = 24
 BE_TOLERANCE_PIPS = 0.5
 PAIR_CONFIG = {'EUR_USD': {'MAX_SPREAD_PIPS': 2.5, 'ADX_THRESHOLD': 16, 'ATR_MULTIPLIER': 2.0}, 'GBP_USD': {'MAX_SPREAD_PIPS': 3.0, 'ADX_THRESHOLD': 13, 'ATR_MULTIPLIER': 2.0}}
-SETUP_RR = {'pullback': 1.5, 'engulfing': 1.8, 'pinbar': 2.0, 'insidebar': 2.0, 'sr': 2.0, 'momentum': 2.2, 'orb': 2.5, 'breakout': 2.5, 'trendbreakout': 3.0, 'countertrendbreakout': 2.0}
-SETUP_MAX_SL_PIPS = {'Pin Bar': 30, 'Breakout': 38, 'Engulfing': 45, 'ORB': 45, 'Inside Bar': 35, 'Support': 35, 'Resistance': 35, 'Momentum': 35, 'Trend Breakout': 35, 'Counter Trend Breakout': 35, 'Pullback': 35}
+SETUP_RR = {'pullback': 1.5, 'engulfing': 1.8, 'pinbar': 2.0, 'insidebar': 2.0, 'sr': 2.0, 'momentum': 2.2, 'orb': 2.5, 'breakout': 2.5, 'trendbreakout': 3.0, 'countertrendbreakout': 2.0, 'doubletop': 2.0, 'doublebottom': 2.0}
+SETUP_MAX_SL_PIPS = {'Pin Bar': 30, 'Breakout': 38, 'Engulfing': 45, 'ORB': 45, 'Inside Bar': 35, 'Support': 35, 'Resistance': 35, 'Momentum': 35, 'Trend Breakout': 35, 'Counter Trend Breakout': 35, 'Double Top': 35, 'Double Bottom': 35, 'Pullback': 35}
 GITHUB_PUSH_MIN_INTERVAL = 60
 CANDLE_CACHE_TTL_SECONDS = 120
 GITHUB_MAX_PUSH_ATTEMPTS = 3
@@ -935,7 +950,7 @@ def get_news_position_size_info(pair, current_time):
     current_time = _news_localize(current_time)
     info = {'factor': 1.0, 'impact': None, 'currency': None, 'event': None, 'reason': 'Position size normal - No relevant news', 'note': ''}
     pair_events = get_news_events_for_pair(pair, current_time)
-    # Downsizing applies only to relevant events scheduled within 07:00-11:00 ET.
+    # Downsizing applies only to relevant events scheduled within 07:00-12:00 ET.
     # Later events still trigger their own news pause, but cannot reduce morning trade size.
     trading_end = current_time.replace(
         hour=TRADING_HOURS_END, minute=0, second=0, microsecond=0
@@ -1002,7 +1017,7 @@ def build_startup_news_section(news_status):
         ):
             lines.append(f"<i>{item['pct']}% size ({item['impact']} impact) rule may apply to {item['pairs_str']} trades opened before {item['cutoff_str']} today.</i>")
         else:
-            lines.append("<i>News pause only. No position-size downsizing: event is outside the 07:00-11:00 trading window.</i>")
+            lines.append("<i>News pause only. No position-size downsizing: event is outside the 07:00-12:00 trading window.</i>")
     return '\n'.join(lines)
 
 def get_status_next_news_event(now):
@@ -1335,7 +1350,7 @@ def save_status_json(force=False):
         account_currency = get_account_currency() or 'account currency'
         live_pnl = live_metrics['unrealized_pl'] if live_metrics is not None else None
         remaining_units = live_metrics['current_units'] if live_metrics is not None else None
-        status['active_trade'] = {'pair': pair, 'type': 'Buy' if active_trade['direction'] == 'buy' else 'Sell', 'entry': active_trade['entry_price'], 'sl': active_trade['sl'], 'tp1': active_trade.get('tp1'), 'tp2': active_trade.get('tp2'), 'tp2_initial': active_trade.get('tp2_initial'), 'tp2_initial_locked': active_trade.get('tp2_initial_locked', False), 'trailing_stop': 'OANDA native ATR trailing order after TP1', 'trailing_stop_active': active_trade.get('trailing_stop_active', False), 'trailing_stop_order_id': active_trade.get('trailing_stop_order_id'), 'trailing_stop_distance': active_trade.get('trailing_stop_distance'), 'phase': active_trade.get('phase', 0), 'current_price': current_price, 'unrealized_pnl': round(live_pnl, 2) if live_pnl is not None else None, 'unrealized_pnl_cad': round(live_pnl, 2) if live_pnl is not None and account_currency == 'CAD' else None, 'unrealized_pnl_currency': account_currency, 'unrealized_pnl_source': 'OANDA trade.unrealizedPL' if live_pnl is not None else 'unavailable', 'distance_to_sl_pips': round(sl_distance / 0.0001, 1), 'distance_to_tp2_pips': round(tp_distance / 0.0001, 1) if tp_distance else 0, 'atr': active_trade.get('atr'), 'be_triggered': active_trade.get('be_triggered', False), 'tp1_hit': active_trade.get('tp1_hit', False), 'tp2_widened': active_trade.get('tp2_widened', False), 'peak_profit_pips': active_trade.get('peak_profit_pips', 0.0), 'time_lock_done': active_trade.get('time_lock_done', False), 'regime_adverse_handled': active_trade.get('regime_adverse_handled', False), 'setup_type': active_trade.get('setup_type'), 'risk_percent': active_trade.get('risk_percent'), 'initial_risk': active_trade.get('initial_risk'), 'opened_at': active_trade.get('opened_at'), 'units': remaining_units, 'score': active_trade.get('quality_score'), 'news_factor': active_trade.get('news_factor', 1.0), 'size_factor': active_trade.get('news_factor', 1.0), 'base_risk_percent': active_trade.get('base_risk_percent', active_trade.get('risk_percent')), 'adjusted_risk_percent': active_trade.get('adjusted_risk_percent'), 'news_impact': active_trade.get('news_impact'), 'news_currency': active_trade.get('news_currency'), 'early_secure_done': active_trade.get('early_secure_done', False), 'early_widen_done': active_trade.get('early_widen_done', False), 'tp1_order_id': active_trade.get('tp1_order_id'), 'initial_units': active_trade.get('initial_units')}
+        status['active_trade'] = {'pair': pair, 'type': 'Buy' if active_trade['direction'] == 'buy' else 'Sell', 'entry': active_trade['entry_price'], 'sl': active_trade['sl'], 'tp1': active_trade.get('tp1'), 'tp2': active_trade.get('tp2'), 'tp2_initial': active_trade.get('tp2_initial'), 'tp2_initial_locked': active_trade.get('tp2_initial_locked', False), 'trailing_stop': 'OANDA native ATR trailing order after TP1', 'trailing_stop_active': active_trade.get('trailing_stop_active', False), 'trailing_stop_order_id': active_trade.get('trailing_stop_order_id'), 'trailing_stop_distance': active_trade.get('trailing_stop_distance'), 'phase': active_trade.get('phase', 0), 'current_price': current_price, 'unrealized_pnl': round(live_pnl, 2) if live_pnl is not None else None, 'unrealized_pnl_cad': round(live_pnl, 2) if live_pnl is not None and account_currency == 'CAD' else None, 'unrealized_pnl_currency': account_currency, 'unrealized_pnl_source': 'OANDA trade.unrealizedPL' if live_pnl is not None else 'unavailable', 'distance_to_sl_pips': round(sl_distance / 0.0001, 1), 'distance_to_tp2_pips': round(tp_distance / 0.0001, 1) if tp_distance else 0, 'atr': active_trade.get('atr'), 'be_triggered': active_trade.get('be_triggered', False), 'tp1_hit': active_trade.get('tp1_hit', False), 'tp2_widened': active_trade.get('tp2_widened', False), 'peak_profit_pips': active_trade.get('peak_profit_pips', 0.0), 'time_lock_done': active_trade.get('time_lock_done', False), 'regime_adverse_handled': active_trade.get('regime_adverse_handled', False), 'checkpoint_sent': active_trade.get('checkpoint_sent', False), 'stagnation_done': active_trade.get('stagnation_done', False), 'last_peak_time': active_trade.get('last_peak_time'), 'setup_type': active_trade.get('setup_type'), 'risk_percent': active_trade.get('risk_percent'), 'initial_risk': active_trade.get('initial_risk'), 'opened_at': active_trade.get('opened_at'), 'units': remaining_units, 'score': active_trade.get('quality_score'), 'news_factor': active_trade.get('news_factor', 1.0), 'size_factor': active_trade.get('news_factor', 1.0), 'base_risk_percent': active_trade.get('base_risk_percent', active_trade.get('risk_percent')), 'adjusted_risk_percent': active_trade.get('adjusted_risk_percent'), 'news_impact': active_trade.get('news_impact'), 'news_currency': active_trade.get('news_currency'), 'early_secure_done': active_trade.get('early_secure_done', False), 'early_widen_done': active_trade.get('early_widen_done', False), 'tp1_order_id': active_trade.get('tp1_order_id'), 'initial_units': active_trade.get('initial_units')}
     push_status_json(status, force=force)
 
 def count_all_trades_today():
@@ -1448,7 +1463,7 @@ def load_existing_open_position():
                 status_data = json.load(f)
             saved_trade = status_data.get('active_trade')
             if saved_trade:
-                saved_flags = {'be_triggered': saved_trade.get('be_triggered', False), 'tp1_hit': saved_trade.get('tp1_hit', False), 'tp2_widened': saved_trade.get('tp2_widened', False), 'tp2_initial': saved_trade.get('tp2_initial'), 'tp2_initial_locked': saved_trade.get('tp2_initial_locked', False), 'peak_profit_pips': saved_trade.get('peak_profit_pips', 0.0), 'time_lock_done': saved_trade.get('time_lock_done', False), 'regime_adverse_handled': saved_trade.get('regime_adverse_handled', False), 'setup_type': saved_trade.get('setup_type'), 'risk_percent': saved_trade.get('risk_percent'), 'initial_risk': saved_trade.get('initial_risk'), 'opened_at': saved_trade.get('opened_at'), 'atr': saved_trade.get('atr'), 'units': saved_trade.get('units'), 'quality_score': saved_trade.get('score'), 'news_factor': saved_trade.get('news_factor', 1.0), 'base_risk_percent': saved_trade.get('base_risk_percent'), 'adjusted_risk_percent': saved_trade.get('adjusted_risk_percent'), 'news_impact': saved_trade.get('news_impact'), 'news_currency': saved_trade.get('news_currency'), 'early_secure_done': saved_trade.get('early_secure_done', False), 'early_widen_done': saved_trade.get('early_widen_done', False), 'phase': saved_trade.get('phase', 0), 'tp1_order_id': saved_trade.get('tp1_order_id'), 'initial_units': saved_trade.get('initial_units')}
+                saved_flags = {'be_triggered': saved_trade.get('be_triggered', False), 'tp1_hit': saved_trade.get('tp1_hit', False), 'tp2_widened': saved_trade.get('tp2_widened', False), 'tp2_initial': saved_trade.get('tp2_initial'), 'tp2_initial_locked': saved_trade.get('tp2_initial_locked', False), 'peak_profit_pips': saved_trade.get('peak_profit_pips', 0.0), 'time_lock_done': saved_trade.get('time_lock_done', False), 'regime_adverse_handled': saved_trade.get('regime_adverse_handled', False), 'checkpoint_sent': saved_trade.get('checkpoint_sent', False), 'stagnation_done': saved_trade.get('stagnation_done', False), 'last_peak_time': saved_trade.get('last_peak_time'), 'setup_type': saved_trade.get('setup_type'), 'risk_percent': saved_trade.get('risk_percent'), 'initial_risk': saved_trade.get('initial_risk'), 'opened_at': saved_trade.get('opened_at'), 'atr': saved_trade.get('atr'), 'units': saved_trade.get('units'), 'quality_score': saved_trade.get('score'), 'news_factor': saved_trade.get('news_factor', 1.0), 'base_risk_percent': saved_trade.get('base_risk_percent'), 'adjusted_risk_percent': saved_trade.get('adjusted_risk_percent'), 'news_impact': saved_trade.get('news_impact'), 'news_currency': saved_trade.get('news_currency'), 'early_secure_done': saved_trade.get('early_secure_done', False), 'early_widen_done': saved_trade.get('early_widen_done', False), 'phase': saved_trade.get('phase', 0), 'tp1_order_id': saved_trade.get('tp1_order_id'), 'initial_units': saved_trade.get('initial_units')}
         except Exception as e:
             print(f'Could not read status.json: {e}')
     try:
@@ -1496,7 +1511,7 @@ def load_existing_open_position():
                 phase = 3
             elif saved_flags.get('be_triggered'):
                 phase = 1
-            active_trade = {'trade_id': trade_id, 'tp1_order_id': tp1_order_id, 'pair': instrument, 'units': int(trade.currentUnits), 'initial_units': saved_flags.get('initial_units') or abs(int(trade.currentUnits)), 'entry_price': entry_price, 'sl': sl_price, 'tp1': tp1_price, 'tp2': tp_price, 'tp2_initial': saved_flags.get('tp2_initial', tp_price), 'tp2_initial_locked': saved_flags.get('tp2_initial_locked', False), 'tp': tp_price, 'direction': direction, 'setup_type': saved_flags.get('setup_type', 'recovered'), 'risk_percent': saved_flags.get('risk_percent', RISK_PULLBACK), 'initial_risk': initial_risk, 'be_triggered': saved_flags.get('be_triggered', False), 'tp1_hit': saved_flags.get('tp1_hit', False), 'tp2_widened': saved_flags.get('tp2_widened', False), 'peak_profit_pips': saved_flags.get('peak_profit_pips', 0.0), 'last_peak_time': saved_flags.get('last_peak_time', datetime.now(tz).isoformat()), 'time_lock_done': saved_flags.get('time_lock_done', False), 'regime_adverse_handled': saved_flags.get('regime_adverse_handled', False), 'checkpoint_sent': False, 'opened_at': saved_flags.get('opened_at', str(trade.openTime) if getattr(trade, 'openTime', None) else None), 'atr': saved_flags.get('atr'), 'quality_score': saved_flags.get('quality_score'), 'news_factor': saved_flags.get('news_factor', 1.0), 'base_risk_percent': saved_flags.get('base_risk_percent'), 'adjusted_risk_percent': saved_flags.get('adjusted_risk_percent'), 'news_impact': saved_flags.get('news_impact'), 'news_currency': saved_flags.get('news_currency'), 'early_secure_done': saved_flags.get('early_secure_done', False), 'early_widen_done': saved_flags.get('early_widen_done', False), 'phase': phase, 'trailing_active': phase >= 3, 'trailing_stop_active': bool(existing_trailing), 'trailing_stop_order_id': (existing_trailing or {}).get('id'), 'trailing_stop_distance': float((existing_trailing or {}).get('distance') or 0) if existing_trailing else None}
+            active_trade = {'trade_id': trade_id, 'tp1_order_id': tp1_order_id, 'pair': instrument, 'units': int(trade.currentUnits), 'initial_units': saved_flags.get('initial_units') or abs(int(trade.currentUnits)), 'entry_price': entry_price, 'sl': sl_price, 'tp1': tp1_price, 'tp2': tp_price, 'tp2_initial': saved_flags.get('tp2_initial', tp_price), 'tp2_initial_locked': saved_flags.get('tp2_initial_locked', False), 'tp': tp_price, 'direction': direction, 'setup_type': saved_flags.get('setup_type', 'recovered'), 'risk_percent': saved_flags.get('risk_percent', RISK_PULLBACK), 'initial_risk': initial_risk, 'be_triggered': saved_flags.get('be_triggered', False), 'tp1_hit': saved_flags.get('tp1_hit', False), 'tp2_widened': saved_flags.get('tp2_widened', False), 'peak_profit_pips': saved_flags.get('peak_profit_pips', 0.0), 'last_peak_time': saved_flags.get('last_peak_time', datetime.now(tz).isoformat()), 'time_lock_done': saved_flags.get('time_lock_done', False), 'regime_adverse_handled': saved_flags.get('regime_adverse_handled', False), 'checkpoint_sent': saved_flags.get('checkpoint_sent', False), 'stagnation_done': saved_flags.get('stagnation_done', False), 'opened_at': saved_flags.get('opened_at', str(trade.openTime) if getattr(trade, 'openTime', None) else None), 'atr': saved_flags.get('atr'), 'quality_score': saved_flags.get('quality_score'), 'news_factor': saved_flags.get('news_factor', 1.0), 'base_risk_percent': saved_flags.get('base_risk_percent'), 'adjusted_risk_percent': saved_flags.get('adjusted_risk_percent'), 'news_impact': saved_flags.get('news_impact'), 'news_currency': saved_flags.get('news_currency'), 'early_secure_done': saved_flags.get('early_secure_done', False), 'early_widen_done': saved_flags.get('early_widen_done', False), 'phase': phase, 'trailing_active': phase >= 3, 'trailing_stop_active': bool(existing_trailing), 'trailing_stop_order_id': (existing_trailing or {}).get('id'), 'trailing_stop_distance': float((existing_trailing or {}).get('distance') or 0) if existing_trailing else None}
             print(f"Existing open position loaded: {instrument} {direction} phase={phase}")
             return True
         return True
@@ -1740,13 +1755,89 @@ def orb_stop_details(direction, entry, orb_high, orb_low):
     sl_pips = abs(entry - sl) / 0.0001
     return (sl, sl_pips, None)
 
+def _double_pattern(df, direction):
+    """Detect a confirmed Double Top (sell) or Double Bottom (buy).
+
+    Two swing extremes at a similar level, separated by at least
+    DOUBLE_PATTERN_MIN_SEPARATION_BARS, and a fresh neckline break on the
+    last closed candle. Returns neckline / extreme / height, or None.
+    """
+    if df is None or len(df) < DOUBLE_PATTERN_LOOKBACK:
+        return None
+    window = df.tail(DOUBLE_PATTERN_LOOKBACK)
+    atr = float(window.iloc[-1]['atr']) if pd.notna(window.iloc[-1]['atr']) else 0.0
+    if atr <= 0:
+        return None
+    tolerance = max(DOUBLE_PATTERN_TOLERANCE_PIPS * 0.0001, DOUBLE_PATTERN_TOLERANCE_ATR * atr)
+    highs = [float(v) for v in window['h'].values]
+    lows = [float(v) for v in window['l'].values]
+    closes = [float(v) for v in window['c'].values]
+    last = len(window) - 1
+    swings = []
+    for i in range(2, last - 1):
+        if direction == 'sell':
+            if highs[i] > highs[i - 1] and highs[i] > highs[i + 1] and highs[i] >= highs[i - 2] and highs[i] >= highs[i + 2]:
+                swings.append(i)
+        else:
+            if lows[i] < lows[i - 1] and lows[i] < lows[i + 1] and lows[i] <= lows[i - 2] and lows[i] <= lows[i + 2]:
+                swings.append(i)
+    best = None
+    for a in range(len(swings)):
+        for b in range(a + 1, len(swings)):
+            i = swings[a]
+            j = swings[b]
+            if j - i < DOUBLE_PATTERN_MIN_SEPARATION_BARS:
+                continue
+            if last - j > DOUBLE_PATTERN_MAX_SECOND_AGE_BARS:
+                continue
+            if direction == 'sell':
+                if abs(highs[i] - highs[j]) > tolerance:
+                    continue
+                extreme = max(highs[i], highs[j])
+                neckline = min(lows[i:j + 1])
+                height = extreme - neckline
+                fresh_break = closes[last - 1] >= neckline and closes[last] < neckline - DOUBLE_PATTERN_BREAK_BUFFER_ATR * atr
+            else:
+                if abs(lows[i] - lows[j]) > tolerance:
+                    continue
+                extreme = min(lows[i], lows[j])
+                neckline = max(highs[i:j + 1])
+                height = neckline - extreme
+                fresh_break = closes[last - 1] <= neckline and closes[last] > neckline + DOUBLE_PATTERN_BREAK_BUFFER_ATR * atr
+            if height < DOUBLE_PATTERN_MIN_HEIGHT_ATR * atr or not fresh_break:
+                continue
+            if best is None or j > best['second_idx']:
+                best = {'neckline': neckline, 'extreme': extreme, 'height': height, 'second_idx': j}
+    return best
+
 def setup_stop_and_target(df, direction, entry, pair_config, setup_type='unknown', orb_high=None, orb_low=None):
     last = df.iloc[-1]
     atr = float(last['atr']) if pd.notna(last['atr']) else 0.0
     atr_mult = pair_config.get('ATR_MULTIPLIER', 2.0)
     max_sl = SETUP_MAX_SL_PIPS.get(setup_type, MAX_SL_PIPS_DEFAULT)
 
-    if setup_type == 'ORB':
+    if setup_type in ('Double Top', 'Double Bottom'):
+        pattern = _double_pattern(df, direction)
+        if pattern is None:
+            return None
+        buffer = DOUBLE_PATTERN_SL_BUFFER_PIPS * 0.0001
+        if direction == 'buy':
+            sl = pattern['extreme'] - buffer
+            tp = pattern['neckline'] + pattern['height']
+        else:
+            sl = pattern['extreme'] + buffer
+            tp = pattern['neckline'] - pattern['height']
+        sl_pips = abs(entry - sl) / 0.0001
+        if sl_pips < MIN_SL_PIPS or sl_pips > max_sl:
+            return None
+        rr = abs(tp - entry) / abs(entry - sl)
+        if rr < DOUBLE_PATTERN_MIN_RR:
+            return None
+        if rr > DOUBLE_PATTERN_MAX_RR:
+            rr = DOUBLE_PATTERN_MAX_RR
+            tp = entry + sl_pips * 0.0001 * rr if direction == 'buy' else entry - sl_pips * 0.0001 * rr
+        return (sl, tp, sl_pips, rr)
+    elif setup_type == 'ORB':
         sl, sl_pips, orb_error = orb_stop_details(direction, entry, orb_high, orb_low)
         if orb_error or sl_pips is None:
             return None
@@ -1771,7 +1862,7 @@ def setup_stop_and_target(df, direction, entry, pair_config, setup_type='unknown
 
     if sl_pips < MIN_SL_PIPS or sl_pips > max_sl:
         return None
-    rr_key = {'Pullback': 'pullback', 'Engulfing': 'engulfing', 'Pin Bar': 'pinbar', 'Inside Bar': 'insidebar', 'Support': 'sr', 'Resistance': 'sr', 'Momentum': 'momentum', 'ORB': 'orb', 'Breakout': 'breakout', 'Trend Breakout': 'trendbreakout', 'Counter Trend Breakout': 'countertrendbreakout'}.get(setup_type, 'pullback')
+    rr_key = {'Pullback': 'pullback', 'Engulfing': 'engulfing', 'Pin Bar': 'pinbar', 'Inside Bar': 'insidebar', 'Support': 'sr', 'Resistance': 'sr', 'Momentum': 'momentum', 'ORB': 'orb', 'Breakout': 'breakout', 'Trend Breakout': 'trendbreakout', 'Counter Trend Breakout': 'countertrendbreakout', 'Double Top': 'doubletop', 'Double Bottom': 'doublebottom'}.get(setup_type, 'pullback')
     rr = SETUP_RR.get(rr_key, 2.0)
     if direction == 'buy':
         tp = entry + sl_pips * 0.0001 * rr
@@ -1810,7 +1901,7 @@ def compute_quality_score(df, setup_type, instrument, direction):
     score += body_score
     if setup_type in ('Pullback', 'Pin Bar', 'Support', 'Resistance'):
         score += 10
-    elif setup_type == 'Engulfing':
+    elif setup_type in ('Engulfing', 'Double Top', 'Double Bottom'):
         score += 8
     elif setup_type == 'Breakout':
         score += 6
@@ -1937,7 +2028,9 @@ def _build_rejection_diagnostic(df, instrument, c, prev, prev2, sup, res, sup_to
     header = f"ADX={adx_v:.1f}(≥{PAIR_CONFIG[instrument]['ADX_THRESHOLD']}) MACD={macd_v} RSI={rsi_v:.1f} Trend={trend} body={body_r:.2f} rng/atr={(rng/atr if atr>0 else 0):.2f}"
     
     # ORB
-    if orb_high is None or orb_low is None:
+    if datetime.now(tz).hour >= ORB_CUTOFF_HOUR:
+        items.append(f"ORB=cutoff_{ORB_CUTOFF_HOUR:02d}:00")
+    elif orb_high is None or orb_low is None:
         items.append("ORB=no_range")
     else:
         orb_pips = (orb_high - orb_low) / 0.0001
@@ -2081,6 +2174,22 @@ def _build_rejection_diagnostic(df, instrument, c, prev, prev2, sup, res, sup_to
         if h1_down and not (wick_r_s >= PINBAR_MIN_WICK_RATIO and float(c['c']) < float(c['o'])):
             items.append(f"PullbackS=no_pinbar")
 
+    # Double Top / Double Bottom
+    if h1_down:
+        if _double_pattern(df, 'sell') is None:
+            items.append("DoubleTop=no_pattern_or_no_neckline_break")
+        elif body_r < DOUBLE_PATTERN_MIN_BODY_RATIO:
+            items.append(f"DoubleTop=body_{body_r:.2f}<{DOUBLE_PATTERN_MIN_BODY_RATIO}")
+        elif close_pos > 0.35:
+            items.append(f"DoubleTop=close_{close_pos:.2f}>0.35")
+    if h1_up:
+        if _double_pattern(df, 'buy') is None:
+            items.append("DoubleBottom=no_pattern_or_no_neckline_break")
+        elif body_r < DOUBLE_PATTERN_MIN_BODY_RATIO:
+            items.append(f"DoubleBottom=body_{body_r:.2f}<{DOUBLE_PATTERN_MIN_BODY_RATIO}")
+        elif close_pos < 0.65:
+            items.append(f"DoubleBottom=close_{close_pos:.2f}<0.65")
+
     # Momentum
     if len(df) >= 4:
         mom_high = df['h'].tail(4).iloc[:-1].max()
@@ -2155,6 +2264,9 @@ def check_signal(df, instrument):
     def add(setup_type, direction, reason):
         signals.append({'setup_type': setup_type, 'direction': direction, 'reason': reason})
     (orb_high, orb_low) = get_orb_for_pair(instrument)
+    if datetime.now(tz).hour >= ORB_CUTOFF_HOUR:
+        orb_high = None
+        orb_low = None
     if orb_high is not None and orb_low is not None:
         orb_range_pips = (orb_high - orb_low) / 0.0001
         if ORB_MIN_PIPS <= orb_range_pips <= ORB_MAX_PIPS:
@@ -2264,6 +2376,11 @@ def check_signal(df, instrument):
     if h1_down and dist_ema_atr <= PULLBACK_MAX_DIST_EMA_ATR:
         if wick_r_s >= PINBAR_MIN_WICK_RATIO and float(c['c']) < float(c['o']):
             add('Pullback', 'sell', 'Pullback to EMA50 + Pin Bar')
+    if body_ratio_c >= DOUBLE_PATTERN_MIN_BODY_RATIO:
+        if h1_down and close_pos <= 0.35 and _double_pattern(df, 'sell') is not None:
+            add('Double Top', 'sell', 'Double Top neckline breakdown')
+        if h1_up and close_pos >= 0.65 and _double_pattern(df, 'buy') is not None:
+            add('Double Bottom', 'buy', 'Double Bottom neckline breakout')
     if len(df) >= 4:
         mom_high = df['h'].tail(4).iloc[:-1].max()
         mom_low = df['l'].tail(4).iloc[:-1].min()
@@ -2394,7 +2511,7 @@ def check_signal(df, instrument):
             reject_detail = f"{best['setup_type']} SL out of range (max {SETUP_MAX_SL_PIPS.get(best['setup_type'], MAX_SL_PIPS_DEFAULT)}p)"
         return (False, None, None, None, None, None, None, None, best['score'], reject_detail)
     (sl, tp, sl_pips, rr) = levels
-    risk_map = {'Pullback': RISK_PULLBACK, 'Breakout': RISK_BREAKOUT, 'Pin Bar': RISK_PINBAR, 'Inside Bar': RISK_INSIDE_BAR, 'Support': RISK_SUPPORT_RESISTANCE, 'Resistance': RISK_SUPPORT_RESISTANCE, 'Momentum': RISK_MOMENTUM_CONTINU, 'Engulfing': RISK_ENGULFING, 'ORB': RISK_ORB, 'Trend Breakout': RISK_TREND_BREAKOUT, 'Counter Trend Breakout': RISK_COUNTER_TREND_BREAKOUT}
+    risk_map = {'Pullback': RISK_PULLBACK, 'Breakout': RISK_BREAKOUT, 'Pin Bar': RISK_PINBAR, 'Inside Bar': RISK_INSIDE_BAR, 'Support': RISK_SUPPORT_RESISTANCE, 'Resistance': RISK_SUPPORT_RESISTANCE, 'Momentum': RISK_MOMENTUM_CONTINU, 'Engulfing': RISK_ENGULFING, 'ORB': RISK_ORB, 'Trend Breakout': RISK_TREND_BREAKOUT, 'Counter Trend Breakout': RISK_COUNTER_TREND_BREAKOUT, 'Double Top': RISK_DOUBLE_TOP, 'Double Bottom': RISK_DOUBLE_BOTTOM}
     base_risk = risk_map.get(best['setup_type'], 0.5)
     return (True, entry, sl, tp, sl_pips, best['direction'], best['setup_type'], base_risk, best['score'], best['reason'])
 
@@ -3008,11 +3125,16 @@ def manage_active_trade():
                     active_trade['tp2_initial_locked'] = True
                     live_log(f'Fixed SL moved to initial TP2 level {pair} SL -> {lock_level:.5f}', force=True)
                     send_telegram_message(f"🔒 Fixed SL now moved to initial TP2 level · {pair}, SL -> {lock_level:.5f}.")
-    if now.hour == CHECKPOINT_HOUR and now.minute == CHECKPOINT_MINUTE and not active_trade.get('checkpoint_sent'):
-        active_trade['checkpoint_sent'] = True
-        phase = active_trade.get('phase', 0)
-        send_telegram_message(f"📊 <b>Checkpoint 11:00</b> · {pair} {direction.upper()} {active_trade.get('setup_type')}\nEntry {entry:.5f} | Now {current_price:.5f} | Profit {profit_pips:.1f}p ({r_mult:.2f}R) | Peak {active_trade.get('peak_profit_pips', 0):.1f}p | Phase {phase}")
-        live_log(f"Checkpoint 11:00 {pair} Profit {profit_pips:.1f}p Phase {phase}", force=True)
+    if not active_trade.get('checkpoint_sent') and active_trade.get('opened_at'):
+        checkpoint_opened = datetime.fromisoformat(active_trade['opened_at'])
+        if checkpoint_opened.tzinfo is None:
+            checkpoint_opened = tz.localize(checkpoint_opened)
+        checkpoint_age_min = (now - checkpoint_opened).total_seconds() / 60
+        if checkpoint_age_min >= CHECKPOINT_AFTER_MINUTES:
+            active_trade['checkpoint_sent'] = True
+            phase = active_trade.get('phase', 0)
+            send_telegram_message(f"📊 <b>Checkpoint +{CHECKPOINT_AFTER_MINUTES}m</b> · {pair} {direction.upper()} {active_trade.get('setup_type')}\nEntry {entry:.5f} | Now {current_price:.5f} | Profit {profit_pips:.1f}p ({r_mult:.2f}R) | Peak {active_trade.get('peak_profit_pips', 0):.1f}p | Phase {phase} | Age {checkpoint_age_min:.0f}m")
+            live_log(f"Checkpoint +{CHECKPOINT_AFTER_MINUTES}m {pair} Profit {profit_pips:.1f}p Phase {phase} Age {checkpoint_age_min:.0f}m", force=True)
     if not active_trade.get('stagnation_done') and not active_trade.get('tp1_hit'):
         last_peak_str = active_trade.get('last_peak_time')
         if last_peak_str:
@@ -3109,7 +3231,14 @@ def manage_active_trade():
         if opened.tzinfo is None:
             opened = tz.localize(opened)
         age_min = (now - opened).total_seconds() / 60
-        in_window = (now.hour == TIME_LOCK_WINDOW_START_H and now.minute >= TIME_LOCK_WINDOW_START_M) or (now.hour == TIME_LOCK_WINDOW_END_H and now.minute <= TIME_LOCK_WINDOW_END_M) or (TIME_LOCK_WINDOW_START_H < now.hour < TIME_LOCK_WINDOW_END_H)
+        if opened.hour < ORB_CUTOFF_HOUR:
+            in_window = (now.hour == TIME_LOCK_WINDOW_START_H and now.minute >= TIME_LOCK_WINDOW_START_M) or (now.hour == TIME_LOCK_WINDOW_END_H and now.minute <= TIME_LOCK_WINDOW_END_M) or (TIME_LOCK_WINDOW_START_H < now.hour < TIME_LOCK_WINDOW_END_H)
+            time_lock_window_label = f"{TIME_LOCK_WINDOW_START_H:02d}:{TIME_LOCK_WINDOW_START_M:02d}-{TIME_LOCK_WINDOW_END_H:02d}:{TIME_LOCK_WINDOW_END_M:02d}"
+        else:
+            time_lock_start = opened + timedelta(minutes=TIME_LOCK_MIN_TRADE_AGE_MIN)
+            time_lock_end = opened.replace(hour=TIME_LOCK_LATE_WINDOW_END_H, minute=TIME_LOCK_LATE_WINDOW_END_M, second=0, microsecond=0)
+            in_window = time_lock_start <= now <= time_lock_end
+            time_lock_window_label = f"{time_lock_start.strftime('%H:%M')}-{time_lock_end.strftime('%H:%M')}"
         if in_window and age_min >= TIME_LOCK_MIN_TRADE_AGE_MIN:
             peak = active_trade.get('peak_profit_pips', 0)
             tp1_dist_pips = abs(tp1 - entry) / 0.0001 if tp1 else 0
@@ -3120,7 +3249,7 @@ def manage_active_trade():
                     if close_partial_position(units_to_close):
                         active_trade['time_lock_done'] = True
                         live_log(f'⏱ Time Lock: partial {TIME_LOCK_CLOSE_PCT:.0%} {pair}', force=True)
-                        send_telegram_message(f"⏱ <b>Time Lock 11:05-12:30</b> · {pair}\nPeak {peak:.1f}p, now {profit_pips:.1f}p (retrace {retrace:.0%}). Partial close {TIME_LOCK_CLOSE_PCT:.0%}.")
+                        send_telegram_message(f"⏱ <b>Time Lock {time_lock_window_label}</b> · {pair}\nPeak {peak:.1f}p, now {profit_pips:.1f}p (retrace {retrace:.0%}). Partial close {TIME_LOCK_CLOSE_PCT:.0%}.")
     try:
         df_reg = get_candles(pair, count=100, granularity=REGIME_GRANULARITY)
         if len(df_reg) >= 2:
@@ -3251,7 +3380,32 @@ def main():
         relay_runner = abs(int(relay_metrics['current_units'])) if relay_metrics is not None and relay_metrics.get('current_units') else abs(int(active_trade['units']))
         relay_phase = active_trade.get('phase', 0)
         relay_tp2 = active_trade.get('tp2', 0)
-        relay_msg = f"🔄 <b>Relay takeover</b> • {relay_now.strftime('%H:%M')} ET\n<b>Session: {trades_today}/{MAX_TRADES_PER_DAY} trades</b>\n\n🔥 <b>Active Trade on {active_trade['pair']} ({active_trade['direction'].upper()})</b>\nEntry: {active_trade['entry_price']:.5f} • SL: {active_trade['sl']:.5f}\nTP2 {relay_tp2:.5f} • Runner {relay_runner} units\nPhase: {relay_phase}\nBE secured: {relay_be}\nEarly Secure: {relay_early}\nP&L: {relay_pnl_cad:+.2f} CAD\n\nRelay runs until 17:05 ET (forced close at 16:55)."
+        relay_next_parts = []
+        relay_opened = None
+        if active_trade.get('opened_at'):
+            try:
+                relay_opened = datetime.fromisoformat(active_trade['opened_at'])
+                if relay_opened.tzinfo is None:
+                    relay_opened = tz.localize(relay_opened)
+            except Exception:
+                relay_opened = None
+        if relay_opened is not None and not active_trade.get('checkpoint_sent'):
+            relay_next_parts.append(f"Checkpoint {(relay_opened + timedelta(minutes=CHECKPOINT_AFTER_MINUTES)).strftime('%H:%M')}")
+        if relay_opened is not None and not active_trade.get('time_lock_done'):
+            if relay_opened.hour < ORB_CUTOFF_HOUR:
+                relay_next_parts.append(f"Time Lock until {TIME_LOCK_WINDOW_END_H:02d}:{TIME_LOCK_WINDOW_END_M:02d}")
+            else:
+                relay_next_parts.append(f"Time Lock until {TIME_LOCK_LATE_WINDOW_END_H:02d}:{TIME_LOCK_LATE_WINDOW_END_M:02d}")
+        if not active_trade.get('stagnation_done') and not active_trade.get('tp1_hit') and active_trade.get('last_peak_time'):
+            try:
+                relay_last_peak = datetime.fromisoformat(active_trade['last_peak_time'])
+                if relay_last_peak.tzinfo is None:
+                    relay_last_peak = tz.localize(relay_last_peak)
+                relay_next_parts.append(f"Stagnation if no new peak before {(relay_last_peak + timedelta(minutes=STAGNATION_MINUTES)).strftime('%H:%M')}")
+            except Exception:
+                pass
+        relay_next = ('\nNext: ' + ' · '.join(relay_next_parts)) if relay_next_parts else ''
+        relay_msg = f"🔄 <b>Relay takeover</b> • {relay_now.strftime('%H:%M')} ET\n<b>Session: {trades_today}/{MAX_TRADES_PER_DAY} trades</b>\n\n🔥 <b>Active Trade on {active_trade['pair']} ({active_trade['direction'].upper()})</b>\nEntry: {active_trade['entry_price']:.5f} • SL: {active_trade['sl']:.5f}\nTP2 {relay_tp2:.5f} • Runner {relay_runner} units\nPhase: {relay_phase}\nBE secured: {relay_be}\nEarly Secure: {relay_early}\nP&L: {relay_pnl_cad:+.2f} CAD{relay_next}\n\nRelay runs until 17:05 ET (forced close at 16:55)."
         send_telegram_message(relay_msg)
         live_log(f"Relay takeover {active_trade['pair']} at {relay_now.strftime('%H:%M')}", force=True)
 
