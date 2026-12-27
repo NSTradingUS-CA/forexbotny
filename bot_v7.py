@@ -1304,6 +1304,8 @@ def save_status_json(force=False):
     global BOT_STATUS
     now = datetime.now(tz)
     status = {'time': now.strftime('%Y-%m-%d %H:%M:%S'), 'bot_status': BOT_STATUS, 'version': 'V4-recalibre', 'setup_score_thresholds': SETUP_SCORE_THRESHOLDS, 'setup_priority': SETUP_PRIORITY, 'news_policy': 'downsizing at entry only - no News Partial / Full Close', 'session': {'trades_today': trades_today, 'max_trades': MAX_TRADES_PER_DAY, 'start': f'{TRADING_HOURS_START:02d}:00', 'end': f'{TRADING_HOURS_END:02d}:00'}, 'active_trade': None, 'next_news_event': None, 'strategy': 'H1 Multi-Setup V4 - priority scan, per-setup thresholds, BE 0.75R, trailing ATR after TP1 only', 'max_risk_per_trade_percent': max(RISK_PULLBACK, RISK_BREAKOUT, RISK_PINBAR, RISK_INSIDE_BAR, RISK_SUPPORT_RESISTANCE, RISK_MOMENTUM_CONTINU, RISK_ENGULFING, RISK_ORB, RISK_TREND_BREAKOUT, RISK_COUNTER_TREND_BREAKOUT), 'daily_loss_limit_percent': DAILY_LOSS_LIMIT_PERCENT, 'blocked_pairs': _current_blocked_pairs, 'active_pairs': _current_active_pairs}
+    status['last_close_time'] = last_close_time.isoformat() if last_close_time else None
+    status['regime_adverse_streak'] = int(_regime_adverse_streak)
     status['next_news_event'] = get_status_next_news_event(now)
     status['today_news_events'] = [
         {
@@ -3309,7 +3311,7 @@ def _health_check_oanda():
         return False
 
 def main():
-    global trades_today, last_trade_date, last_close_time, late_shutdown_required, trade_opened_during_window_today, daily_start_balance, BOT_STATUS, active_trade, _last_news_block_message_sent, _critical_alert_sent, _last_news_pause_event, _last_reminder_minute, Forced_close_happened
+    global trades_today, last_trade_date, last_close_time, late_shutdown_required, trade_opened_during_window_today, daily_start_balance, BOT_STATUS, active_trade, _regime_adverse_streak, _last_news_block_message_sent, _critical_alert_sent, _last_news_pause_event, _last_reminder_minute, Forced_close_happened
     # FX market fully closed on Christmas Day and New Year's Day.
     # Stop within seconds of startup, silently: no Telegram, no scan.
     _startup_date = datetime.now(tz)
@@ -3317,6 +3319,17 @@ def main():
         print(f'FX market closed today ({_startup_date.strftime("%Y-%m-%d")}) - bot stopping silently.')
         return
     print('Forex Sniper V4 recalibre starting...')
+    if os.path.exists(STATUS_FILE):
+        try:
+            with open(STATUS_FILE, 'r') as _f:
+                _saved_status = json.load(_f)
+            if str(_saved_status.get('time') or '')[:10] == datetime.now(tz).strftime('%Y-%m-%d'):
+                _regime_adverse_streak = int(_saved_status.get('regime_adverse_streak') or 0)
+                if _saved_status.get('last_close_time'):
+                    _restored_close = datetime.fromisoformat(_saved_status['last_close_time'])
+                    last_close_time = _restored_close if _restored_close.tzinfo else tz.localize(_restored_close)
+        except Exception as _e:
+            print(f'Could not restore session state from status.json: {_e}')
     load_closed_trades_from_file()
     load_rejected_from_file()
     startup_now = datetime.now(tz)
