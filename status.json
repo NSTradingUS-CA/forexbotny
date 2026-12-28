@@ -1,6 +1,6 @@
 {
-  "time": "2026-12-25 12:05:13",
-  "bot_status": "stopped",
+  "time": "2026-12-28 06:31:11",
+  "bot_status": "running",
   "version": "V4-recalibre",
   "setup_score_thresholds": {
     "ORB": 60,
@@ -12,6 +12,8 @@
     "Breakout": 62,
     "Trend Breakout": 62,
     "Counter Trend Breakout": 68,
+    "Double Top": 65,
+    "Double Bottom": 65,
     "Pullback": 60,
     "Momentum": 65
   },
@@ -25,6 +27,8 @@
     "Breakout",
     "Trend Breakout",
     "Counter Trend Breakout",
+    "Double Top",
+    "Double Bottom",
     "Pullback",
     "Momentum"
   ],
@@ -33,7 +37,7 @@
     "trades_today": 0,
     "max_trades": 3,
     "start": "07:00",
-    "end": "11:00"
+    "end": "12:00"
   },
   "active_trade": null,
   "next_news_event": null,
@@ -45,6 +49,8 @@
     "EUR_USD",
     "GBP_USD"
   ],
+  "last_close_time": null,
+  "regime_adverse_streak": 0,
   "today_news_events": [],
   "active_news_pauses": []
 }
