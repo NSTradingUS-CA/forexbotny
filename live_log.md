@@ -1,11 +1,7 @@
 # Live Log - Forex Sniper
 
-Session of 2026-12-28 - Updated 11:52:02 ET - Bot: running
+Session of 2026-12-28 - Updated 11:53:07 ET - Bot: running
 
-- `10:03:10` 📦 Candle cache GBP_USD H1: cache_age=66s last_candle=2026-12-28T14:00:00+00:00
-- `10:03:40` 📦 Candle cache EUR_USD H1: cache_age=100s last_candle=2026-12-28T14:00:00+00:00
-- `10:03:40` 📦 Candle cache GBP_USD H1: cache_age=97s last_candle=2026-12-28T14:00:00+00:00
-- `10:04:12` 📡 OANDA candles EUR_USD H1: source=API price=M completed=299 last=2026-12-28T14:00:00+00:00 age=3852s fetch=0.1s
 - `10:04:15` 📡 OANDA candles GBP_USD H1: source=API price=M completed=299 last=2026-12-28T14:00:00+00:00 age=3855s fetch=0.2s
 - `10:04:45` 📦 Candle cache EUR_USD H1: cache_age=33s last_candle=2026-12-28T14:00:00+00:00
 - `10:04:45` 📦 Candle cache GBP_USD H1: cache_age=31s last_candle=2026-12-28T14:00:00+00:00
@@ -402,3 +398,7 @@ Session of 2026-12-28 - Updated 11:52:02 ET - Bot: running
 - `11:51:30` 📦 Candle cache EUR_USD H1: cache_age=34s last_candle=2026-12-28T15:00:00+00:00
 - `11:51:31` 📦 Candle cache GBP_USD H1: cache_age=31s last_candle=2026-12-28T15:00:00+00:00
 - `11:52:02` 📦 Candle cache EUR_USD H1: cache_age=65s last_candle=2026-12-28T15:00:00+00:00
+- `11:52:05` 📦 Candle cache GBP_USD H1: cache_age=65s last_candle=2026-12-28T15:00:00+00:00
+- `11:52:35` 📦 Candle cache EUR_USD H1: cache_age=98s last_candle=2026-12-28T15:00:00+00:00
+- `11:52:35` 📦 Candle cache GBP_USD H1: cache_age=95s last_candle=2026-12-28T15:00:00+00:00
+- `11:53:07` 📡 OANDA candles EUR_USD H1: source=API price=M completed=299 last=2026-12-28T15:00:00+00:00 age=6787s fetch=0.1s
