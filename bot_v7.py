@@ -1566,9 +1566,14 @@ def get_finnhub_sentiment(pair):
             bullish = data['sentiment'].get('bullishPercent', 0)
             bearish = data['sentiment'].get('bearishPercent', 0)
             if bullish > 60:
-                return 'bullish'
+                label = 'bullish'
             elif bearish > 60:
-                return 'bearish'
+                label = 'bearish'
+            else:
+                label = 'neutral'
+            print(f'Finnhub sentiment {pair}: bullish={bullish:.1f}% bearish={bearish:.1f}% -> {label} (observation only)')
+            return label
+        print(f'Finnhub sentiment {pair}: no sentiment data -> neutral (observation only)')
         return 'neutral'
     except Exception as e:
         print(f'Finnhub error: {e}')
@@ -2455,7 +2460,7 @@ def check_signal(df, instrument):
                     if not adx_ok: blockers.append(f"ADX={adx_val:.1f}")
                     if not macd_ok: blockers.append('MACD')
                     if not rsi_ok: blockers.append(f"RSI={rsi_val:.1f}")
-                    if not h1_ok: blockers.append('H1')
+                    if not h1_ok: blockers.append(f"H1={(entry - float(c['ema50'])) / 0.0001:+.1f}p")
                     state = 'matched' + (f"_blocked({','.join(blockers)})" if blockers else '_eligible')
                 direction_states.append(f"{direction.upper()}={state}")
             scan_rows.append(f"{setup_name}[{' / '.join(direction_states)}]")
@@ -3318,7 +3323,7 @@ def main():
     if (_startup_date.month, _startup_date.day) in ((12, 25), (1, 1)):
         print(f'FX market closed today ({_startup_date.strftime("%Y-%m-%d")}) - bot stopping silently.')
         return
-    print('Forex Sniper V4 recalibre starting...')
+    print('Forex Sniper V7 recalibre starting...')
     if os.path.exists(STATUS_FILE):
         try:
             with open(STATUS_FILE, 'r') as _f:
@@ -3382,7 +3387,7 @@ def main():
         else:
             startup_msg += '📰 <b>Today Upcoming Forex news:</b>\nNo relevant EUR / GBP / USD news today.'
         send_telegram_message(startup_msg)
-    live_log('Bot V4 started', force=True)
+    live_log('Bot V7 started', force=True)
 
     relay_now = datetime.now(tz)
     if active_trade is not None and (relay_now.hour > 12 or (relay_now.hour == 12 and relay_now.minute >= 30)):
