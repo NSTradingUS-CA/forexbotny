@@ -739,7 +739,7 @@ def render_dashboard():
     )
     col2.markdown("#### Session")
     # Session 07:00-12:00 = debut du scan jusqu'a arret bot (12:05 si pas de trade).
-    # Ne pas confondre avec fenetre de trading 07:00-11:00 (nom Forex Sniper 7-12 = Session, pas fenetre).
+    # Identique avec fenetre de trading 07:00-11:00 (nom Forex Sniper 7-12 = Session et fenetre).
     col2.metric(
         "Session",
         "07:00-12:00",
