@@ -1,9 +1,7 @@
 # Live Log - Forex Sniper
 
-Session of 2026-12-31 - Updated 11:59:38 ET - Bot: running
+Session of 2026-12-31 - Updated 12:05:18 ET - Bot: stopped
 
-- `09:40:41` 📦 Candle cache EUR_USD H1: cache_age=20s last_candle=2026-12-31T13:00:00+00:00
-- `09:41:01` 📦 Candle cache EUR_USD H1: cache_age=41s last_candle=2026-12-31T13:00:00+00:00
 - `09:41:24` 📦 Candle cache EUR_USD H1: cache_age=63s last_candle=2026-12-31T13:00:00+00:00
 - `09:41:44` 📦 Candle cache EUR_USD H1: cache_age=83s last_candle=2026-12-31T13:00:00+00:00
 - `09:42:04` 📦 Candle cache EUR_USD H1: cache_age=104s last_candle=2026-12-31T13:00:00+00:00
@@ -402,3 +400,5 @@ Session of 2026-12-31 - Updated 11:59:38 ET - Bot: running
 - `11:59:07` 📦 Candle cache EUR_USD H1: cache_age=34s last_candle=2026-12-31T15:00:00+00:00
 - `11:59:07` 📦 Candle cache GBP_USD H1: cache_age=30s last_candle=2026-12-31T15:00:00+00:00
 - `11:59:38` 📦 Candle cache EUR_USD H1: cache_age=65s last_candle=2026-12-31T15:00:00+00:00
+- `11:59:41` 📦 Candle cache GBP_USD H1: cache_age=64s last_candle=2026-12-31T15:00:00+00:00
+- `12:05:18` Bot stopped - End of session (no active trade) at 12:05
