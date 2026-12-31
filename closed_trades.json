@@ -1,5 +1,29 @@
 {
-  "trades": [],
-  "signals": [],
+  "trades": [
+    {
+      "trade_id": "778",
+      "pair": "EUR_USD",
+      "type": "Sell",
+      "setup": "Inside Bar",
+      "pnl": 30.52,
+      "pnl_cad": 30.52,
+      "pnl_usd": 21.37,
+      "time": "10:51:11",
+      "closed_at": "2026-12-31T15:50:48.515609412Z",
+      "opened_at": "2026-12-31T09:01:40.917771-05:00",
+      "duration": "109m 7s",
+      "r_multiple": 0.071,
+      "units": 106859,
+      "closed_units": 106859,
+      "entry": 1.05798,
+      "exit": 1.05778,
+      "reason": "Stop Loss (SL)",
+      "reason_raw": "STOP_LOSS_ORDER",
+      "score": 66.31400462772422,
+      "phase": 0,
+      "tp2": 1.05238,
+      "tp2_widened": false
+    }
+  ],
   "last_cleanup": "2026-12-31"
 }
