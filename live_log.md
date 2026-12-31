@@ -1,6 +1,6 @@
 # Live Log - Forex Sniper
 
-Session of 2026-12-31 - Updated 09:01:40 ET - Bot: running
+Session of 2026-12-31 - Updated 09:01:42 ET - Bot: running
 
 - `06:30:54` Bot V7 started
 - `07:00:05` 📡 OANDA candles EUR_USD H1: source=API price=M completed=299 last=2026-12-31T11:00:00+00:00 age=3605s fetch=0.1s
@@ -396,3 +396,4 @@ Session of 2026-12-31 - Updated 09:01:40 ET - Bot: running
 - `09:01:38` 📡 OANDA candles EUR_USD H1: source=API price=M completed=299 last=2026-12-31T13:00:00+00:00 age=3698s fetch=0.1s
 - `09:01:39` 📡 OANDA candles GBP_USD H1: source=API price=M completed=299 last=2026-12-31T13:00:00+00:00 age=3700s fetch=0.0s
 - `09:01:40` 💱 EUR_USD quote bid=1.05798 ask=1.05812 spread=1.40p (instant limit 2.50p)
+- `09:01:42` 🛡 Post-fill protection re-anchored EUR_USD: fill=1.05798 SL=1.06078 TP1=1.05588 TP2=1.05238 (planned SL distance preserved: 28.0p)
