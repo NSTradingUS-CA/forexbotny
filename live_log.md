@@ -1,11 +1,9 @@
 # Live Log - Forex Sniper
 
-Session of 2026-12-31 - Updated 10:01:09 ET - Bot: running
+Session of 2026-12-31 - Updated 10:01:52 ET - Bot: running
 
 **Active trade:** EUR_USD sell @ 1.05798 - Phase 0 - Peak 13.3p
 
-- `07:43:50` 📦 Candle cache GBP_USD H1: cache_age=30s last_candle=2026-12-31T11:00:00+00:00
-- `07:44:21` 📦 Candle cache EUR_USD H1: cache_age=65s last_candle=2026-12-31T11:00:00+00:00
 - `07:44:24` 📦 Candle cache GBP_USD H1: cache_age=65s last_candle=2026-12-31T11:00:00+00:00
 - `07:44:54` 📦 Candle cache EUR_USD H1: cache_age=98s last_candle=2026-12-31T11:00:00+00:00
 - `07:44:54` 📦 Candle cache GBP_USD H1: cache_age=95s last_candle=2026-12-31T11:00:00+00:00
@@ -404,3 +402,5 @@ Session of 2026-12-31 - Updated 10:01:09 ET - Bot: running
 - `10:00:28` 📦 Candle cache EUR_USD H1: cache_age=65s last_candle=2026-12-31T13:00:00+00:00
 - `10:00:49` 📦 Candle cache EUR_USD H1: cache_age=85s last_candle=2026-12-31T13:00:00+00:00
 - `10:01:09` 📦 Candle cache EUR_USD H1: cache_age=105s last_candle=2026-12-31T13:00:00+00:00
+- `10:01:32` 📡 OANDA candles EUR_USD H1: source=API price=M completed=99 last=2026-12-31T14:00:00+00:00 age=3692s fetch=0.0s
+- `10:01:52` Checkpoint +60m EUR_USD Profit 4.2p Phase 0 Age 60m
