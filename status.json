@@ -1,6 +1,6 @@
 {
-  "time": "2026-12-30 12:05:20",
-  "bot_status": "stopped",
+  "time": "2026-12-31 06:30:59",
+  "bot_status": "running",
   "version": "V4-recalibre",
   "setup_score_thresholds": {
     "ORB": 60,
@@ -40,7 +40,16 @@
     "end": "12:00"
   },
   "active_trade": null,
-  "next_news_event": null,
+  "next_news_event": {
+    "title": "Weekly Unemployment Claims",
+    "time": "08:30",
+    "impact": "Medium",
+    "currency": "USD",
+    "pairs": [
+      "EUR_USD",
+      "GBP_USD"
+    ]
+  },
   "strategy": "H1 Multi-Setup V4 - priority scan, per-setup thresholds, BE 0.75R, trailing ATR after TP1 only",
   "max_risk_per_trade_percent": 0.6,
   "daily_loss_limit_percent": 2.0,
@@ -51,6 +60,21 @@
   ],
   "last_close_time": null,
   "regime_adverse_streak": 0,
-  "today_news_events": [],
+  "today_news_events": [
+    {
+      "title": "Weekly Unemployment Claims",
+      "event_time": "08:30",
+      "event_timestamp": 1798723800.0,
+      "pause_start": 1798723380.0,
+      "pause_until": 1798724400.0,
+      "pause_end_time": "8:40 AM",
+      "currency": "USD",
+      "impact": "Medium",
+      "blocked_pairs": [
+        "EUR_USD",
+        "GBP_USD"
+      ]
+    }
+  ],
   "active_news_pauses": []
 }
