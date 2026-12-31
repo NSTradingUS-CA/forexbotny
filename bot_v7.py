@@ -1557,6 +1557,7 @@ def send_telegram_message(text):
 
 def get_finnhub_sentiment(pair):
     if not FINNHUB_API_KEY:
+        print(f'Finnhub sentiment {pair}: no sentiment data -> neutral (observation only)')
         return 'neutral'
     try:
         url = f"https://finnhub.io/api/v1/news-sentiment?symbol={pair.replace('_', '')}&token={FINNHUB_API_KEY}"
@@ -1566,17 +1567,20 @@ def get_finnhub_sentiment(pair):
             bullish = data['sentiment'].get('bullishPercent', 0)
             bearish = data['sentiment'].get('bearishPercent', 0)
             if bullish > 60:
-                label = 'bullish'
+                sentiment = 'bullish'
             elif bearish > 60:
-                label = 'bearish'
+                sentiment = 'bearish'
             else:
-                label = 'neutral'
-            print(f'Finnhub sentiment {pair}: bullish={bullish:.1f}% bearish={bearish:.1f}% -> {label} (observation only)')
-            return label
+                sentiment = 'neutral'
+            bullish_pct = bullish * 100 if bullish <= 1 else bullish
+            bearish_pct = bearish * 100 if bearish <= 1 else bearish
+            print(f'Finnhub sentiment {pair}: bullish={bullish_pct:.1f}% bearish={bearish_pct:.1f}% -> {sentiment} (observation only)')
+            return sentiment
         print(f'Finnhub sentiment {pair}: no sentiment data -> neutral (observation only)')
         return 'neutral'
     except Exception as e:
         print(f'Finnhub error: {e}')
+        print(f'Finnhub sentiment {pair}: no sentiment data -> neutral (observation only)')
         return 'neutral'
 
 def log_trade(data):
@@ -2258,8 +2262,9 @@ def check_signal(df, instrument):
     # are filtered by the strict H1 gate, without exception.
     h1_up = True
     h1_down = True
-    sentiment = news_sentiment_filter.get(instrument, get_finnhub_sentiment(instrument))
-    if instrument not in news_sentiment_filter:
+    sentiment = news_sentiment_filter.get(instrument)
+    if sentiment is None:
+        sentiment = get_finnhub_sentiment(instrument)
         news_sentiment_filter[instrument] = sentiment
     macd_ok_buy = True
     macd_ok_sell = True
@@ -2460,7 +2465,7 @@ def check_signal(df, instrument):
                     if not adx_ok: blockers.append(f"ADX={adx_val:.1f}")
                     if not macd_ok: blockers.append('MACD')
                     if not rsi_ok: blockers.append(f"RSI={rsi_val:.1f}")
-                    if not h1_ok: blockers.append(f"H1={(entry - float(c['ema50'])) / 0.0001:+.1f}p")
+                    if not h1_ok: blockers.append(f"H1={(entry - float(c['ema50'])) / 0.0001:.1f}p")
                     state = 'matched' + (f"_blocked({','.join(blockers)})" if blockers else '_eligible')
                 direction_states.append(f"{direction.upper()}={state}")
             scan_rows.append(f"{setup_name}[{' / '.join(direction_states)}]")
