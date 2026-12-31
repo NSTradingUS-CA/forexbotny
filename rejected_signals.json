@@ -1,5 +1,14 @@
 {
-  "trades": [],
-  "signals": [],
+  "signals": [
+    {
+      "time": "07:00:05",
+      "pair": "EUR_USD",
+      "reason": "BUY: ADX=36.3(\u226516) MACD=-0.00021/-0.00038 RSI=41.8 Trend=UP body=0.71 rng/atr=1.07 | ORB=no_range | Support=no_touch(L=1.05840 C=1.05864 S=1.05546) | PinBarB=wick_0.3<2.5 | EngulfB=no_pattern | BreakoutB=no_break(H=1.06109+0.00012) | TrendBk=no_break(H=1.06220) | CntTrend=no_extreme(RSI=41.8) | Pullback=ema_2.31xATR>0.3 | DoubleBottom=no_pattern_or_no_neckline_break | MomentumB=no_break(H=1.06109) | H1 gate: H1 BUY=BLOCKED / SELL=OK (EMA50=1.06152, EMA200=1.06652, Price=1.05864) || SELL: ADX=36.3(\u226516) MACD=-0.00021/-0.00038 RSI=41.8 Trend=DOWN body=0.71 rng/atr=1.07 | ORB=no_range | Resistance=no_touch(H=1.05973 C=1.05864 R=1.06911) | PinBarS=wick_0.1<2.5 | EngulfS=no_pattern | BreakoutS=no_break(L=1.05546-0.00012) | TrendBk=no_break(L=1.05546) | CntTrend=no_extreme(RSI=41.8) | Pullback=ema_2.31xATR>0.3 | DoubleTop=no_pattern_or_no_neckline_break | MomentumS=no_break(L=1.05546)",
+      "buy_reason": "ADX=36.3(\u226516) MACD=-0.00021/-0.00038 RSI=41.8 Trend=UP body=0.71 rng/atr=1.07 | ORB=no_range | Support=no_touch(L=1.05840 C=1.05864 S=1.05546) | PinBarB=wick_0.3<2.5 | EngulfB=no_pattern | BreakoutB=no_break(H=1.06109+0.00012) | TrendBk=no_break(H=1.06220) | CntTrend=no_extreme(RSI=41.8) | Pullback=ema_2.31xATR>0.3 | DoubleBottom=no_pattern_or_no_neckline_break | MomentumB=no_break(H=1.06109) | H1 gate: H1 BUY=BLOCKED / SELL=OK (EMA50=1.06152, EMA200=1.06652, Price=1.05864)",
+      "sell_reason": "ADX=36.3(\u226516) MACD=-0.00021/-0.00038 RSI=41.8 Trend=DOWN body=0.71 rng/atr=1.07 | ORB=no_range | Resistance=no_touch(H=1.05973 C=1.05864 R=1.06911) | PinBarS=wick_0.1<2.5 | EngulfS=no_pattern | BreakoutS=no_break(L=1.05546-0.00012) | TrendBk=no_break(L=1.05546) | CntTrend=no_extreme(RSI=41.8) | Pullback=ema_2.31xATR>0.3 | DoubleTop=no_pattern_or_no_neckline_break | MomentumS=no_break(L=1.05546)",
+      "score": 0,
+      "setup_type": null
+    }
+  ],
   "last_cleanup": "2026-12-31"
 }
