@@ -218,5 +218,16 @@
     "should_relay": false,
     "reason": "Previous run completed normally (success) - no relay needed",
     "relay_run_id": "52570704688"
+  },
+  {
+    "date": "2027-01-01",
+    "timestamp_et": "2027-01-01 06:35:36 ET",
+    "trigger_run_id": "53132774146",
+    "trigger_run_number": "130",
+    "trigger_conclusion": "success",
+    "trigger_event": "workflow_dispatch",
+    "should_relay": false,
+    "reason": "Previous run completed normally (success) - no relay needed",
+    "relay_run_id": "53132815115"
   }
 ]
